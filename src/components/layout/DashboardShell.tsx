@@ -4,7 +4,6 @@ import { useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
-  Bell,
   Building2,
   ClipboardList,
   CreditCard,
@@ -26,7 +25,7 @@ import { authClient, clearCachedAuthToken } from "@/lib/auth-client";
 import { cn } from "@/lib/utils";
 import type { SessionUser, UserRole } from "@/types";
 import { BrandLogo } from "@/components/shared/BrandLogo";
-import { Badge } from "@/components/ui/badge";
+import { NotificationBell } from "@/components/layout/NotificationBell";
 import { Button } from "@/components/ui/button";
 
 interface NavItem {
@@ -77,7 +76,6 @@ export function DashboardShell({ user, children }: DashboardShellProps) {
   const router = useRouter();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [profileMenuOpen, setProfileMenuOpen] = useState(false);
-  const [notifOpen, setNotifOpen] = useState(false);
 
   const navItems = NAV_BY_ROLE[user.role] || NAV_BY_ROLE.customer;
   const profilePath = PROFILE_PATH_BY_ROLE[user.role];
@@ -225,41 +223,7 @@ export function DashboardShell({ user, children }: DashboardShellProps) {
           </div>
 
           <div className="flex items-center gap-2.5">
-            {/* Notification Bell (wired to live MongoDB notifications in Phase 5) */}
-            <div className="relative">
-              <button
-                type="button"
-                onClick={() => {
-                  setNotifOpen((prev) => !prev);
-                  setProfileMenuOpen(false);
-                }}
-                className="relative flex h-10 w-10 items-center justify-center rounded-xl border border-border bg-white text-foreground hover:bg-secondary transition-colors cursor-pointer"
-                aria-label="Notifications"
-              >
-                <Bell className="h-4.5 w-4.5" />
-              </button>
-
-              {notifOpen && (
-                <>
-                  <div
-                    className="fixed inset-0 z-30"
-                    onClick={() => setNotifOpen(false)}
-                  />
-                  <div className="absolute right-0 mt-2 z-40 w-80 rounded-2xl border border-border bg-white p-4 shadow-xl">
-                    <div className="flex items-center justify-between pb-2 border-b border-border">
-                      <p className="text-sm font-bold text-[#0F3D2E]">
-                        Notifications
-                      </p>
-                      <Badge variant="secondary">Up to date</Badge>
-                    </div>
-                    <p className="py-6 text-center text-xs text-muted-foreground">
-                      No unread notifications right now. Workflow alerts will
-                      appear here automatically.
-                    </p>
-                  </div>
-                </>
-              )}
-            </div>
+            <NotificationBell role={user.role} />
 
             {/* Profile Dropdown */}
             <div className="relative">
@@ -267,7 +231,6 @@ export function DashboardShell({ user, children }: DashboardShellProps) {
                 type="button"
                 onClick={() => {
                   setProfileMenuOpen((prev) => !prev);
-                  setNotifOpen(false);
                 }}
                 className="flex items-center gap-2.5 rounded-xl border border-border bg-white px-2.5 py-1.5 hover:bg-secondary transition-colors cursor-pointer"
               >
