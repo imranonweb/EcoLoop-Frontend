@@ -1,33 +1,28 @@
 import { requireServerRole } from "@/lib/server-auth";
-import { BrandLogo } from "@/components/shared/BrandLogo";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
-import { SignOutButton } from "@/components/auth/SignOutButton";
 
 export default async function OperatorDashboardPage() {
   const user = await requireServerRole(["operator"], "/operator/dashboard");
 
   return (
-    <main className="min-h-screen bg-eco-grid p-6 sm:p-10">
-      <div className="max-w-4xl mx-auto space-y-6">
-        <div className="flex items-center justify-between">
-          <BrandLogo />
-          <SignOutButton />
-        </div>
-        <Card>
-          <CardContent className="p-8 space-y-3">
-            <Badge variant="blue">Operator Portal — Role Verified</Badge>
-            <h1 className="text-2xl font-bold text-[#0F3D2E]">
-              Welcome, {user.name}
-            </h1>
-            <p className="text-sm text-muted-foreground">
-              Signed in as <strong>{user.email}</strong> (role:{" "}
-              <code>{user.role}</code>). Your Assigned Pickups, Weighing, and
-              Recycling Sorting tools will be unlocked in upcoming phases.
-            </p>
-          </CardContent>
-        </Card>
+    <div className="space-y-6">
+      <div className="space-y-1">
+        <Badge variant="blue">Operator Workspace</Badge>
+        <h1 className="text-2xl sm:text-3xl font-bold text-[#0F3D2E]">
+          Welcome, {user.name}
+        </h1>
+        <p className="text-sm text-muted-foreground">
+          Your Assigned Pickups, Weighing, Recycling Sorting, and Analytics
+          charts unlock in Phases 5 &amp; 7.
+        </p>
       </div>
-    </main>
+      <Card>
+        <CardContent className="p-6 text-sm text-muted-foreground">
+          Use the sidebar to update your Operator profile photo and contact
+          details anytime.
+        </CardContent>
+      </Card>
+    </div>
   );
 }
