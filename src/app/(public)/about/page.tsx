@@ -44,8 +44,8 @@ export default function AboutPage() {
             <div className="overflow-hidden rounded-3xl border border-white/15 shadow-2xl">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
-                src="https://images.unsplash.com/photo-1542601906990-b4d3fb778b09?auto=format&fit=crop&w=1000&q=80"
-                alt="Hands nurturing a green plant representing circular sustainability"
+                src="https://images.unsplash.com/photo-1593113598332-cd288d649433?auto=format&fit=crop&w=1100&q=85"
+                alt="Smiling community sustainability volunteers collaborating outdoors"
                 className="h-72 sm:h-80 w-full object-cover"
               />
             </div>

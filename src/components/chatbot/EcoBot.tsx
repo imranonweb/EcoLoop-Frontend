@@ -1,0 +1,320 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+import { AnimatePresence, motion } from "framer-motion";
+import {
+  AlertCircle,
+  Bot,
+  Loader2,
+  MessageSquareText,
+  RotateCcw,
+  Send,
+  Sparkles,
+  Trash2,
+  X,
+} from "lucide-react";
+import { cn } from "@/lib/utils";
+
+interface ChatMessage {
+  role: "user" | "assistant";
+  content: string;
+}
+
+const API_BASE_URL = (
+  process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000"
+).replace(/\/+$/, "");
+
+const INITIAL_MESSAGE: ChatMessage = {
+  role: "assistant",
+  content:
+    "Hi! I'm EcoBot, your Smart Waste & Recycling Assistant. Ask me which category fits an item, how materials are recycled, or how EcoLoop pickups work!",
+};
+
+const QUICK_PROMPTS = [
+  "Which category fits plastic bottles & cans?",
+  "How does EcoLoop's pickup process work?",
+  "How are plastic, glass & metal recycled?",
+  "Give me 5 household waste reduction tips",
+];
+
+export function EcoBot() {
+  const [isOpen, setIsOpen] = useState(false);
+  const [input, setInput] = useState("");
+  const [isLoading, setIsLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [messages, setMessages] = useState<ChatMessage[]>([INITIAL_MESSAGE]);
+
+  const messagesEndRef = useRef<HTMLDivElement | null>(null);
+  const inputRef = useRef<HTMLInputElement | null>(null);
+
+  useEffect(() => {
+    messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
+  }, [messages, isLoading, error]);
+
+  useEffect(() => {
+    if (isOpen) {
+      setTimeout(() => inputRef.current?.focus(), 120);
+    }
+  }, [isOpen]);
+
+  const sendMessage = async (rawText: string) => {
+    const text = rawText.trim();
+    if (!text || isLoading) return;
+
+    const nextMessages: ChatMessage[] = [
+      ...messages,
+      { role: "user", content: text },
+    ];
+
+    setMessages(nextMessages);
+    setInput("");
+    setError(null);
+    setIsLoading(true);
+
+    try {
+      const response = await fetch(`${API_BASE_URL}/api/ai/chat`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          messages: nextMessages.slice(-12),
+        }),
+      });
+
+      const data = (await response.json().catch(() => ({}))) as {
+        success?: boolean;
+        reply?: string;
+        message?: string;
+      };
+
+      if (!response.ok || !data.reply) {
+        throw new Error(
+          data.message || "Unable to get a response from EcoBot right now."
+        );
+      }
+
+      setMessages((prev) => [
+        ...prev,
+        { role: "assistant", content: data.reply as string },
+      ]);
+    } catch (err) {
+      setError(
+        err instanceof Error
+          ? err.message
+          : "Network error while contacting EcoBot. Please try again."
+      );
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    sendMessage(input);
+  };
+
+  const handleRetryLast = () => {
+    const lastUser = [...messages].reverse().find((m) => m.role === "user");
+    if (!lastUser || isLoading) return;
+    setError(null);
+    setIsLoading(true);
+
+    fetch(`${API_BASE_URL}/api/ai/chat`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ messages: messages.slice(-12) }),
+    })
+      .then(async (res) => {
+        const data = (await res.json().catch(() => ({}))) as {
+          reply?: string;
+          message?: string;
+        };
+        if (!res.ok || !data.reply) {
+          throw new Error(data.message || "Retry failed");
+        }
+        setMessages((prev) => [
+          ...prev,
+          { role: "assistant", content: data.reply as string },
+        ]);
+      })
+      .catch((err) => {
+        setError(err instanceof Error ? err.message : "Retry failed");
+      })
+      .finally(() => setIsLoading(false));
+  };
+
+  const handleResetChat = () => {
+    setMessages([INITIAL_MESSAGE]);
+    setError(null);
+    setInput("");
+  };
+
+  return (
+    <>
+      <AnimatePresence>
+        {isOpen && (
+          <motion.section
+            initial={{ opacity: 0, y: 18, scale: 0.96 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: 18, scale: 0.96 }}
+            transition={{ duration: 0.2 }}
+            aria-label="EcoBot Recycling Assistant"
+            className="fixed bottom-20 right-4 sm:right-6 z-50 flex h-[min(560px,78vh)] w-[min(390px,calc(100vw-2rem))] flex-col overflow-hidden rounded-3xl border border-border bg-white shadow-[0_20px_50px_rgba(15,61,46,0.22)]"
+          >
+            {/* Header */}
+            <div className="flex items-center justify-between bg-pine-mesh px-4 py-3.5 text-white">
+              <div className="flex items-center gap-2.5">
+                <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-400/20 text-emerald-300 border border-emerald-300/20">
+                  <Bot className="h-5 w-5" />
+                </span>
+                <div className="leading-tight">
+                  <h3 className="text-sm font-bold flex items-center gap-1.5">
+                    EcoBot Assistant
+                    <Sparkles className="h-3.5 w-3.5 text-emerald-300" />
+                  </h3>
+                  <p className="text-[11px] text-emerald-100/80">
+                    Smart Recycling &amp; Pickup Guide
+                  </p>
+                </div>
+              </div>
+
+              <div className="flex items-center gap-1">
+                {messages.length > 1 && (
+                  <button
+                    type="button"
+                    onClick={handleResetChat}
+                    title="Clear conversation"
+                    className="rounded-lg p-1.5 text-emerald-100/80 hover:bg-white/10 hover:text-white transition-colors cursor-pointer"
+                  >
+                    <Trash2 className="h-4 w-4" />
+                  </button>
+                )}
+                <button
+                  type="button"
+                  onClick={() => setIsOpen(false)}
+                  aria-label="Close chatbot"
+                  className="rounded-lg p-1.5 text-emerald-100/80 hover:bg-white/10 hover:text-white transition-colors cursor-pointer"
+                >
+                  <X className="h-4.5 w-4.5" />
+                </button>
+              </div>
+            </div>
+
+            {/* Messages Area */}
+            <div className="flex-1 overflow-y-auto p-4 space-y-3 bg-[#F7F8F5]/70">
+              {messages.map((msg, idx) => (
+                <div
+                  key={idx}
+                  className={cn(
+                    "max-w-[86%] rounded-2xl px-3.5 py-2.5 text-xs sm:text-sm leading-relaxed whitespace-pre-wrap shadow-2xs",
+                    msg.role === "user"
+                      ? "ml-auto bg-[#0F3D2E] text-white rounded-br-md"
+                      : "mr-auto bg-white text-foreground border border-border rounded-bl-md"
+                  )}
+                >
+                  {msg.content}
+                </div>
+              ))}
+
+              {/* Quick suggestion chips on fresh chat */}
+              {messages.length === 1 && !isLoading && (
+                <div className="pt-1 space-y-1.5">
+                  <p className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground px-1">
+                    Suggested questions
+                  </p>
+                  <div className="flex flex-wrap gap-1.5">
+                    {QUICK_PROMPTS.map((prompt) => (
+                      <button
+                        key={prompt}
+                        type="button"
+                        onClick={() => sendMessage(prompt)}
+                        className="text-left rounded-xl border border-emerald-200 bg-emerald-50/70 px-3 py-1.5 text-xs font-medium text-[#0F3D2E] hover:bg-emerald-100 transition-colors cursor-pointer"
+                      >
+                        {prompt}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {isLoading && (
+                <div className="mr-auto inline-flex items-center gap-2 rounded-2xl rounded-bl-md border border-border bg-white px-3.5 py-2.5 text-xs text-muted-foreground shadow-2xs">
+                  <Loader2 className="h-3.5 w-3.5 animate-spin text-[#16A34A]" />
+                  <span>EcoBot is thinking...</span>
+                </div>
+              )}
+
+              {error && (
+                <div
+                  role="alert"
+                  className="rounded-2xl border border-red-200 bg-red-50 p-3 text-xs text-red-700 space-y-2"
+                >
+                  <div className="flex items-start gap-2">
+                    <AlertCircle className="h-4 w-4 shrink-0 mt-0.5" />
+                    <span>{error}</span>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={handleRetryLast}
+                    className="inline-flex items-center gap-1 font-semibold text-red-800 hover:underline cursor-pointer"
+                  >
+                    <RotateCcw className="h-3 w-3" />
+                    Retry message
+                  </button>
+                </div>
+              )}
+
+              <div ref={messagesEndRef} />
+            </div>
+
+            {/* Composer */}
+            <form
+              onSubmit={handleSubmit}
+              className="border-t border-border bg-white p-3 flex items-center gap-2"
+            >
+              <input
+                ref={inputRef}
+                type="text"
+                value={input}
+                onChange={(e) => setInput(e.target.value)}
+                maxLength={2000}
+                placeholder="Ask about recycling or pickup..."
+                disabled={isLoading}
+                className="min-w-0 flex-1 rounded-xl border border-input bg-[#F7F8F5] px-3.5 py-2.5 text-sm text-foreground placeholder:text-muted-foreground focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#16A34A] disabled:opacity-60"
+              />
+              <button
+                type="submit"
+                disabled={!input.trim() || isLoading}
+                aria-label="Send message"
+                className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#16A34A] text-white shadow-xs hover:bg-[#15803d] disabled:opacity-45 transition-colors cursor-pointer"
+              >
+                <Send className="h-4 w-4" />
+              </button>
+            </form>
+          </motion.section>
+        )}
+      </AnimatePresence>
+
+      {/* Floating Toggle Button */}
+      <button
+        type="button"
+        onClick={() => setIsOpen((prev) => !prev)}
+        aria-label={isOpen ? "Close EcoBot assistant" : "Open EcoBot assistant"}
+        className="fixed bottom-4 right-4 sm:right-6 z-50 inline-flex items-center gap-2.5 rounded-full bg-[#0F3D2E] px-4.5 py-3 text-sm font-bold text-white shadow-[0_10px_28px_rgba(15,61,46,0.32)] ring-2 ring-emerald-400/30 hover:bg-[#14503d] active:scale-95 transition-all cursor-pointer"
+      >
+        {isOpen ? (
+          <>
+            <X className="h-4.5 w-4.5 text-emerald-300" />
+            <span>Close</span>
+          </>
+        ) : (
+          <>
+            <MessageSquareText className="h-4.5 w-4.5 text-emerald-300" />
+            <span>Ask EcoBot</span>
+          </>
+        )}
+      </button>
+    </>
+  );
+}
