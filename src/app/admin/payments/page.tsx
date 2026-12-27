@@ -1,0 +1,266 @@
+"use client";
+
+import { useCallback, useEffect, useState } from "react";
+import { CreditCard, Eye, Search } from "lucide-react";
+import { toast } from "sonner";
+import { apiFetch } from "@/lib/api";
+import { formatCurrency, formatDateTime } from "@/lib/utils";
+import type { PaymentRecord } from "@/types";
+import { PaginationControls } from "@/components/shared/PaginationControls";
+import { PaymentStatusBadge } from "@/components/shared/StatusBadge";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import { Skeleton } from "@/components/ui/skeleton";
+
+export default function AdminPaymentsPage() {
+  const [payments, setPayments] = useState<PaymentRecord[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [search, setSearch] = useState("");
+  const [status, setStatus] = useState("all");
+  const [page, setPage] = useState(1);
+  const [pagination, setPagination] = useState({
+    page: 1,
+    limit: 10,
+    total: 0,
+    totalPages: 1,
+  });
+
+  const [selected, setSelected] = useState<PaymentRecord | null>(null);
+
+  const fetchPayments = useCallback(async () => {
+    setLoading(true);
+    try {
+      const params = new URLSearchParams({
+        page: String(page),
+        limit: "10",
+        status,
+      });
+      if (search.trim()) params.set("search", search.trim());
+
+      const res = await apiFetch<{
+        success: boolean;
+        data: PaymentRecord[];
+        pagination: typeof pagination;
+      }>(`/api/payments?${params.toString()}`);
+
+      setPayments(res.data || []);
+      if (res.pagination) setPagination(res.pagination);
+    } catch (error) {
+      toast.error(
+        error instanceof Error ? error.message : "Failed to load payments"
+      );
+    } finally {
+      setLoading(false);
+    }
+  }, [page, search, status]);
+
+  useEffect(() => {
+    fetchPayments();
+  }, [fetchPayments]);
+
+  return (
+    <div className="space-y-6">
+      <div>
+        <h1 className="text-2xl sm:text-3xl font-bold text-[#0F3D2E]">
+          Platform Payments Log
+        </h1>
+        <p className="text-sm text-muted-foreground mt-1">
+          Audit all Stripe Checkout transactions, verification states, and
+          collection revenue across the platform.
+        </p>
+      </div>
+
+      <Card>
+        <CardContent className="p-4 flex flex-col sm:flex-row gap-3 items-stretch sm:items-center justify-between">
+          <div className="relative flex-1 max-w-md">
+            <Search className="h-4 w-4 text-muted-foreground absolute left-3.5 top-1/2 -translate-y-1/2" />
+            <Input
+              value={search}
+              onChange={(e) => {
+                setSearch(e.target.value);
+                setPage(1);
+              }}
+              placeholder="Search request #, customer, or transaction ID..."
+              className="pl-9"
+            />
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2">
+            {(["all", "PAID", "PENDING", "FAILED"] as const).map((opt) => (
+              <Button
+                key={opt}
+                type="button"
+                size="sm"
+                variant={status === opt ? "default" : "outline"}
+                onClick={() => {
+                  setStatus(opt);
+                  setPage(1);
+                }}
+              >
+                {opt === "all" ? "All" : opt}
+              </Button>
+            ))}
+          </div>
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardContent className="p-0 sm:p-6">
+          {loading ? (
+            <div className="p-6 space-y-3">
+              {Array.from({ length: 5 }).map((_, i) => (
+                <Skeleton key={i} className="h-14 w-full" />
+              ))}
+            </div>
+          ) : payments.length === 0 ? (
+            <div className="py-16 px-4 text-center space-y-3">
+              <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-emerald-50 text-[#0F3D2E]">
+                <CreditCard className="h-6 w-6" />
+              </div>
+              <h3 className="text-base font-bold text-[#0F3D2E]">
+                No payment records found
+              </h3>
+              <p className="text-xs text-muted-foreground">
+                Verified and pending Stripe Checkout sessions will appear here.
+              </p>
+            </div>
+          ) : (
+            <>
+              <div className="overflow-x-auto">
+                <table className="w-full text-sm text-left">
+                  <thead className="text-xs uppercase tracking-wider text-muted-foreground border-b border-border">
+                    <tr>
+                      <th className="py-3.5 px-4">Request #</th>
+                      <th className="py-3.5 px-4">Customer</th>
+                      <th className="py-3.5 px-4">Transaction ID</th>
+                      <th className="py-3.5 px-4">Amount</th>
+                      <th className="py-3.5 px-4">Date</th>
+                      <th className="py-3.5 px-4">Status</th>
+                      <th className="py-3.5 px-4 text-right">Details</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-border">
+                    {payments.map((tx) => (
+                      <tr
+                        key={tx._id}
+                        className="hover:bg-secondary/40 transition-colors"
+                      >
+                        <td className="py-3.5 px-4 font-bold text-[#0F3D2E] whitespace-nowrap">
+                          {tx.requestNumber}
+                        </td>
+                        <td className="py-3.5 px-4">
+                          <p className="font-semibold text-foreground">
+                            {tx.customerName || "Customer"}
+                          </p>
+                          <p className="text-xs text-muted-foreground">
+                            {tx.customerEmail}
+                          </p>
+                        </td>
+                        <td className="py-3.5 px-4 font-mono text-xs text-muted-foreground max-w-[170px] truncate">
+                          {tx.stripePaymentIntentId || tx.stripeSessionId}
+                        </td>
+                        <td className="py-3.5 px-4 font-semibold whitespace-nowrap">
+                          {formatCurrency(tx.amount)}
+                        </td>
+                        <td className="py-3.5 px-4 text-xs whitespace-nowrap">
+                          {formatDateTime(tx.paidAt || tx.createdAt)}
+                        </td>
+                        <td className="py-3.5 px-4 whitespace-nowrap">
+                          <PaymentStatusBadge status={tx.paymentStatus} />
+                        </td>
+                        <td className="py-3.5 px-4 text-right">
+                          <Button
+                            type="button"
+                            variant="outline"
+                            size="sm"
+                            onClick={() => setSelected(tx)}
+                          >
+                            <Eye className="h-3.5 w-3.5" />
+                            View
+                          </Button>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+
+              <div className="px-4 sm:px-0">
+                <PaginationControls
+                  page={pagination.page}
+                  totalPages={pagination.totalPages}
+                  total={pagination.total}
+                  limit={pagination.limit}
+                  onPageChange={setPage}
+                />
+              </div>
+            </>
+          )}
+        </CardContent>
+      </Card>
+
+      <Dialog
+        open={Boolean(selected)}
+        onOpenChange={(open) => !open && setSelected(null)}
+      >
+        <DialogContent className="max-w-md">
+          {selected && (
+            <>
+              <DialogHeader>
+                <div className="flex items-center justify-between gap-2 pr-6">
+                  <DialogTitle>Payment Audit Record</DialogTitle>
+                  <PaymentStatusBadge status={selected.paymentStatus} />
+                </div>
+                <DialogDescription>
+                  Request {selected.requestNumber} · {selected.customerEmail}
+                </DialogDescription>
+              </DialogHeader>
+
+              <div className="rounded-2xl border border-border bg-secondary/35 p-4 space-y-2.5 text-xs">
+                <div className="flex justify-between gap-3">
+                  <span className="text-muted-foreground">Amount</span>
+                  <span className="font-bold text-sm text-[#0F3D2E]">
+                    {formatCurrency(selected.amount)}{" "}
+                    {selected.currency.toUpperCase()}
+                  </span>
+                </div>
+                <div className="flex justify-between gap-3">
+                  <span className="text-muted-foreground">Stripe Status</span>
+                  <span className="font-semibold">
+                    {selected.stripeStatus} / {selected.stripePaymentStatus}
+                  </span>
+                </div>
+                <div className="flex justify-between gap-3">
+                  <span className="text-muted-foreground">Payment Intent</span>
+                  <span className="font-mono break-all text-right">
+                    {selected.stripePaymentIntentId || "—"}
+                  </span>
+                </div>
+                <div className="flex justify-between gap-3">
+                  <span className="text-muted-foreground">Session ID</span>
+                  <span className="font-mono break-all text-right">
+                    {selected.stripeSessionId}
+                  </span>
+                </div>
+                <div className="flex justify-between gap-3">
+                  <span className="text-muted-foreground">Timestamp</span>
+                  <span>
+                    {formatDateTime(selected.paidAt || selected.createdAt)}
+                  </span>
+                </div>
+              </div>
+            </>
+          )}
+        </DialogContent>
+      </Dialog>
+    </div>
+  );
+}
