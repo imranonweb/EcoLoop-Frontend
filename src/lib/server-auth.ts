@@ -1,9 +1,10 @@
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
-import { auth } from "@/lib/auth";
+import { getAuth } from "@/lib/auth";
 import type { SessionUser, UserRole } from "@/types";
 
 export async function getServerSessionUser(): Promise<SessionUser | null> {
+  const auth = await getAuth();
   const session = await auth.api.getSession({
     headers: await headers(),
   });
