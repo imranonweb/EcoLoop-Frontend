@@ -9,91 +9,60 @@ import {
 } from "lucide-react";
 
 const STEPS = [
-  {
-    icon: ClipboardCheck,
-    actor: "Customer",
-    title: "Submit pickup request",
-    description:
-      "Select active waste categories, enter estimated weights, add optional photos, and choose your preferred slot.",
-  },
-  {
-    icon: CheckCircle2,
-    actor: "Admin",
-    title: "Approve & assign operator",
-    description:
-      "Dispatch reviews your service area coverage and assigns an active certified field Operator.",
-  },
-  {
-    icon: Truck,
-    actor: "Operator",
-    title: "Collect & weigh on-site",
-    description:
-      "Your Operator confirms the window, collects the sorted waste, and records verified actual kilograms.",
-  },
-  {
-    icon: CreditCard,
-    actor: "Customer",
-    title: "Pay verified fee",
-    description:
-      "Our server computes the final fee from actual weights × locked rates. Complete secure Stripe Checkout.",
-  },
-  {
-    icon: Recycle,
-    actor: "Recovery Hub",
-    title: "Sort & recycle cleanly",
-    description:
-      "Operators record recyclable vs. non-recyclable yields at a partner facility and publish your summary.",
-  },
+  { icon: ClipboardCheck, role: "Customer", title: "Request pickup", progress: 20 },
+  { icon: CheckCircle2, role: "Admin", title: "Assign operator", progress: 40 },
+  { icon: Truck, role: "Operator", title: "Collect & weigh", progress: 60 },
+  { icon: CreditCard, role: "Customer", title: "Pay verified fee", progress: 80 },
+  { icon: Recycle, role: "Hub", title: "Sort & recycle", progress: 100 },
 ];
 
 export function HowItWorksSection() {
   return (
-    <section className="py-20 sm:py-24 bg-[#F6F8F7] border-b border-[#E2EAE5]">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-12">
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
-          <div className="space-y-3 max-w-2xl">
+    <section className="py-16 sm:py-22 bg-[#F6F8F7] border-b border-[#E2EAE5]">
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-10">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+          <div className="space-y-2.5">
             <span className="inline-flex items-center rounded-full bg-[#ECFDF5] border border-[#BBF7D0] px-3 py-1 text-xs font-semibold text-[#15803D]">
               How It Works
             </span>
-            <h2 className="font-heading text-3xl sm:text-5xl font-medium text-[#0B261E] leading-[1.08]">
-              From doorstep request to{" "}
-              <span className="italic font-normal text-[#15803D]">
-                verified recovery
-              </span>
+            <h2 className="font-heading text-3xl sm:text-4xl font-medium text-[#0B261E]">
+              Curb to circular in 5 steps
             </h2>
           </div>
-          <p className="text-xs sm:text-sm font-medium text-[#4B6358] max-w-sm md:text-right">
-            Every step updates your live request timeline and sends instant
-            in-app notifications.
-          </p>
+          <span className="text-xs font-medium text-[#4B6358]">
+            Live status updates at every stage
+          </span>
         </div>
 
-        {/* 5-Card Interactive Bento Flow */}
+        {/* Visual Progress Bar + 5 Compact Icon Cards */}
         <div className="grid sm:grid-cols-2 lg:grid-cols-5 gap-4">
           {STEPS.map((item) => {
             const Icon = item.icon;
             return (
               <div
                 key={item.title}
-                className="bento-card group rounded-3xl border border-[#E2EAE5] bg-white p-6 flex flex-col justify-between gap-5"
+                className="bento-card group rounded-3xl border border-[#E2EAE5] bg-white p-5 flex flex-col justify-between gap-5"
               >
-                <div className="space-y-4">
-                  <div className="flex items-center justify-between">
-                    <span className="inline-flex h-10 w-10 items-center justify-center rounded-2xl bg-[#ECFDF5] text-[#15803D] transition-transform duration-300 group-hover:scale-110">
-                      <Icon className="h-5 w-5" />
-                    </span>
-                    <span className="rounded-full bg-[#F6F8F7] border border-[#E2EAE5] px-2.5 py-0.5 text-[11px] font-semibold text-[#4B6358]">
-                      {item.actor}
-                    </span>
-                  </div>
-                  <h3 className="font-heading text-lg font-medium text-[#0B261E] leading-snug">
+                <div className="flex items-center justify-between">
+                  <span className="inline-flex h-11 w-11 items-center justify-center rounded-2xl bg-[#ECFDF5] text-[#15803D] transition-transform duration-300 group-hover:scale-110">
+                    <Icon className="h-5 w-5" />
+                  </span>
+                  <span className="rounded-full bg-[#F6F8F7] border border-[#E2EAE5] px-2.5 py-0.5 text-[11px] font-semibold text-[#4B6358]">
+                    {item.role}
+                  </span>
+                </div>
+
+                <div className="space-y-3">
+                  <h3 className="font-heading text-lg font-medium text-[#0B261E]">
                     {item.title}
                   </h3>
-                  <p className="text-sm text-[#4B6358] leading-relaxed">
-                    {item.description}
-                  </p>
+                  <div className="h-1.5 w-full rounded-full bg-[#EAF0EC] overflow-hidden">
+                    <div
+                      className="h-full rounded-full bg-gradient-to-r from-[#15803D] to-[#34D399] transition-all duration-500"
+                      style={{ width: `${item.progress}%` }}
+                    />
+                  </div>
                 </div>
-                <div className="h-1 w-10 rounded-full bg-[#E2EAE5] transition-all duration-300 group-hover:w-full group-hover:bg-[#10B981]" />
               </div>
             );
           })}

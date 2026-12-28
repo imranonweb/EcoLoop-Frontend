@@ -24,34 +24,24 @@ export function DynamicCategoriesSection({
     useState<WasteCategory | null>(null);
 
   return (
-    <section className="py-20 sm:py-24 bg-[#F6F8F7] border-b border-[#E2EAE5]">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-12">
-        {/* Clean Modern Section Header */}
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
-          <div className="space-y-3 max-w-2xl">
+    <section className="py-16 sm:py-22 bg-[#F6F8F7] border-b border-[#E2EAE5]">
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-10">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+          <div className="space-y-2.5">
             <span className="inline-flex items-center gap-1.5 rounded-full bg-[#ECFDF5] border border-[#BBF7D0] px-3 py-1 text-xs font-semibold text-[#15803D]">
               <Sparkles className="h-3.5 w-3.5" />
-              Live Material Catalog
+              Waste Streams
             </span>
-            <h2 className="font-heading text-3xl sm:text-5xl font-medium text-[#0B261E] leading-[1.08]">
-              Active waste streams{" "}
-              <span className="italic font-normal text-[#15803D]">
-                ready for pickup
-              </span>
+            <h2 className="font-heading text-3xl sm:text-4xl font-medium text-[#0B261E]">
+              What we collect
             </h2>
           </div>
-          <div className="space-y-3 md:text-right">
-            <p className="text-sm text-[#4B6358] max-w-sm">
-              Synced directly from EcoLoop&apos;s live pricing catalog. Combine
-              multiple materials into a single doorstep request.
-            </p>
-            <Button asChild variant="outline" size="sm" className="rounded-full">
-              <Link href="/waste-categories">
-                Browse All Categories
-                <ArrowUpRight className="h-3.5 w-3.5" />
-              </Link>
-            </Button>
-          </div>
+          <Button asChild variant="outline" size="sm" className="rounded-full self-start sm:self-auto">
+            <Link href="/waste-categories">
+              View All
+              <ArrowUpRight className="h-3.5 w-3.5" />
+            </Link>
+          </Button>
         </div>
 
         {loading ? (
@@ -60,29 +50,23 @@ export function DynamicCategoriesSection({
               <div
                 key={idx}
                 className={cn(
-                  "rounded-3xl border border-[#E2EAE5] bg-white p-5 space-y-4",
-                  idx === 0 ? "lg:col-span-6" : idx === 1 ? "lg:col-span-6" : "lg:col-span-3"
+                  "rounded-3xl border border-[#E2EAE5] bg-white p-4 space-y-3",
+                  idx < 2 ? "lg:col-span-6" : "lg:col-span-3"
                 )}
               >
-                <Skeleton className="h-48 w-full rounded-2xl" />
-                <Skeleton className="h-5 w-2/3" />
-                <Skeleton className="h-4 w-full" />
+                <Skeleton className="h-44 w-full rounded-2xl" />
+                <Skeleton className="h-5 w-1/2" />
               </div>
             ))}
           </div>
         ) : categories.length === 0 ? (
-          <div className="rounded-3xl border border-[#E2EAE5] bg-white p-12 text-center space-y-3">
+          <div className="rounded-3xl border border-[#E2EAE5] bg-white p-10 text-center space-y-2">
             <FolderKanban className="h-7 w-7 mx-auto text-[#15803D]" />
-            <h3 className="font-heading text-xl text-[#0B261E]">
-              Material Catalog Updating
-            </h3>
-            <p className="text-sm text-[#4B6358] max-w-md mx-auto">
-              Active waste categories will appear here automatically once
-              published by administrators.
+            <p className="font-heading text-lg text-[#0B261E]">
+              Catalog updating
             </p>
           </div>
         ) : (
-          /* Asymmetric Bento Grid (Featured Top Row + Compact Stream Tiles) */
           <div className="grid sm:grid-cols-2 lg:grid-cols-12 gap-5">
             {categories.map((cat, index) => {
               const isFeatured = index < 2;
@@ -90,61 +74,55 @@ export function DynamicCategoriesSection({
                 <article
                   key={cat._id}
                   className={cn(
-                    "bento-card group flex flex-col justify-between rounded-3xl border border-[#E2EAE5] bg-white p-5 overflow-hidden",
-                    isFeatured ? "lg:col-span-6" : "lg:col-span-3 sm:col-span-1"
+                    "bento-card group flex flex-col justify-between rounded-3xl border border-[#E2EAE5] bg-white p-4 overflow-hidden",
+                    isFeatured ? "lg:col-span-6" : "lg:col-span-3"
                   )}
                 >
-                  <div className="space-y-4">
-                    <div
-                      onClick={() => setSelectedCategory(cat)}
-                      className={cn(
-                        "relative w-full overflow-hidden rounded-2xl bg-[#EAF0EC] cursor-pointer",
-                        isFeatured ? "h-56" : "h-44"
-                      )}
-                    >
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img
-                        src={cat.image}
-                        alt={cat.name}
-                        loading="lazy"
-                        decoding="async"
-                        className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
-                      />
-                      <span className="absolute top-3 right-3 rounded-full bg-[#061812]/78 backdrop-blur-md border border-white/15 px-3 py-1 font-mono text-xs font-semibold text-[#86EFAC]">
-                        {formatCurrency(cat.pricePerKg)}/kg
-                      </span>
-                    </div>
-
-                    <div className="space-y-1.5 px-1">
-                      <h3
-                        className={cn(
-                          "font-heading font-medium text-[#0B261E] group-hover:text-[#15803D] transition-colors",
-                          isFeatured ? "text-2xl" : "text-xl"
-                        )}
-                      >
-                        {cat.name}
-                      </h3>
-                      <p className="text-sm text-[#4B6358] leading-relaxed line-clamp-2">
-                        {cat.description}
-                      </p>
-                    </div>
+                  <div
+                    onClick={() => setSelectedCategory(cat)}
+                    className={cn(
+                      "relative w-full overflow-hidden rounded-2xl bg-[#EAF0EC] cursor-pointer",
+                      isFeatured ? "h-56" : "h-44"
+                    )}
+                  >
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={cat.image}
+                      alt={cat.name}
+                      loading="lazy"
+                      decoding="async"
+                      className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                    />
+                    <span className="absolute top-3 right-3 rounded-full bg-[#061812]/80 backdrop-blur-md border border-white/15 px-3 py-1 font-mono text-xs font-semibold text-[#86EFAC]">
+                      {formatCurrency(cat.pricePerKg)}/kg
+                    </span>
                   </div>
 
-                  <div className="pt-4 mt-5 border-t border-[#E2EAE5] flex items-center justify-between px-1">
-                    <button
-                      type="button"
-                      onClick={() => setSelectedCategory(cat)}
-                      className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#0B261E] hover:text-[#15803D] transition-colors cursor-pointer"
-                    >
-                      Details
-                      <ArrowRight className="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-1" />
-                    </button>
-                    <Link
-                      href={pickupHref}
-                      className="rounded-full bg-[#ECFDF5] px-3 py-1 text-xs font-semibold text-[#15803D] hover:bg-[#15803D] hover:text-white transition-colors"
-                    >
-                      Book Pickup
-                    </Link>
+                  <div className="pt-3.5 px-1 flex items-center justify-between gap-3">
+                    <div className="min-w-0">
+                      <h3 className="font-heading text-lg font-medium text-[#0B261E] truncate group-hover:text-[#15803D] transition-colors">
+                        {cat.name}
+                      </h3>
+                      <p className="text-xs text-[#4B6358] truncate">
+                        {cat.examples?.slice(0, 2).join(" · ") || cat.description}
+                      </p>
+                    </div>
+                    <div className="flex items-center gap-1.5 shrink-0">
+                      <button
+                        type="button"
+                        onClick={() => setSelectedCategory(cat)}
+                        aria-label={`View ${cat.name} details`}
+                        className="flex h-8 w-8 items-center justify-center rounded-full border border-[#E2EAE5] text-[#0B261E] hover:bg-[#EDF3EF] cursor-pointer"
+                      >
+                        <ArrowRight className="h-3.5 w-3.5" />
+                      </button>
+                      <Link
+                        href={pickupHref}
+                        className="rounded-full bg-[#ECFDF5] px-3 py-1.5 text-xs font-semibold text-[#15803D] hover:bg-[#15803D] hover:text-white transition-colors"
+                      >
+                        Book
+                      </Link>
+                    </div>
                   </div>
                 </article>
               );
