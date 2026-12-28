@@ -31,7 +31,7 @@ export function HeroSection() {
   const pickupHref = usePickupCtaHref();
 
   return (
-    <section className="relative min-h-[82vh] sm:min-h-[86vh] flex items-center overflow-hidden bg-[#091B15] text-[#F5F1E8] border-b border-[#D8D2C5]/25">
+    <section className="relative min-h-[92vh] sm:min-h-[96vh] flex items-center overflow-hidden bg-[#091B15] text-[#F5F1E8] border-b border-[#D8D2C5]/25">
       {/* Full-bleed Greenery Video / Animated Canopy Backdrop */}
       <div className="pointer-events-none absolute inset-0 overflow-hidden">
         {HERO_VIDEO_URL ? (
@@ -55,21 +55,21 @@ export function HeroSection() {
           />
         )}
 
-        {/* Rich editorial dark-forest veil for razor-sharp text contrast */}
+        {/* Rich editorial dark-forest veil for razor-sharp Navbar + Hero contrast */}
         <div
           aria-hidden="true"
-          className="absolute inset-0 bg-gradient-to-r from-[#091B15]/90 via-[#102A22]/70 to-[#091B15]/45"
+          className="absolute inset-0 bg-gradient-to-r from-[#091B15]/90 via-[#102A22]/68 to-[#091B15]/48"
         />
         <div
           aria-hidden="true"
-          className="absolute inset-0 bg-gradient-to-t from-[#091B15]/85 via-transparent to-[#091B15]/35"
+          className="absolute inset-0 bg-gradient-to-b from-[#091B15]/72 via-transparent to-[#091B15]/88"
         />
       </div>
 
-      {/* Foreground Editorial Cover Content */}
-      <div className="relative z-10 mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8 py-16 sm:py-24">
+      {/* Foreground Editorial Cover Content (cleared below fixed merged Navbar + ticker) */}
+      <div className="relative z-10 mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8 pt-[128px] sm:pt-[140px] pb-16 sm:pb-24">
         {/* Top Masthead Metadata Line */}
-        <div className="flex flex-wrap items-center justify-between gap-3 pb-6 mb-10 border-b border-[#F5F1E8]/20 font-mono text-[11px] uppercase tracking-[0.18em] text-[#F5F1E8]/80">
+        <div className="flex flex-wrap items-center justify-between gap-3 pb-6 mb-10 border-b border-[#F5F1E8]/25 font-mono text-[11px] uppercase tracking-[0.18em] text-[#F5F1E8]/85">
           <span className="inline-flex items-center gap-2 text-[#F5F1E8]">
             <span className="h-2 w-2 rounded-full bg-[#C25934]" />
             EcoLoop Circular Co. — Vol. 01
@@ -99,7 +99,7 @@ export function HeroSection() {
               doorstep pickup.
             </h1>
 
-            <p className="text-base sm:text-lg text-[#F5F1E8]/82 leading-relaxed max-w-xl">
+            <p className="text-base sm:text-lg text-[#F5F1E8]/90 leading-relaxed max-w-xl">
               Schedule multi-category pickups in minutes, have your Operator
               weigh every stream on-site, pay strictly for actual kilograms, and
               follow your waste all the way through sorting and recycling.
@@ -121,7 +121,7 @@ export function HeroSection() {
                 asChild
                 size="lg"
                 variant="outline"
-                className="h-12.5 px-7 bg-[#F5F1E8]/10 text-[#F5F1E8] border-[#F5F1E8]/35 backdrop-blur-sm hover:bg-[#F5F1E8]/20 hover:text-white"
+                className="h-12.5 px-7 bg-[#F5F1E8]/12 text-[#F5F1E8] border-[#F5F1E8]/45 backdrop-blur-sm hover:bg-[#F5F1E8]/22 hover:text-white"
               >
                 <Link href="/services">
                   Explore Services
@@ -138,13 +138,13 @@ export function HeroSection() {
             transition={{ duration: 0.5, delay: 0.12 }}
             className="lg:col-span-5"
           >
-            <div className="border border-[#F5F1E8]/20 bg-[#091B15]/55 backdrop-blur-md p-6 sm:p-7 space-y-5">
-              <div className="flex items-center justify-between font-mono text-[10.5px] uppercase tracking-[0.18em] text-[#F5F1E8]/65">
+            <div className="border border-[#F5F1E8]/25 bg-[#091B15]/60 backdrop-blur-md p-6 sm:p-7 space-y-5">
+              <div className="flex items-center justify-between font-mono text-[10.5px] uppercase tracking-[0.18em] text-[#F5F1E8]/80">
                 <span>Collection Standard</span>
                 <span className="text-[#86EFAC]">01 — 03</span>
               </div>
 
-              <div className="divide-y divide-[#F5F1E8]/15 border-t border-[#F5F1E8]/15">
+              <div className="divide-y divide-[#F5F1E8]/18 border-t border-[#F5F1E8]/18">
                 {[
                   {
                     value: "100%",
@@ -166,7 +166,7 @@ export function HeroSection() {
                     <span className="font-heading text-2xl font-medium text-[#F5F1E8]">
                       {item.value}
                     </span>
-                    <span className="text-xs text-[#F5F1E8]/75 text-right">
+                    <span className="text-xs text-[#F5F1E8]/85 text-right">
                       {item.label}
                     </span>
                   </div>

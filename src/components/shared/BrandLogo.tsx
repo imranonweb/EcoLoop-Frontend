@@ -54,12 +54,20 @@ export function BrandLogo({
             variant === "dark" ? "text-[#102A22]" : "text-[#F5F1E8]"
           )}
         >
-          Eco<span className="italic font-normal text-[#1E7E4C]">Loop</span>
+          Eco
+          <span
+            className={cn(
+              "italic font-normal",
+              variant === "dark" ? "text-[#1E7E4C]" : "text-[#86EFAC]"
+            )}
+          >
+            Loop
+          </span>
         </span>
         <span
           className={cn(
             "font-mono text-[9.5px] font-medium uppercase tracking-[0.2em] mt-0.5",
-            variant === "dark" ? "text-[#4C5E56]" : "text-[#F5F1E8]/65"
+            variant === "dark" ? "text-[#4C5E56]" : "text-[#F5F1E8]/80"
           )}
         >
           Circular Co.

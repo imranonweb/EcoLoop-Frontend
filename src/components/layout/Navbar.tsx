@@ -58,8 +58,11 @@ export function Navbar() {
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
 
+  const isHome = pathname === "/";
+  const overlayMode = isHome && !scrolled && !mobileOpen;
+
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 18);
+    const onScroll = () => setScrolled(window.scrollY > 24);
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
@@ -100,9 +103,21 @@ export function Navbar() {
   };
 
   return (
-    <header className="sticky top-0 z-40 w-full">
+    <header
+      className={cn(
+        "top-0 z-40 w-full transition-colors duration-300",
+        isHome ? "fixed left-0 right-0" : "sticky"
+      )}
+    >
       {/* Ambient Editorial Top Ticker Ribbon */}
-      <div className="ticker-wrapper w-full overflow-hidden bg-[#102A22] text-[#F5F1E8] border-b border-[#F5F1E8]/10">
+      <div
+        className={cn(
+          "ticker-wrapper w-full overflow-hidden text-[#F5F1E8] border-b transition-colors duration-300",
+          overlayMode
+            ? "bg-[#091B15]/52 backdrop-blur-sm border-[#F5F1E8]/12"
+            : "bg-[#102A22] border-[#F5F1E8]/10"
+        )}
+      >
         <div className="animate-editorial-ticker py-1.5">
           {[0, 1].map((dup) => (
             <div
@@ -113,9 +128,14 @@ export function Navbar() {
               {TICKER_ITEMS.map((item) => (
                 <span
                   key={`${dup}-${item}`}
-                  className="inline-flex items-center gap-4 px-5 font-mono text-[10.5px] font-medium uppercase tracking-[0.18em] text-[#F5F1E8]/85"
+                  className="inline-flex items-center gap-4 px-5 font-mono text-[10.5px] font-medium uppercase tracking-[0.18em] text-[#F5F1E8]/90"
                 >
-                  <span className="h-1 w-1 rounded-full bg-[#C25934]" />
+                  <span
+                    className={cn(
+                      "h-1 w-1 rounded-full",
+                      overlayMode ? "bg-[#86EFAC]" : "bg-[#C25934]"
+                    )}
+                  />
                   {item}
                 </span>
               ))}
@@ -124,18 +144,24 @@ export function Navbar() {
         </div>
       </div>
 
-      {/* Main Paper-Translucent Editorial Navigation Bar */}
+      {/* Main Navigation Bar — Seamless over Greenery Hero on Home, Solid Paper on Scroll / Inner Pages */}
       <div
         className={cn(
-          "w-full transition-all duration-250 border-b",
-          scrolled
-            ? "bg-[#FDFBF7]/94 backdrop-blur-md border-[#D8D2C5] shadow-[0_6px_24px_rgba(16,42,34,0.06)]"
-            : "bg-[#F5F1E8]/92 backdrop-blur-sm border-[#D8D2C5]/80"
+          "w-full transition-all duration-300 border-b",
+          overlayMode
+            ? "bg-gradient-to-b from-[#091B15]/68 via-[#091B15]/38 to-[#091B15]/14 backdrop-blur-[3px] border-[#F5F1E8]/15"
+            : scrolled
+              ? "bg-[#FDFBF7]/95 backdrop-blur-md border-[#D8D2C5] shadow-[0_6px_24px_rgba(16,42,34,0.06)]"
+              : "bg-[#F5F1E8]/95 backdrop-blur-sm border-[#D8D2C5]/80"
         )}
       >
         <div className="mx-auto flex h-[70px] max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
           {/* Standard PNG Brand Logo + Wordmark */}
-          <BrandLogo size="md" href="/" />
+          <BrandLogo
+            variant={overlayMode ? "light" : "dark"}
+            size="md"
+            href="/"
+          />
 
           {/* Desktop Editorial Nav Links with Mono Index */}
           <nav
@@ -155,12 +181,21 @@ export function Navbar() {
                   data-active={active}
                   className={cn(
                     "editorial-link group inline-flex items-baseline gap-1.5 py-1 text-sm transition-colors",
-                    active
-                      ? "font-semibold text-[#102A22]"
-                      : "font-medium text-[#4C5E56] hover:text-[#102A22]"
+                    overlayMode
+                      ? active
+                        ? "font-semibold text-white"
+                        : "font-medium text-[#F5F1E8]/90 hover:text-white"
+                      : active
+                        ? "font-semibold text-[#102A22]"
+                        : "font-medium text-[#4C5E56] hover:text-[#102A22]"
                   )}
                 >
-                  <span className="font-mono text-[10px] text-[#C25934]/85">
+                  <span
+                    className={cn(
+                      "font-mono text-[10px]",
+                      overlayMode ? "text-[#86EFAC]" : "text-[#C25934]/85"
+                    )}
+                  >
                     {item.num}
                   </span>
                   <span>{item.label}</span>
@@ -172,10 +207,24 @@ export function Navbar() {
           {/* Desktop Auth / Role-Aware Controls */}
           <div className="hidden md:flex items-center gap-3">
             {isPending ? (
-              <div className="h-9.5 w-36 rounded-lg bg-[#E9E3D6] animate-pulse" />
+              <div
+                className={cn(
+                  "h-9.5 w-36 rounded-lg animate-pulse",
+                  overlayMode ? "bg-[#F5F1E8]/20" : "bg-[#E9E3D6]"
+                )}
+              />
             ) : user ? (
               <>
-                <Button asChild variant="default" size="sm" className="h-9.5 px-4">
+                <Button
+                  asChild
+                  variant="default"
+                  size="sm"
+                  className={cn(
+                    "h-9.5 px-4",
+                    overlayMode &&
+                      "bg-[#F5F1E8] text-[#102A22] border-[#F5F1E8] hover:bg-white hover:border-white shadow-sm"
+                  )}
+                >
                   <Link href={dashboardHref}>
                     <LayoutDashboard className="h-3.5 w-3.5" />
                     Dashboard
@@ -186,7 +235,12 @@ export function Navbar() {
                   <button
                     type="button"
                     onClick={() => setDropdownOpen((o) => !o)}
-                    className="flex items-center gap-2 rounded-lg border border-[#D8D2C5] bg-[#FDFBF7] px-2.5 py-1.5 hover:border-[#102A22]/40 transition-colors cursor-pointer"
+                    className={cn(
+                      "flex items-center gap-2 rounded-lg border px-2.5 py-1.5 transition-colors cursor-pointer",
+                      overlayMode
+                        ? "border-[#F5F1E8]/35 bg-[#091B15]/55 backdrop-blur-md hover:border-[#F5F1E8]/70"
+                        : "border-[#D8D2C5] bg-[#FDFBF7] hover:border-[#102A22]/40"
+                    )}
                     aria-expanded={dropdownOpen}
                   >
                     {user.image ? (
@@ -197,14 +251,31 @@ export function Navbar() {
                         className="h-6.5 w-6.5 rounded-md object-cover"
                       />
                     ) : (
-                      <span className="flex h-6.5 w-6.5 items-center justify-center rounded-md bg-[#102A22] font-mono text-[11px] font-bold text-[#F5F1E8]">
+                      <span
+                        className={cn(
+                          "flex h-6.5 w-6.5 items-center justify-center rounded-md font-mono text-[11px] font-bold",
+                          overlayMode
+                            ? "bg-[#86EFAC] text-[#091B15]"
+                            : "bg-[#102A22] text-[#F5F1E8]"
+                        )}
+                      >
                         {initials}
                       </span>
                     )}
-                    <span className="max-w-[115px] truncate text-xs font-semibold text-[#102A22]">
+                    <span
+                      className={cn(
+                        "max-w-[115px] truncate text-xs font-semibold",
+                        overlayMode ? "text-[#F5F1E8]" : "text-[#102A22]"
+                      )}
+                    >
                       {user.name}
                     </span>
-                    <ChevronDown className="h-3.5 w-3.5 text-[#4C5E56]" />
+                    <ChevronDown
+                      className={cn(
+                        "h-3.5 w-3.5",
+                        overlayMode ? "text-[#F5F1E8]/85" : "text-[#4C5E56]"
+                      )}
+                    />
                   </button>
 
                   {dropdownOpen && (
@@ -258,11 +329,25 @@ export function Navbar() {
               <>
                 <Link
                   href="/login"
-                  className="editorial-link text-sm font-semibold text-[#102A22] px-2 py-1"
+                  className={cn(
+                    "editorial-link text-sm font-semibold px-2 py-1 transition-colors",
+                    overlayMode
+                      ? "text-[#F5F1E8] hover:text-white"
+                      : "text-[#102A22]"
+                  )}
                 >
                   Login
                 </Link>
-                <Button asChild variant="default" size="sm" className="h-9.5 px-4">
+                <Button
+                  asChild
+                  variant="default"
+                  size="sm"
+                  className={cn(
+                    "h-9.5 px-4",
+                    overlayMode &&
+                      "bg-[#F5F1E8] text-[#102A22] border-[#F5F1E8] hover:bg-white hover:border-white shadow-sm"
+                  )}
+                >
                   <Link href="/register">
                     Register
                     <ArrowUpRight className="h-3.5 w-3.5" />
@@ -276,7 +361,12 @@ export function Navbar() {
           <button
             type="button"
             onClick={() => setMobileOpen((prev) => !prev)}
-            className="md:hidden inline-flex h-10 w-10 items-center justify-center rounded-lg border border-[#D8D2C5] bg-[#FDFBF7] text-[#102A22]"
+            className={cn(
+              "md:hidden inline-flex h-10 w-10 items-center justify-center rounded-lg border transition-colors",
+              overlayMode
+                ? "border-[#F5F1E8]/35 bg-[#091B15]/55 backdrop-blur-md text-[#F5F1E8] hover:bg-[#091B15]/75"
+                : "border-[#D8D2C5] bg-[#FDFBF7] text-[#102A22]"
+            )}
             aria-label="Toggle navigation menu"
           >
             {mobileOpen ? (
