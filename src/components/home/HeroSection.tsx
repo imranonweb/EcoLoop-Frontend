@@ -58,7 +58,7 @@ export function HeroSection() {
   return (
     <section
       id="ecoloop-hero"
-      className="relative min-h-[86vh] sm:min-h-[90vh] flex items-center overflow-hidden bg-[#061812] text-white"
+      className="relative min-h-[100svh] w-full flex items-center overflow-hidden bg-[#061812] text-white"
     >
       {/* Full-bleed Greenery Video / Animated Canopy Backdrop */}
       <div className="pointer-events-none absolute inset-0 overflow-hidden">
@@ -95,25 +95,25 @@ export function HeroSection() {
         />
       </div>
 
-      {/* Foreground Content */}
-      <div className="relative z-10 mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8 pt-[108px] sm:pt-[120px] pb-14 sm:pb-18">
+      {/* Foreground Content — Full First-Screen Fit Across Mobile, Tablet & Desktop */}
+      <div className="relative z-10 mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8 pt-[96px] sm:pt-[108px] pb-10 sm:pb-14">
         <div className="grid lg:grid-cols-12 gap-8 lg:gap-10 items-center">
           {/* Left Column */}
-          <div className="lg:col-span-7 space-y-6">
+          <div className="lg:col-span-7 space-y-5 sm:space-y-6">
             <div className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 backdrop-blur-md px-3.5 py-1.5 text-xs font-medium text-[#DCFCE7]">
               <span className="h-2 w-2 rounded-full bg-[#34D399] animate-pulse" />
-              <span>Smart Waste Collection &amp; Recycling</span>
+              <span>Doorstep Recycling · Verified by Weight</span>
             </div>
 
-            <h1 className="font-heading text-4xl sm:text-5xl lg:text-[62px] font-medium text-white leading-[1.05] tracking-[-0.03em]">
-              Verified doorstep{" "}
+            <h1 className="font-heading text-4xl sm:text-6xl lg:text-[68px] font-medium text-white leading-[1.03] tracking-[-0.035em]">
+              Waste out.{" "}
               <span className="italic font-normal text-[#86EFAC]">
-                recycling pickup.
+                Clean city in.
               </span>
             </h1>
 
-            <p className="text-base sm:text-lg text-white/85 max-w-lg">
-              Weighed at your door. Fair Stripe checkout. Tracked to recovery.
+            <p className="text-base sm:text-xl text-white/90 font-normal max-w-lg leading-snug">
+              Weighed at your door. Paid fairly. Recycled for real.
             </p>
 
             <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3.5 pt-1">

@@ -38,6 +38,25 @@ const QUICK_PROMPTS = [
   "Give me 5 household waste reduction tips",
 ];
 
+const GUEST_QUICK_FAQS = [
+  {
+    q: "How much?",
+    a: "Rates are per kilogram and vary by waste category. Visit Waste Categories or try the Estimator on the home page for live prices — final fees are always based on verified on-site weight.",
+  },
+  {
+    q: "How it works?",
+    a: "Book online → Admin assigns an Operator → Operator weighs at your door → Pay securely via Stripe → View your exact recyclable vs. non-recyclable sorting report.",
+  },
+  {
+    q: "What's accepted?",
+    a: "We collect multiple active streams including Plastic, Paper & Cardboard, Glass, Metals, E-Waste, and Organic waste. Check the Categories page for current accepted items.",
+  },
+  {
+    q: "Cancel policy?",
+    a: "You can cancel for free directly from your dashboard anytime while your request is Requested, Approved, or Scheduled — before collection starts.",
+  },
+];
+
 export function EcoBot() {
   const { data: session, isPending } = useSession();
   const isAuthenticated = Boolean(session?.user);
@@ -47,6 +66,7 @@ export function EcoBot() {
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [messages, setMessages] = useState<ChatMessage[]>([INITIAL_MESSAGE]);
+  const [guestFaqIdx, setGuestFaqIdx] = useState<number | null>(null);
 
   const messagesEndRef = useRef<HTMLDivElement | null>(null);
   const inputRef = useRef<HTMLInputElement | null>(null);
@@ -210,43 +230,79 @@ export function EcoBot() {
             </div>
 
             {isPending ? (
-              <div className="flex-1 flex flex-col items-center justify-center gap-3 bg-[#F5F1E8]/60 p-6">
-                <Loader2 className="h-6 w-6 animate-spin text-[#1E7E4C]" />
-                <p className="text-xs text-muted-foreground">
+              <div className="flex-1 flex flex-col items-center justify-center gap-3 bg-[#F6F8F7] p-6">
+                <Loader2 className="h-6 w-6 animate-spin text-[#15803D]" />
+                <p className="text-xs text-[#4B6358]">
                   Checking your session...
                 </p>
               </div>
             ) : !isAuthenticated ? (
-              <div className="flex-1 flex flex-col items-center justify-center text-center p-7 gap-4 bg-[#F5F1E8]/60">
-                <span className="flex h-14 w-14 items-center justify-center rounded-xl border border-[#D8D2C5] bg-[#FDFBF7] text-[#102A22]">
-                  <Lock className="h-6 w-6" />
-                </span>
-                <div className="space-y-1.5 max-w-xs">
-                  <p className="font-mono text-[10.5px] uppercase tracking-[0.18em] text-[#C25934]">
-                    Members Only
-                  </p>
-                  <h4 className="font-heading text-2xl font-medium text-[#102A22]">
-                    Sign in to chat with EcoBot
-                  </h4>
-                  <p className="text-sm text-[#4C5E56] leading-relaxed">
-                    Our AI recycling assistant is available to signed-in EcoLoop
-                    members for sorting tips, category rates, and pickup help.
-                  </p>
+              <div className="flex-1 flex flex-col justify-between p-5 gap-4 bg-[#F6F8F7] overflow-y-auto">
+                <div className="space-y-3.5">
+                  <div className="flex items-center gap-3 rounded-2xl border border-[#E2EAE5] bg-white p-3.5">
+                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#ECFDF5] text-[#15803D]">
+                      <Lock className="h-4.5 w-4.5" />
+                    </span>
+                    <div className="min-w-0">
+                      <p className="text-sm font-semibold text-[#0B261E]">
+                        Quick Answers
+                      </p>
+                      <p className="text-xs text-[#4B6358]">
+                        Sign in for live AI chat · Instant FAQs below
+                      </p>
+                    </div>
+                  </div>
+
+                  {/* Instant zero-API guest FAQ chips */}
+                  <div className="flex flex-wrap gap-1.5">
+                    {GUEST_QUICK_FAQS.map((item, idx) => (
+                      <button
+                        key={item.q}
+                        type="button"
+                        onClick={() => setGuestFaqIdx(idx)}
+                        className={cn(
+                          "rounded-full border px-3 py-1.5 text-xs font-semibold transition-colors cursor-pointer",
+                          guestFaqIdx === idx
+                            ? "border-[#15803D] bg-[#15803D] text-white"
+                            : "border-[#BBF7D0] bg-white text-[#0B261E] hover:bg-[#ECFDF5]"
+                        )}
+                      >
+                        {item.q}
+                      </button>
+                    ))}
+                  </div>
+
+                  {guestFaqIdx !== null && (
+                    <div className="space-y-2.5 pt-1">
+                      <div className="ml-auto w-fit max-w-[85%] rounded-2xl rounded-br-md bg-[#0B261E] px-3.5 py-2 text-xs text-white">
+                        {GUEST_QUICK_FAQS[guestFaqIdx].q}
+                      </div>
+                      <div className="mr-auto max-w-[92%] rounded-2xl rounded-bl-md border border-[#E2EAE5] bg-white px-3.5 py-2.5 text-xs sm:text-[13px] leading-relaxed text-[#0B261E] shadow-2xs">
+                        {GUEST_QUICK_FAQS[guestFaqIdx].a}
+                      </div>
+                    </div>
+                  )}
                 </div>
-                <div className="flex flex-col w-full max-w-[220px] gap-2 pt-1">
+
+                <div className="space-y-2 pt-3 border-t border-[#E2EAE5]">
+                  <p className="text-[11px] text-center text-[#4B6358]">
+                    Want custom sorting tips &amp; live rates?
+                  </p>
                   <Button
                     asChild
                     variant="default"
+                    className="w-full rounded-full"
                     onClick={() => setIsOpen(false)}
                   >
                     <Link href="/login">
                       <LogIn className="h-4 w-4" />
-                      Sign In
+                      Sign In to Ask AI
                     </Link>
                   </Button>
                   <Button
                     asChild
                     variant="outline"
+                    className="w-full rounded-full"
                     onClick={() => setIsOpen(false)}
                   >
                     <Link href="/register">Create Customer Account</Link>
