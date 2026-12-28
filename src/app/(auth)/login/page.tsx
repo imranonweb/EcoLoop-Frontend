@@ -87,8 +87,16 @@ function LoginFormContent() {
 
       toast.success("Welcome back to EcoLoop!");
 
+      const isAllowedCallbackForRole = (path: string, role?: string) => {
+        if (!path.startsWith("/") || path.startsWith("//")) return false;
+        if (path.startsWith("/admin")) return role === "admin";
+        if (path.startsWith("/operator")) return role === "operator";
+        if (path.startsWith("/dashboard")) return !role || role === "customer";
+        return true;
+      };
+
       const destination =
-        callbackUrl && callbackUrl.startsWith("/")
+        callbackUrl && isAllowedCallbackForRole(callbackUrl, userRole)
           ? callbackUrl
           : getDashboardPathForRole(userRole);
 

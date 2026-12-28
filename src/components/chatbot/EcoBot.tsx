@@ -61,6 +61,13 @@ export function EcoBot() {
     }
   }, [isOpen, isAuthenticated]);
 
+  const buildApiMessages = (list: ChatMessage[]) => {
+    // Strip the initial local greeting so conversation turns start with user
+    const withoutGreeting =
+      list[0]?.content === INITIAL_MESSAGE.content ? list.slice(1) : list;
+    return withoutGreeting.slice(-12);
+  };
+
   const sendMessage = async (rawText: string) => {
     const text = rawText.trim();
     if (!text || isLoading || !isAuthenticated) return;
@@ -83,7 +90,7 @@ export function EcoBot() {
       }>("/api/ai/chat", {
         method: "POST",
         body: {
-          messages: nextMessages.slice(-12),
+          messages: buildApiMessages(nextMessages),
         },
         timeoutMs: 30000,
       });
@@ -126,7 +133,7 @@ export function EcoBot() {
         message?: string;
       }>("/api/ai/chat", {
         method: "POST",
-        body: { messages: messages.slice(-12) },
+        body: { messages: buildApiMessages(messages) },
         timeoutMs: 30000,
       });
 
