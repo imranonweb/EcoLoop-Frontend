@@ -129,7 +129,7 @@ function LoginFormContent() {
       {/* Left Brand Editorial Panel */}
       <aside className="hidden lg:flex lg:col-span-5 bg-[#102A22] text-[#F5F1E8] p-10 xl:p-14 flex-col justify-between relative overflow-hidden border-r border-[#D8D2C5]/20">
         <div className="relative z-10">
-          <BrandLogo variant="light" size="lg" showLivingReel />
+          <BrandLogo variant="light" size="lg" />
         </div>
 
         <motion.div
@@ -195,7 +195,7 @@ function LoginFormContent() {
       <main className="lg:col-span-7 flex flex-col justify-center items-center p-6 sm:p-10 bg-[#F5F1E8]">
         <div className="w-full max-w-md space-y-6">
           <div className="lg:hidden flex justify-center">
-            <BrandLogo size="lg" showLivingReel />
+            <BrandLogo size="lg" />
           </div>
 
           <motion.div

@@ -117,7 +117,7 @@ export default function RegisterPage() {
     <div className="min-h-screen grid lg:grid-cols-12 bg-background">
       {/* Left Editorial Panel */}
       <aside className="hidden lg:flex lg:col-span-5 bg-[#102A22] text-[#F5F1E8] p-10 xl:p-14 flex-col justify-between border-r border-[#D8D2C5]/20">
-        <BrandLogo variant="light" size="lg" showLivingReel />
+        <BrandLogo variant="light" size="lg" />
 
         <motion.div
           initial={{ opacity: 0, y: 18 }}
@@ -163,7 +163,7 @@ export default function RegisterPage() {
       <main className="lg:col-span-7 flex flex-col justify-center items-center p-6 sm:p-10 bg-[#F5F1E8]">
         <div className="w-full max-w-md space-y-6">
           <div className="lg:hidden flex justify-center">
-            <BrandLogo size="lg" showLivingReel />
+            <BrandLogo size="lg" />
           </div>
 
           <motion.div

@@ -176,17 +176,28 @@
   transform-origin: left;
 }
 
+/* Slow cinematic greenery motion for Hero backdrop */
+@keyframes ecoloop-kenburns {
+  0% {
+    transform: scale(1) translate3d(0, 0, 0);
+  }
+  50% {
+    transform: scale(1.07) translate3d(-1.2%, -0.8%, 0);
+  }
+  100% {
+    transform: scale(1) translate3d(0, 0, 0);
+  }
+}
+
+.animate-greenery-motion {
+  animation: ecoloop-kenburns 26s ease-in-out infinite;
+  will-change: transform;
+}
+
 /* Strictly honor user reduced-motion preferences */
 @media (prefers-reduced-motion: reduce) {
-  .animate-editorial-ticker {
+  .animate-editorial-ticker,
+  .animate-greenery-motion {
     animation: none;
-  }
-
-  .gif-motion-only {
-    display: none !important;
-  }
-
-  .gif-static-fallback {
-    display: block !important;
   }
 }
