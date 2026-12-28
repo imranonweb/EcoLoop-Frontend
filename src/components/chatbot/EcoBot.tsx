@@ -2,16 +2,14 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { AnimatePresence, motion, useDragControls } from "framer-motion";
+import { AnimatePresence, motion } from "framer-motion";
 import {
   AlertCircle,
   Bot,
-  GripHorizontal,
   Loader2,
   Lock,
   LogIn,
   MessageSquareText,
-  Minus,
   RotateCcw,
   Send,
   Trash2,
@@ -77,7 +75,6 @@ export function EcoBot() {
   const constraintsRef = useRef<HTMLDivElement | null>(null);
   const idleTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const didDragRef = useRef(false);
-  const dragControls = useDragControls();
 
   const IDLE_MINIMIZE_MS = 45_000;
 
@@ -217,7 +214,7 @@ export function EcoBot() {
 
   return (
     <>
-      {/* Full-viewport drag bounds for the floating chat window */}
+      {/* Full-viewport drag bounds for the floating toggle pill */}
       <div
         ref={constraintsRef}
         aria-hidden="true"
@@ -227,15 +224,9 @@ export function EcoBot() {
       <AnimatePresence>
         {isOpen && (
           <motion.section
-            drag
-            dragControls={dragControls}
-            dragListener={false}
-            dragConstraints={constraintsRef}
-            dragMomentum={false}
-            dragElastic={0.08}
-            initial={{ opacity: 0, y: 20, scale: 0.94 }}
+            initial={{ opacity: 0, y: 18, scale: 0.96 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 20, scale: 0.94 }}
+            exit={{ opacity: 0, y: 18, scale: 0.96 }}
             transition={{ type: "spring", stiffness: 360, damping: 28 }}
             onPointerDown={resetIdleTimer}
             onKeyDown={resetIdleTimer}
@@ -244,14 +235,8 @@ export function EcoBot() {
             aria-label="EcoBot Recycling Assistant"
             className="fixed bottom-20 sm:bottom-22 right-4 sm:right-6 z-50 flex h-[min(560px,74vh)] w-[min(390px,calc(100vw-2rem))] flex-col overflow-hidden rounded-3xl border border-[#E2EAE5] bg-white/96 backdrop-blur-xl shadow-[0_28px_72px_-12px_rgba(11,38,30,0.32)] ring-1 ring-black/5"
           >
-            {/* Draggable Floating Header (PC mouse + Mobile touch) */}
-            <div
-              onPointerDown={(e) => {
-                resetIdleTimer();
-                dragControls.start(e);
-              }}
-              className="flex items-center justify-between bg-[#0B261E] px-4 py-3.5 text-white border-b border-white/10 cursor-grab active:cursor-grabbing select-none touch-none"
-            >
+            {/* Standard Header */}
+            <div className="flex items-center justify-between bg-[#0B261E] px-4 py-3.5 text-white border-b border-white/10">
               <div className="flex items-center gap-2.5 min-w-0">
                 <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#10B981]/20 text-[#86EFAC] border border-[#34D399]/30">
                   <Bot className="h-5 w-5" />
@@ -261,17 +246,13 @@ export function EcoBot() {
                     EcoBot
                     <span className="h-2 w-2 rounded-full bg-[#34D399] animate-pulse" />
                   </h3>
-                  <p className="text-[10.5px] text-white/65 truncate flex items-center gap-1">
-                    <GripHorizontal className="h-3 w-3 opacity-75 shrink-0" />
-                    Drag to move · Auto-minimizes
+                  <p className="text-[10.5px] text-white/65 truncate">
+                    AI Recycling Assistant
                   </p>
                 </div>
               </div>
 
-              <div
-                className="flex items-center gap-1"
-                onPointerDown={(e) => e.stopPropagation()}
-              >
+              <div className="flex items-center gap-1">
                 {isAuthenticated && messages.length > 1 && (
                   <button
                     type="button"
@@ -286,21 +267,9 @@ export function EcoBot() {
                   type="button"
                   onClick={() => {
                     setIsOpen(false);
-                    setIsMinimizedCue(true);
-                  }}
-                  title="Minimize EcoBot"
-                  aria-label="Minimize chatbot"
-                  className="rounded-full p-1.5 text-white/75 hover:bg-white/12 hover:text-white transition-colors cursor-pointer"
-                >
-                  <Minus className="h-4 w-4" />
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setIsOpen(false);
                     setIsMinimizedCue(false);
                   }}
-                  aria-label="Close chatbot"
+                  aria-label="Close EcoBot"
                   className="rounded-full p-1.5 text-white/75 hover:bg-white/12 hover:text-white transition-colors cursor-pointer"
                 >
                   <X className="h-4.5 w-4.5" />
@@ -493,7 +462,7 @@ export function EcoBot() {
       {/* Draggable Floating Toggle Pill (works on both PC mouse & Mobile touch) */}
       <motion.button
         type="button"
-        drag
+        drag={!isOpen}
         dragConstraints={constraintsRef}
         dragMomentum={false}
         dragElastic={0.08}
@@ -515,7 +484,7 @@ export function EcoBot() {
         }}
         whileHover={{ scale: 1.04 }}
         whileTap={{ scale: 0.96 }}
-        aria-label={isOpen ? "Minimize EcoBot assistant" : "Open EcoBot assistant"}
+        aria-label={isOpen ? "Close EcoBot assistant" : "Open EcoBot assistant"}
         className={cn(
           "fixed bottom-5 right-4 sm:right-6 z-50 inline-flex items-center gap-2 rounded-full bg-[#0B261E] px-4 sm:px-5 py-3 text-sm font-semibold text-white shadow-[0_14px_36px_rgba(11,38,30,0.36)] border border-[#34D399]/35 hover:bg-[#12382c] transition-colors cursor-grab active:cursor-grabbing touch-none select-none",
           !isOpen && "animate-soft-float",
@@ -524,8 +493,8 @@ export function EcoBot() {
       >
         {isOpen ? (
           <>
-            <Minus className="h-4 w-4 text-[#86EFAC]" />
-            <span>Minimize</span>
+            <X className="h-4 w-4 text-[#86EFAC]" />
+            <span>Close</span>
           </>
         ) : (
           <>
