@@ -145,9 +145,7 @@ export default function CustomerPaymentsPage() {
                       <th className="py-3.5 px-4">Request #</th>
                       <th className="py-3.5 px-4">Transaction ID</th>
                       <th className="py-3.5 px-4">Amount</th>
-                      <th className="py-3.5 px-4 hidden md:table-cell">
-                        Method
-                      </th>
+                      <th className="py-3.5 px-4">Method</th>
                       <th className="py-3.5 px-4">Date</th>
                       <th className="py-3.5 px-4">Status</th>
                       <th className="py-3.5 px-4 text-right">Details</th>
@@ -168,7 +166,7 @@ export default function CustomerPaymentsPage() {
                         <td className="py-3.5 px-4 font-semibold whitespace-nowrap">
                           {formatCurrency(tx.amount)}
                         </td>
-                        <td className="py-3.5 px-4 hidden md:table-cell text-xs text-muted-foreground">
+                        <td className="py-3.5 px-4 text-xs text-muted-foreground whitespace-nowrap">
                           {tx.paymentMethod}
                         </td>
                         <td className="py-3.5 px-4 text-xs whitespace-nowrap">

@@ -204,7 +204,7 @@ export function OperatorDashboardClient({ userName }: { userName: string }) {
       {/* 6 Interactive Bento KPI Tiles */}
       <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
         <KpiCard
-          label="Total Assigned"
+          label="Total Assigned Requests"
           value={<AnimatedCounter value={s.totalAssignedRequests} />}
           hint={queueTab === "ALL" ? "Showing full queue" : "Click to show all"}
           icon={ClipboardList}
@@ -213,9 +213,9 @@ export function OperatorDashboardClient({ userName }: { userName: string }) {
           onClick={() => setQueueTab("ALL")}
         />
         <KpiCard
-          label="Needs Schedule"
+          label="New Assigned Requests"
           value={<AnimatedCounter value={s.newAssignedRequests} />}
-          subtitle="Newly assigned pickups"
+          subtitle="Awaiting pickup scheduling"
           hint="Click to filter queue"
           icon={Inbox}
           tone="amber"
@@ -237,7 +237,7 @@ export function OperatorDashboardClient({ userName }: { userName: string }) {
           }
         />
         <KpiCard
-          label="In Collection / Paid"
+          label="Collected Requests"
           value={<AnimatedCounter value={s.collectedRequests} />}
           subtitle="Collected, awaiting pay & paid"
           hint="Click to filter queue"
@@ -251,7 +251,7 @@ export function OperatorDashboardClient({ userName }: { userName: string }) {
           }
         />
         <KpiCard
-          label="Completed"
+          label="Completed Requests"
           value={<AnimatedCounter value={s.completedRequests} />}
           subtitle="Fully sorted & closed"
           hint="Click to filter queue"

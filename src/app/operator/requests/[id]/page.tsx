@@ -53,6 +53,9 @@ export default function OperatorRequestManagePage() {
   const [actualWeights, setActualWeights] = useState<Record<string, string>>(
     {}
   );
+  const [collectedDate, setCollectedDate] = useState(
+    () => new Date().toISOString().split("T")[0]
+  );
   const [proofImage, setProofImage] = useState("");
   const [collectionNotes, setCollectionNotes] = useState("");
   const [savingCollection, setSavingCollection] = useState(false);
@@ -77,6 +80,11 @@ export default function OperatorRequestManagePage() {
           : String(item.estimatedWeightKg);
     }
     setActualWeights(weights);
+    setCollectedDate(
+      req.collectedAt
+        ? new Date(req.collectedAt).toISOString().split("T")[0]
+        : new Date().toISOString().split("T")[0]
+    );
     setProofImage(req.collectionProofImage || "");
     setCollectionNotes(req.collectionNotes || "");
   }, []);
@@ -159,6 +167,7 @@ export default function OperatorRequestManagePage() {
         method: "PATCH",
         body: {
           items: itemsPayload,
+          collectedAt: collectedDate,
           collectionProofImage: proofImage,
           collectionNotes: collectionNotes.trim(),
         },
@@ -429,7 +438,17 @@ export default function OperatorRequestManagePage() {
                 </table>
               </div>
 
-              <div className="grid md:grid-cols-2 gap-5 pt-2">
+              <div className="grid md:grid-cols-3 gap-5 pt-2">
+                <div className="space-y-1.5">
+                  <Label htmlFor="op-collected-date">Collection Date *</Label>
+                  <Input
+                    id="op-collected-date"
+                    type="date"
+                    value={collectedDate}
+                    onChange={(e) => setCollectedDate(e.target.value)}
+                    required
+                  />
+                </div>
                 <div className="space-y-1.5">
                   <Label htmlFor="op-notes">Collection Notes (Optional)</Label>
                   <Textarea
