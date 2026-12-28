@@ -5,57 +5,54 @@ import Link from "next/link";
 import { motion } from "framer-motion";
 import {
   ArrowRight,
-  Calculator,
   ChevronDown,
-  Leaf,
   MapPin,
   Minus,
   Plus,
-  Quote,
-  TreePine,
 } from "lucide-react";
 import { cn, formatCurrency } from "@/lib/utils";
 import type { ServiceArea, WasteCategory } from "@/types";
 import { usePickupCtaHref } from "@/components/home/HeroSection";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
 
-const CO2_FACTOR_DEFAULT = 1.9; // Conservative avg kg CO2e saved per kg diverted
+const CO2_FACTOR_DEFAULT = 1.9;
 
 const TESTIMONIALS = [
   {
     quote:
-      "We used to guess pickup costs and never knew if our office paper actually got recycled. EcoLoop weighs everything at the door and shows the exact sorting split afterward.",
+      "We used to guess pickup fees and never knew if our office cardboard actually got recycled. EcoLoop weighs everything at the door and shows the exact sorting split afterward.",
     author: "Nadia Karim",
     role: "Operations Lead, Harborview Studio",
+    issue: "VOL. 01",
   },
   {
     quote:
-      "Booking a combined pickup for old electronics, cardboard boxes, and glass jars took less than two minutes. The Operator arrived right on schedule.",
+      "Booking a combined pickup for old electronics, folded boxes, and glass jars took two minutes. Our Operator arrived right in the morning window.",
     author: "Daniel Brooks",
-    role: "Household Customer, Oakridge North",
+    role: "Household Member, Oakridge North",
+    issue: "VOL. 02",
   },
   {
     quote:
-      "Having transparent per-kilogram rates and instant Stripe receipts makes monthly sustainability reporting effortless for our cafe.",
+      "Transparent per-kilogram pricing and server-verified Stripe receipts make monthly sustainability reporting effortless for our neighborhood cafe.",
     author: "Priya Nair",
     role: "Founder, Roast & Roots Cafe",
+    issue: "VOL. 03",
   },
 ];
 
 const FAQS = [
   {
     q: "How is my final collection fee calculated?",
-    a: "During booking you enter an estimated weight so you know what to expect. When your assigned Operator collects the waste, they record the verified actual weight per category. The backend automatically multiplies each actual weight by the saved per-kg price—Operators cannot alter prices.",
+    a: "During booking you enter an estimated weight so you know what to expect. When your assigned Operator collects the waste, they record the verified actual weight per category. The backend automatically multiplies each actual weight by the saved per-kg price—Operators cannot alter unit rates.",
   },
   {
     q: "Can I cancel a pickup request after submitting it?",
-    a: "Yes. Customers can cancel any request directly from their dashboard while its status is REQUESTED, APPROVED, or SCHEDULED. Once waste collection has started, direct cancellation is disabled.",
+    a: "Yes. Customers can cancel any request directly from their dashboard while its status is REQUESTED, APPROVED, or SCHEDULED. Once waste collection begins, direct cancellation is disabled.",
   },
   {
     q: "Can I combine multiple waste types in a single pickup?",
-    a: "Absolutely! Our multi-step request wizard lets you select as many active waste categories as you need in one pickup, with individual estimated weights and optional photos for each stream.",
+    a: "Absolutely. Our multi-step request wizard lets you select as many active waste categories as you need in one pickup, with individual estimated weights and optional photos for each stream.",
   },
   {
     q: "How do I know my waste was actually recycled?",
@@ -107,127 +104,136 @@ export function AdditionalSections({
 
   return (
     <>
-      {/* Additional Section 1: Interactive Fee & CO2 Impact Estimator */}
-      <section className="py-18 sm:py-24 bg-[#F7F8F5] border-b border-border">
+      {/* Additional Section 1: Interactive Field-Ticket Pickup & CO2 Estimator (Approach B Craft) */}
+      <section className="py-20 sm:py-26 bg-[#F5F1E8] border-b border-[#D8D2C5]">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="grid lg:grid-cols-12 gap-8 items-start">
-            <div className="lg:col-span-7 space-y-6">
-              <div className="space-y-2.5">
-                <Badge variant="emerald">
-                  <Calculator className="h-3.5 w-3.5" />
-                  Interactive Estimator
-                </Badge>
-                <h2 className="text-3xl sm:text-4xl font-bold text-[#0F3D2E]">
-                  Estimate your pickup fee &amp; carbon savings
+          <div className="grid lg:grid-cols-12 gap-10 items-start">
+            <div className="lg:col-span-7 space-y-8">
+              <div className="space-y-3">
+                <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-[#C25934]">
+                  Section 05 — Interactive Weight Ledger
+                </p>
+                <h2 className="font-heading text-3xl sm:text-5xl font-medium text-[#102A22] leading-[1.08]">
+                  Estimate your pickup fee &amp;{" "}
+                  <span className="italic font-normal text-[#1E7E4C]">
+                    carbon impact
+                  </span>
                 </h2>
-                <p className="text-sm sm:text-base text-muted-foreground leading-relaxed">
-                  Adjust estimated kilograms across our live MongoDB waste
-                  categories to preview transparent pricing before booking.
+                <p className="text-sm sm:text-base text-[#4C5E56] leading-relaxed max-w-xl">
+                  Dial in estimated kilograms using live MongoDB rates to see
+                  your transparent pickup ticket before booking.
                 </p>
               </div>
 
               {visibleEstimatorCategories.length > 0 ? (
-                <div className="grid sm:grid-cols-2 gap-3.5">
-                  {visibleEstimatorCategories.map((cat) => {
+                <div className="divide-y divide-[#D8D2C5] border-t border-b border-[#D8D2C5] bg-[#FDFBF7]">
+                  {visibleEstimatorCategories.map((cat, idx) => {
                     const kg = weights[cat._id] || 0;
                     return (
                       <div
                         key={cat._id}
                         className={cn(
-                          "rounded-2xl border bg-white p-4 transition-all flex flex-col justify-between gap-3",
-                          kg > 0
-                            ? "border-[#16A34A] ring-2 ring-[#16A34A]/15"
-                            : "border-border"
+                          "px-4 sm:px-5 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 transition-colors",
+                          kg > 0 && "bg-[#E1ECE4]/45"
                         )}
                       >
-                        <div className="flex items-start justify-between gap-2">
-                          <div>
-                            <p className="text-sm font-bold text-[#0F3D2E]">
+                        <div className="flex items-baseline gap-3 min-w-0">
+                          <span className="font-mono text-[11px] text-[#C25934]">
+                            {String(idx + 1).padStart(2, "0")}
+                          </span>
+                          <div className="min-w-0">
+                            <p className="font-heading text-lg font-medium text-[#102A22] truncate">
                               {cat.name}
                             </p>
-                            <p className="text-xs text-muted-foreground">
-                              {formatCurrency(cat.pricePerKg)} / kg
+                            <p className="font-mono text-[11px] text-[#4C5E56]">
+                              {formatCurrency(cat.pricePerKg)} / KG
                             </p>
                           </div>
-                          <span className="text-xs font-bold text-[#16A34A]">
-                            {formatCurrency(kg * cat.pricePerKg)}
-                          </span>
                         </div>
 
-                        <div className="flex items-center justify-between gap-2 pt-1">
-                          <button
-                            type="button"
-                            onClick={() => updateWeight(cat._id, -2)}
-                            aria-label={`Decrease ${cat.name} weight`}
-                            className="flex h-8 w-8 items-center justify-center rounded-lg border border-border hover:bg-secondary cursor-pointer"
-                          >
-                            <Minus className="h-3.5 w-3.5" />
-                          </button>
-                          <span className="text-sm font-bold text-[#0F3D2E] tabular-nums">
-                            {kg} kg
+                        <div className="flex items-center justify-between sm:justify-end gap-5">
+                          <div className="inline-flex items-center border border-[#CFC8B8] bg-[#FDFBF7] rounded-md">
+                            <button
+                              type="button"
+                              onClick={() => updateWeight(cat._id, -2)}
+                              aria-label={`Decrease ${cat.name} weight`}
+                              className="flex h-8 w-8 items-center justify-center text-[#102A22] hover:bg-[#EBE5D8] cursor-pointer"
+                            >
+                              <Minus className="h-3.5 w-3.5" />
+                            </button>
+                            <span className="w-16 text-center font-mono text-xs font-semibold text-[#102A22] tabular-nums">
+                              {kg} kg
+                            </span>
+                            <button
+                              type="button"
+                              onClick={() => updateWeight(cat._id, 2)}
+                              aria-label={`Increase ${cat.name} weight`}
+                              className="flex h-8 w-8 items-center justify-center text-[#102A22] hover:bg-[#EBE5D8] cursor-pointer"
+                            >
+                              <Plus className="h-3.5 w-3.5" />
+                            </button>
+                          </div>
+
+                          <span className="w-20 text-right font-mono text-sm font-semibold text-[#102A22] tabular-nums">
+                            {formatCurrency(kg * cat.pricePerKg)}
                           </span>
-                          <button
-                            type="button"
-                            onClick={() => updateWeight(cat._id, 2)}
-                            aria-label={`Increase ${cat.name} weight`}
-                            className="flex h-8 w-8 items-center justify-center rounded-lg border border-border hover:bg-secondary cursor-pointer"
-                          >
-                            <Plus className="h-3.5 w-3.5" />
-                          </button>
                         </div>
                       </div>
                     );
                   })}
                 </div>
               ) : (
-                <Card className="p-6 text-sm text-muted-foreground">
-                  Active waste categories will load here automatically when
-                  available.
-                </Card>
+                <div className="border border-[#D8D2C5] bg-[#FDFBF7] p-6 text-sm text-[#4C5E56]">
+                  Active categories load here automatically from MongoDB.
+                </div>
               )}
             </div>
 
-            {/* Live Estimate Summary Card */}
-            <div className="lg:col-span-5 lg:sticky lg:top-24">
-              <div className="rounded-3xl bg-pine-mesh text-white p-7 sm:p-8 shadow-xl border border-white/10 space-y-6">
-                <div className="flex items-center justify-between">
-                  <span className="text-xs font-bold uppercase tracking-[0.16em] text-emerald-300">
-                    Live Pickup Estimate
-                  </span>
-                  <Leaf className="h-5 w-5 text-emerald-300" />
+            {/* Tactile Field-Ticket Summary Stub (Approach B signature) */}
+            <div className="lg:col-span-5 lg:sticky lg:top-28">
+              <div className="bg-[#102A22] text-[#F5F1E8] border border-[#102A22] p-7 sm:p-8 shadow-[0_20px_48px_rgba(16,42,34,0.16)] space-y-6">
+                <div className="flex items-center justify-between font-mono text-[10.5px] uppercase tracking-[0.18em]">
+                  <span className="text-[#86EFAC]">DISPATCH TICKET · EST.</span>
+                  <span className="text-[#F5F1E8]/55">USD</span>
                 </div>
 
+                <div className="field-ticket-divider" />
+
                 <div className="space-y-1">
-                  <p className="text-xs text-emerald-100/75">
-                    Estimated Collection Fee
+                  <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#F5F1E8]/65">
+                    Estimated Collection Total
                   </p>
-                  <p className="font-heading text-4xl sm:text-5xl font-extrabold tracking-tight tabular-nums">
+                  <p className="font-heading text-5xl font-medium tracking-tight tabular-nums text-[#F5F1E8]">
                     {formatCurrency(totals.totalCost)}
                   </p>
                 </div>
 
-                <div className="grid grid-cols-2 gap-3.5 pt-2">
-                  <div className="rounded-2xl bg-white/10 border border-white/10 p-4">
-                    <p className="text-xs text-emerald-100/75">Total Weight</p>
-                    <p className="text-xl font-bold mt-1 tabular-nums">
+                <div className="grid grid-cols-2 border-t border-b border-[#F5F1E8]/15 divide-x divide-[#F5F1E8]/15">
+                  <div className="py-4 pr-4">
+                    <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-[#F5F1E8]/60">
+                      Total Load
+                    </p>
+                    <p className="font-mono text-xl font-semibold mt-1 tabular-nums">
                       {totals.totalKg} kg
                     </p>
                   </div>
-                  <div className="rounded-2xl bg-white/10 border border-white/10 p-4">
-                    <p className="text-xs text-emerald-100/75 flex items-center gap-1">
-                      <TreePine className="h-3.5 w-3.5 text-emerald-300" />
+                  <div className="py-4 pl-4">
+                    <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-[#F5F1E8]/60">
                       Est. CO₂e Avoided
                     </p>
-                    <p className="text-xl font-bold text-emerald-300 mt-1 tabular-nums">
+                    <p className="font-mono text-xl font-semibold text-[#86EFAC] mt-1 tabular-nums">
                       {totals.co2SavedKg} kg
                     </p>
                   </div>
                 </div>
 
-                <p className="text-xs text-emerald-100/75 leading-relaxed">
-                  * Estimate only. Final fee is verified after your Operator
-                  weighs the collected waste on-site.
+                <p className="text-xs text-[#F5F1E8]/70 leading-relaxed">
+                  * Planning estimate only. Final billing is strictly computed
+                  on our server after your Operator verifies actual weights at
+                  collection.
                 </p>
+
+                <div className="field-ticket-divider" />
 
                 <Button
                   asChild
@@ -246,131 +252,129 @@ export function AdditionalSections({
         </div>
       </section>
 
-      {/* Additional Section 2: Active Service Zones, Community Voices & FAQ */}
-      <section className="py-18 sm:py-24 bg-white">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-18">
-          {/* Active Coverage Strip */}
+      {/* Additional Section 2: Active Service Zones, Community Pull-Quotes & Editorial FAQ */}
+      <section className="py-20 sm:py-26 bg-[#FDFBF7]">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-20">
+          {/* Active Coverage Ledger Bar */}
           {areas.length > 0 && (
-            <div className="rounded-3xl border border-border bg-secondary/40 p-6 sm:p-8 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
-              <div className="space-y-1.5 max-w-md">
-                <div className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#16A34A]">
+            <div className="border border-[#D8D2C5] bg-[#F5F1E8] p-6 sm:p-9 grid lg:grid-cols-12 gap-6 items-center">
+              <div className="lg:col-span-5 space-y-2">
+                <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-[#C25934] inline-flex items-center gap-1.5">
                   <MapPin className="h-3.5 w-3.5" />
-                  Live Service Coverage
-                </div>
-                <h3 className="text-2xl font-bold text-[#0F3D2E]">
+                  Active Dispatch Zones
+                </p>
+                <h3 className="font-heading text-2xl sm:text-3xl font-medium text-[#102A22]">
                   Currently serving {areas.length} active neighborhoods
                 </h3>
-                <p className="text-xs sm:text-sm text-muted-foreground">
-                  Managed live by EcoLoop operations so every scheduled pickup
-                  has dedicated fleet coverage.
-                </p>
               </div>
-
-              <div className="flex flex-wrap gap-2.5 lg:max-w-xl">
+              <div className="lg:col-span-7 flex flex-wrap gap-2.5">
                 {areas.map((area) => (
                   <span
                     key={area._id}
-                    className="inline-flex items-center gap-1.5 rounded-full border border-border bg-white px-4 py-2 text-xs font-semibold text-[#0F3D2E] shadow-2xs"
+                    className="inline-flex items-center gap-2 border border-[#CFC8B8] bg-[#FDFBF7] px-3.5 py-2 font-mono text-xs text-[#102A22]"
                   >
-                    <span className="h-2 w-2 rounded-full bg-[#16A34A]" />
-                    {area.name} ·{" "}
-                    <span className="text-muted-foreground font-medium">
-                      {area.city}
-                    </span>
+                    <span className="h-1.5 w-1.5 rounded-full bg-[#1E7E4C]" />
+                    <span className="font-semibold">{area.name}</span>
+                    <span className="text-[#4C5E56]">/ {area.city}</span>
                   </span>
                 ))}
               </div>
             </div>
           )}
 
-          {/* Community Voices */}
+          {/* Editorial Community Pull-Quotes */}
           <div className="space-y-10">
-            <div className="text-center max-w-2xl mx-auto space-y-2">
-              <Badge variant="emerald">Community Voices</Badge>
-              <h2 className="text-3xl sm:text-4xl font-bold text-[#0F3D2E]">
-                Trusted by households &amp; eco-conscious businesses
+            <div className="space-y-2 max-w-2xl">
+              <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-[#C25934]">
+                Section 06 — Community Notes
+              </p>
+              <h2 className="font-heading text-3xl sm:text-4xl font-medium text-[#102A22]">
+                Voices from neighbors &amp; local shops
               </h2>
             </div>
 
-            <div className="grid md:grid-cols-3 gap-6">
+            <div className="grid md:grid-cols-3 border-t border-b border-[#D8D2C5] divide-y md:divide-y-0 md:divide-x divide-[#D8D2C5]">
               {TESTIMONIALS.map((item, idx) => (
-                <motion.div
+                <motion.blockquote
                   key={item.author}
-                  initial={{ opacity: 0, y: 14 }}
+                  initial={{ opacity: 0, y: 12 }}
                   whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true, amount: 0.2 }}
                   transition={{ duration: 0.35, delay: idx * 0.06 }}
+                  className="py-8 md:px-7 first:md:pl-0 last:md:pr-0 flex flex-col justify-between space-y-6"
                 >
-                  <Card className="h-full bg-[#F7F8F5]/70">
-                    <CardContent className="p-7 h-full flex flex-col justify-between space-y-5">
-                      <div className="space-y-4">
-                        <Quote className="h-7 w-7 text-[#16A34A]/45" />
-                        <p className="text-sm text-foreground leading-relaxed">
-                          &ldquo;{item.quote}&rdquo;
-                        </p>
-                      </div>
-                      <div className="pt-3 border-t border-border">
-                        <p className="text-sm font-bold text-[#0F3D2E]">
-                          {item.author}
-                        </p>
-                        <p className="text-xs text-muted-foreground">
-                          {item.role}
-                        </p>
-                      </div>
-                    </CardContent>
-                  </Card>
-                </motion.div>
+                  <div className="space-y-4">
+                    <span className="font-mono text-[10.5px] uppercase tracking-[0.18em] text-[#C25934]">
+                      {item.issue}
+                    </span>
+                    <p className="font-heading italic text-lg sm:text-xl text-[#102A22] leading-relaxed">
+                      &ldquo;{item.quote}&rdquo;
+                    </p>
+                  </div>
+                  <footer className="pt-2">
+                    <p className="text-sm font-semibold text-[#102A22]">
+                      {item.author}
+                    </p>
+                    <p className="font-mono text-[11px] text-[#4C5E56] mt-0.5">
+                      {item.role}
+                    </p>
+                  </footer>
+                </motion.blockquote>
               ))}
             </div>
           </div>
 
-          {/* FAQ Accordion */}
+          {/* Hairline Editorial FAQ Accordion */}
           <div className="grid lg:grid-cols-12 gap-10 items-start pt-4">
-            <div className="lg:col-span-5 space-y-3">
-              <Badge variant="emerald">Common Questions</Badge>
-              <h2 className="text-3xl font-bold text-[#0F3D2E]">
-                Everything you need to know before your first pickup
+            <div className="lg:col-span-5 space-y-4">
+              <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-[#C25934]">
+                Questions &amp; Answers
+              </p>
+              <h2 className="font-heading text-3xl sm:text-4xl font-medium text-[#102A22] leading-tight">
+                Clear policies before your first doorstep pickup
               </h2>
-              <p className="text-sm text-muted-foreground leading-relaxed">
-                Have another question about accepted materials or sorting? Our
-                services and categories pages—plus our AI recycling assistant—are
-                here to help.
+              <p className="text-sm text-[#4C5E56] leading-relaxed">
+                Have a specific sorting question? Open{" "}
+                <strong className="text-[#102A22]">Ask EcoBot</strong> in the
+                corner anytime for live guidance.
               </p>
               <div className="pt-2">
                 <Button asChild variant="default">
                   <Link href={pickupHref}>
-                    Request Your First Pickup
+                    Request First Pickup
                     <ArrowRight className="h-4 w-4" />
                   </Link>
                 </Button>
               </div>
             </div>
 
-            <div className="lg:col-span-7 space-y-3">
+            <div className="lg:col-span-7 border-t border-[#102A22]/25 divide-y divide-[#D8D2C5]">
               {FAQS.map((faq, idx) => {
                 const isOpen = openFaq === idx;
                 return (
-                  <div
-                    key={faq.q}
-                    className="rounded-2xl border border-border bg-[#F7F8F5]/60 overflow-hidden"
-                  >
+                  <div key={faq.q}>
                     <button
                       type="button"
                       onClick={() => setOpenFaq(isOpen ? -1 : idx)}
-                      className="flex w-full items-center justify-between gap-4 px-5 py-4 text-left cursor-pointer"
+                      className="flex w-full items-center justify-between gap-4 py-5 text-left cursor-pointer group"
                     >
-                      <span className="text-sm sm:text-base font-bold text-[#0F3D2E]">
-                        {faq.q}
+                      <span className="flex items-baseline gap-3">
+                        <span className="font-mono text-xs text-[#C25934]">
+                          {String(idx + 1).padStart(2, "0")}
+                        </span>
+                        <span className="font-heading text-lg font-medium text-[#102A22] group-hover:text-[#1E7E4C] transition-colors">
+                          {faq.q}
+                        </span>
                       </span>
                       <ChevronDown
                         className={cn(
-                          "h-4.5 w-4.5 shrink-0 text-muted-foreground transition-transform duration-200",
-                          isOpen && "rotate-180 text-[#16A34A]"
+                          "h-4.5 w-4.5 shrink-0 text-[#4C5E56] transition-transform duration-200",
+                          isOpen && "rotate-180 text-[#102A22]"
                         )}
                       />
                     </button>
                     {isOpen && (
-                      <div className="px-5 pb-5 text-sm text-muted-foreground leading-relaxed border-t border-border/60 pt-3 bg-white">
+                      <div className="pb-6 pl-8 pr-4 text-sm text-[#4C5E56] leading-relaxed">
                         {faq.a}
                       </div>
                     )}

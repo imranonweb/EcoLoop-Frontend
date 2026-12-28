@@ -3,54 +3,47 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { motion } from "framer-motion";
-import {
-  ArrowRight,
-  Building2,
-  CheckCircle2,
-  Home,
-  Recycle,
-  Scale,
-  ShieldCheck,
-  Truck,
-} from "lucide-react";
+import { ArrowRight, ArrowUpRight, Check } from "lucide-react";
 import { fetchActiveCategories } from "@/lib/public-api";
 import { formatCurrency } from "@/lib/utils";
 import type { WasteCategory } from "@/types";
 import { usePickupCtaHref } from "@/components/home/HeroSection";
 import { CategoryDetailModal } from "@/components/public/CategoryDetailModal";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 
 const PLATFORM_SERVICES = [
   {
-    icon: Home,
+    num: "01",
+    tag: "Residential",
     title: "Household Doorstep Collection",
     description:
-      "Convenient scheduled pickups directly from apartments and family homes across active neighborhoods with flexible date and time windows.",
+      "Scheduled pickups directly from apartments and family homes across active neighborhoods with flexible date and time windows.",
     highlights: ["Multi-category single booking", "Free cancellation before pickup"],
   },
   {
-    icon: Building2,
-    title: "Commercial & Office Recycling",
+    num: "02",
+    tag: "Commercial",
+    title: "Commercial & Cafe Recycling",
     description:
-      "Tailored waste collection for cafes, coworking offices, retail spaces, and studios needing verifiable weight logs and digital payment receipts.",
-    highlights: ["Itemized category weight breakdown", "Instant Stripe transaction history"],
+      "Tailored collection for cafes, coworking offices, studios, and local shops needing verified weight logs and instant digital Stripe receipts.",
+    highlights: ["Itemized category weight logs", "Auditable payment history"],
   },
   {
-    icon: Truck,
-    title: "Verified On-Site Weighing",
+    num: "03",
+    tag: "Verification",
+    title: "On-Site Weight Verification",
     description:
-      "Trained Operators weigh each waste stream during pickup and attach optional proof photos so your final collection fee matches reality.",
-    highlights: ["Locked per-kg catalog pricing", "Zero arbitrary operator price edits"],
+      "Trained EcoLoop Operators weigh every stream on-site and attach optional proof imagery so your final fee reflects actual kilograms.",
+    highlights: ["Locked Admin per-kg pricing", "Zero arbitrary fee edits"],
   },
   {
-    icon: Recycle,
+    num: "04",
+    tag: "Recovery",
     title: "Certified Sorting & Recovery",
     description:
-      "Every collected load is processed into recyclable and non-recyclable streams at partner recovery facilities with full summary visibility.",
-    highlights: ["Per-category recycling split", "Destination facility tracking"],
+      "Collected loads are processed into exact recyclable and non-recyclable quantities at partner facilities and published to your timeline.",
+    highlights: ["Per-stream recycling split", "Partner recovery hub tracking"],
   },
 ];
 
@@ -77,22 +70,25 @@ export default function ServicesPage() {
   }, []);
 
   return (
-    <div className="bg-background">
-      {/* Header Banner */}
-      <section className="bg-pine-mesh text-white py-16 sm:py-20">
+    <div className="bg-[#F5F1E8]">
+      {/* Editorial Dark-Pine Masthead */}
+      <section className="bg-[#102A22] text-[#F5F1E8] py-16 sm:py-24 border-b border-[#F5F1E8]/12">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="max-w-3xl space-y-4">
-            <Badge className="bg-emerald-400/20 text-emerald-200 border-emerald-300/25">
-              Our Services
-            </Badge>
-            <h1 className="text-3xl sm:text-5xl font-extrabold leading-tight">
-              End-to-end waste collection built for modern households &amp;
-              businesses
+          <div className="max-w-3xl space-y-5">
+            <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-[#C25934]">
+              03 / Our Services
+            </p>
+            <h1 className="font-heading text-4xl sm:text-5xl lg:text-[56px] font-medium leading-[1.06]">
+              End-to-end collection built for{" "}
+              <span className="italic font-normal text-[#86EFAC]">
+                modern households &amp; shops
+              </span>
+              .
             </h1>
-            <p className="text-sm sm:text-base text-emerald-100/80 leading-relaxed max-w-2xl">
-              From doorstep pickup to certified material sorting, every service
-              on EcoLoop is powered by transparent Admin-managed waste
-              categories and verified on-site weighing.
+            <p className="text-sm sm:text-base text-[#F5F1E8]/75 leading-relaxed max-w-2xl">
+              Every EcoLoop collection stream is powered live by our
+              Admin-managed waste catalog, transparent per-kilogram rates, and
+              audited recovery reporting.
             </p>
             <div className="pt-2 flex flex-wrap gap-3">
               <Button asChild size="lg" variant="emerald">
@@ -105,81 +101,83 @@ export default function ServicesPage() {
                 asChild
                 size="lg"
                 variant="outline"
-                className="bg-white/10 text-white border-white/20 hover:bg-white/20 hover:text-white"
+                className="bg-transparent text-[#F5F1E8] border-[#F5F1E8]/25 hover:bg-white/10 hover:text-white"
               >
-                <Link href="/waste-categories">Browse All Categories</Link>
+                <Link href="/waste-categories">
+                  Material Index
+                  <ArrowUpRight className="h-4 w-4" />
+                </Link>
               </Button>
             </div>
           </div>
         </div>
       </section>
 
-      {/* Core Service Pillars */}
-      <section className="py-16 sm:py-20 bg-white border-b border-border">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-10">
-          <div className="max-w-2xl space-y-2">
-            <Badge variant="emerald">Core Capabilities</Badge>
-            <h2 className="text-2xl sm:text-3xl font-bold text-[#0F3D2E]">
-              How EcoLoop serves your community
+      {/* Hairline Core Service Pillars */}
+      <section className="py-18 sm:py-24 bg-[#FDFBF7] border-b border-[#D8D2C5]">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-12">
+          <div className="max-w-2xl space-y-2.5">
+            <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-[#C25934]">
+              Core Capabilities
+            </p>
+            <h2 className="font-heading text-3xl sm:text-4xl font-medium text-[#102A22]">
+              How EcoLoop serves your neighborhood
             </h2>
           </div>
 
-          <div className="grid sm:grid-cols-2 gap-6">
+          <div className="grid sm:grid-cols-2 border-t border-l border-[#D8D2C5]">
             {PLATFORM_SERVICES.map((service, idx) => (
               <motion.div
-                key={service.title}
-                initial={{ opacity: 0, y: 14 }}
+                key={service.num}
+                initial={{ opacity: 0, y: 12 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true, amount: 0.2 }}
-                transition={{ duration: 0.35, delay: idx * 0.06 }}
+                transition={{ duration: 0.35, delay: idx * 0.05 }}
+                className="border-r border-b border-[#D8D2C5] p-7 sm:p-9 bg-[#FDFBF7] flex flex-col justify-between space-y-6"
               >
-                <Card className="h-full hover:border-[#16A34A]/50 transition-colors">
-                  <CardContent className="p-7 flex flex-col justify-between h-full space-y-5">
-                    <div className="space-y-3.5">
-                      <span className="inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-emerald-50 text-[#0F3D2E]">
-                        <service.icon className="h-6 w-6" />
-                      </span>
-                      <h3 className="text-xl font-bold text-[#0F3D2E]">
-                        {service.title}
-                      </h3>
-                      <p className="text-sm text-muted-foreground leading-relaxed">
-                        {service.description}
-                      </p>
-                    </div>
+                <div className="space-y-3.5">
+                  <div className="flex items-center justify-between font-mono text-[11px] uppercase tracking-[0.16em]">
+                    <span className="text-[#C25934] font-semibold">
+                      {service.num}
+                    </span>
+                    <span className="text-[#4C5E56]">{service.tag}</span>
+                  </div>
+                  <h3 className="font-heading text-2xl font-medium text-[#102A22]">
+                    {service.title}
+                  </h3>
+                  <p className="text-sm text-[#4C5E56] leading-relaxed">
+                    {service.description}
+                  </p>
+                </div>
 
-                    <ul className="space-y-2 pt-3 border-t border-border/70">
-                      {service.highlights.map((h) => (
-                        <li
-                          key={h}
-                          className="flex items-center gap-2 text-xs font-semibold text-[#0F3D2E]"
-                        >
-                          <CheckCircle2 className="h-4 w-4 text-[#16A34A] shrink-0" />
-                          {h}
-                        </li>
-                      ))}
-                    </ul>
-                  </CardContent>
-                </Card>
+                <ul className="space-y-2 pt-4 border-t border-[#D8D2C5]">
+                  {service.highlights.map((h) => (
+                    <li
+                      key={h}
+                      className="flex items-center gap-2 text-xs font-medium text-[#102A22]"
+                    >
+                      <Check className="h-3.5 w-3.5 text-[#1E7E4C] shrink-0" />
+                      {h}
+                    </li>
+                  ))}
+                </ul>
               </motion.div>
             ))}
           </div>
         </div>
       </section>
 
-      {/* Dynamic Collection Services from MongoDB Waste Categories */}
-      <section className="py-16 sm:py-20 bg-[#F7F8F5]">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-10">
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
+      {/* Dynamic Collection Services backed by MongoDB Waste Categories */}
+      <section className="py-18 sm:py-24 bg-[#F5F1E8]">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-12">
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-6 border-b border-[#D8D2C5]">
             <div className="space-y-2 max-w-2xl">
-              <Badge variant="emerald">Available Collection Streams</Badge>
-              <h2 className="text-2xl sm:text-3xl font-bold text-[#0F3D2E]">
-                Waste Collection Services by Category
-              </h2>
-              <p className="text-sm text-muted-foreground leading-relaxed">
-                Dynamically powered by active waste categories managed by our
-                platform administrators. Pick one or combine several in a single
-                pickup.
+              <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-[#C25934]">
+                Live Collection Streams
               </p>
+              <h2 className="font-heading text-3xl sm:text-4xl font-medium text-[#102A22]">
+                Collection services by waste category
+              </h2>
             </div>
             <Button asChild variant="default">
               <Link href={pickupHref}>
@@ -190,107 +188,75 @@ export default function ServicesPage() {
           </div>
 
           {loading ? (
-            <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
+            <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-8">
               {Array.from({ length: 6 }).map((_, i) => (
-                <Card key={i} className="overflow-hidden">
-                  <Skeleton className="h-44 w-full rounded-none" />
-                  <div className="p-6 space-y-3">
-                    <Skeleton className="h-5 w-2/3" />
-                    <Skeleton className="h-4 w-full" />
-                    <Skeleton className="h-9 w-full mt-2" />
-                  </div>
-                </Card>
+                <div
+                  key={i}
+                  className="border border-[#D8D2C5] bg-[#FDFBF7] p-4 space-y-3"
+                >
+                  <Skeleton className="h-48 w-full rounded-none" />
+                  <Skeleton className="h-5 w-2/3" />
+                  <Skeleton className="h-4 w-full" />
+                </div>
               ))}
             </div>
           ) : categories.length === 0 ? (
-            <Card className="p-10 text-center text-sm text-muted-foreground">
+            <div className="border border-[#D8D2C5] bg-[#FDFBF7] p-10 text-center text-sm text-[#4C5E56]">
               No active waste collection categories are available at the moment.
-            </Card>
+            </div>
           ) : (
-            <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
-              {categories.map((cat) => (
-                <Card
+            <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-x-8 gap-y-12">
+              {categories.map((cat, idx) => (
+                <article
                   key={cat._id}
-                  className="group h-full flex flex-col overflow-hidden hover:border-[#16A34A]/50 hover:shadow-md transition-all"
+                  className="group flex flex-col justify-between border-t border-[#102A22]/25 pt-4 bg-transparent h-full"
                 >
-                  <div className="relative h-44 w-full overflow-hidden bg-secondary">
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img
-                      src={cat.image}
-                      alt={cat.name}
-                      className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
-                    />
-                    <span className="absolute top-3 right-3 inline-flex items-center gap-1 rounded-full bg-[#0F3D2E]/90 px-3 py-1 text-xs font-bold text-white">
-                      <Scale className="h-3 w-3 text-emerald-300" />
-                      {formatCurrency(cat.pricePerKg)}/kg
-                    </span>
-                  </div>
+                  <div className="space-y-4">
+                    <div className="flex items-center justify-between font-mono text-[11px] uppercase tracking-[0.14em]">
+                      <span className="text-[#4C5E56]">
+                        STREAM {String(idx + 1).padStart(2, "0")}
+                      </span>
+                      <span className="font-semibold text-[#102A22]">
+                        {formatCurrency(cat.pricePerKg)} / KG
+                      </span>
+                    </div>
 
-                  <CardContent className="p-6 flex-1 flex flex-col justify-between space-y-5">
-                    <div className="space-y-2.5">
-                      <h3 className="text-lg font-bold text-[#0F3D2E]">
+                    <div className="overflow-hidden border border-[#D8D2C5] h-48 bg-[#EBE5D8]">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src={cat.image}
+                        alt={cat.name}
+                        className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.04]"
+                      />
+                    </div>
+
+                    <div className="space-y-2">
+                      <h3 className="font-heading text-2xl font-medium text-[#102A22]">
                         {cat.name} Collection
                       </h3>
-                      <p className="text-sm text-muted-foreground leading-relaxed line-clamp-3">
+                      <p className="text-sm text-[#4C5E56] leading-relaxed line-clamp-3">
                         {cat.description}
                       </p>
-                      {cat.examples?.length > 0 && (
-                        <div className="flex flex-wrap gap-1.5 pt-1">
-                          {cat.examples.slice(0, 3).map((ex) => (
-                            <Badge
-                              key={ex}
-                              variant="secondary"
-                              className="text-[11px] font-medium"
-                            >
-                              {ex}
-                            </Badge>
-                          ))}
-                        </div>
-                      )}
                     </div>
+                  </div>
 
-                    <div className="grid grid-cols-2 gap-2.5 pt-2">
-                      <Button
-                        type="button"
-                        variant="outline"
-                        size="sm"
-                        onClick={() => setSelectedCategory(cat)}
-                      >
-                        Details
-                      </Button>
-                      <Button asChild variant="emerald" size="sm">
-                        <Link href={pickupHref}>Request Pickup</Link>
-                      </Button>
-                    </div>
-                  </CardContent>
-                </Card>
+                  <div className="grid grid-cols-2 gap-2.5 pt-5 mt-5 border-t border-[#D8D2C5]">
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      onClick={() => setSelectedCategory(cat)}
+                    >
+                      Details
+                    </Button>
+                    <Button asChild variant="default" size="sm">
+                      <Link href={pickupHref}>Request Pickup</Link>
+                    </Button>
+                  </div>
+                </article>
               ))}
             </div>
           )}
-
-          {/* Bottom Guarantee Strip */}
-          <div className="rounded-3xl bg-white border border-border p-6 sm:p-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-            <div className="flex items-start gap-3.5">
-              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-emerald-50 text-[#16A34A]">
-                <ShieldCheck className="h-5.5 w-5.5" />
-              </span>
-              <div>
-                <h3 className="text-base font-bold text-[#0F3D2E]">
-                  Ready to schedule a pickup?
-                </h3>
-                <p className="text-xs sm:text-sm text-muted-foreground">
-                  Sign in as a Customer to combine multiple categories and track
-                  every step from dispatch to recycling completion.
-                </p>
-              </div>
-            </div>
-            <Button asChild variant="default" className="shrink-0">
-              <Link href={pickupHref}>
-                Request Waste Pickup
-                <ArrowRight className="h-4 w-4" />
-              </Link>
-            </Button>
-          </div>
         </div>
       </section>
 

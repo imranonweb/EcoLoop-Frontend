@@ -3,14 +3,12 @@
 import { useState } from "react";
 import Link from "next/link";
 import { motion } from "framer-motion";
-import { ArrowRight, FolderKanban, Scale } from "lucide-react";
+import { ArrowRight, ArrowUpRight, FolderKanban } from "lucide-react";
 import { formatCurrency } from "@/lib/utils";
 import type { WasteCategory } from "@/types";
 import { usePickupCtaHref } from "@/components/home/HeroSection";
 import { CategoryDetailModal } from "@/components/public/CategoryDetailModal";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 
 interface DynamicCategoriesSectionProps {
@@ -27,109 +25,122 @@ export function DynamicCategoriesSection({
     useState<WasteCategory | null>(null);
 
   return (
-    <section className="py-18 sm:py-24 bg-white border-b border-border">
+    <section className="py-20 sm:py-26 bg-[#FDFBF7] border-b border-[#D8D2C5]">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-12">
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
-          <div className="space-y-2.5 max-w-2xl">
-            <Badge variant="emerald">Live Collection Streams</Badge>
-            <h2 className="text-3xl sm:text-4xl font-bold text-[#0F3D2E]">
-              Active Waste Categories
-            </h2>
-            <p className="text-muted-foreground text-sm sm:text-base leading-relaxed">
-              Every category below is synced live from our platform catalog.
-              Combine multiple waste types into a single convenient pickup.
+        {/* Editorial Section Header */}
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 pb-8 border-b border-[#D8D2C5]">
+          <div className="space-y-3 max-w-2xl">
+            <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-[#C25934]">
+              Section 01 — Material Index
             </p>
+            <h2 className="font-heading text-3xl sm:text-5xl font-medium text-[#102A22] leading-[1.08]">
+              Active waste categories{" "}
+              <span className="italic font-normal text-[#1E7E4C]">
+                ready for pickup
+              </span>
+            </h2>
           </div>
-          <Button asChild variant="outline">
-            <Link href="/waste-categories">
-              View All Categories
-              <ArrowRight className="h-4 w-4" />
-            </Link>
-          </Button>
+          <div className="space-y-3 md:text-right">
+            <p className="text-sm text-[#4C5E56] max-w-sm">
+              Synced live from EcoLoop&apos;s catalog. Combine multiple streams
+              into one doorstep booking.
+            </p>
+            <Button asChild variant="outline" size="sm">
+              <Link href="/waste-categories">
+                Browse Full Material Index
+                <ArrowUpRight className="h-3.5 w-3.5" />
+              </Link>
+            </Button>
+          </div>
         </div>
 
         {loading ? (
-          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
+          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-8">
             {Array.from({ length: 6 }).map((_, idx) => (
-              <Card key={idx} className="overflow-hidden">
-                <Skeleton className="h-48 w-full rounded-none" />
-                <div className="p-6 space-y-3">
-                  <Skeleton className="h-5 w-2/3" />
-                  <Skeleton className="h-4 w-full" />
-                  <Skeleton className="h-4 w-4/5" />
-                  <Skeleton className="h-9 w-32 mt-2" />
-                </div>
-              </Card>
+              <div
+                key={idx}
+                className="border border-[#D8D2C5] bg-[#F5F1E8]/50 p-4 space-y-4"
+              >
+                <Skeleton className="h-52 w-full rounded-none" />
+                <Skeleton className="h-5 w-2/3" />
+                <Skeleton className="h-4 w-full" />
+              </div>
             ))}
           </div>
         ) : categories.length === 0 ? (
-          <Card className="p-12 text-center space-y-3">
-            <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-emerald-50 text-[#0F3D2E]">
-              <FolderKanban className="h-6 w-6" />
-            </div>
-            <h3 className="text-lg font-bold text-[#0F3D2E]">
-              Categories Coming Soon
+          <div className="border border-[#D8D2C5] bg-[#F5F1E8] p-12 text-center space-y-3">
+            <FolderKanban className="h-6 w-6 mx-auto text-[#102A22]" />
+            <h3 className="font-heading text-xl text-[#102A22]">
+              Material Catalog Updating
             </h3>
-            <p className="text-sm text-muted-foreground max-w-md mx-auto">
+            <p className="text-sm text-[#4C5E56] max-w-md mx-auto">
               Active waste categories will appear here automatically once
-              published by our platform administrators.
+              published by administrators.
             </p>
-          </Card>
+          </div>
         ) : (
-          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
+          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-x-8 gap-y-12">
             {categories.map((cat, index) => (
-              <motion.div
+              <motion.article
                 key={cat._id}
-                initial={{ opacity: 0, y: 16 }}
+                initial={{ opacity: 0, y: 14 }}
                 whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, amount: 0.2 }}
+                viewport={{ once: true, amount: 0.15 }}
                 transition={{ duration: 0.35, delay: index * 0.05 }}
-                className="h-full"
+                className="group flex flex-col justify-between border-t border-[#102A22]/20 pt-4 h-full"
               >
-                <Card className="group h-full flex flex-col overflow-hidden transition-all duration-300 hover:-translate-y-1 hover:border-[#16A34A]/50 hover:shadow-[0_14px_32px_rgba(15,61,46,0.09)]">
-                  <div className="relative h-48 w-full overflow-hidden bg-secondary">
+                <div className="space-y-4">
+                  {/* Top Catalog Meta Row */}
+                  <div className="flex items-center justify-between font-mono text-[11px] uppercase tracking-[0.14em]">
+                    <span className="text-[#4C5E56]">
+                      NO. {String(index + 1).padStart(2, "0")}
+                    </span>
+                    <span className="font-semibold text-[#102A22]">
+                      {formatCurrency(cat.pricePerKg)} / KG
+                    </span>
+                  </div>
+
+                  {/* Clean Sharp Editorial Frame */}
+                  <div
+                    onClick={() => setSelectedCategory(cat)}
+                    className="relative h-56 w-full overflow-hidden border border-[#D8D2C5] bg-[#EBE5D8] cursor-pointer"
+                  >
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
                       src={cat.image}
                       alt={cat.name}
-                      className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                      className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.04]"
                     />
-                    <span className="absolute top-3.5 right-3.5 inline-flex items-center gap-1 rounded-full bg-[#0F3D2E]/90 backdrop-blur-xs px-3 py-1 text-xs font-bold text-white shadow-sm">
-                      <Scale className="h-3 w-3 text-emerald-300" />
-                      {formatCurrency(cat.pricePerKg)}/kg
-                    </span>
                   </div>
 
-                  <CardContent className="p-6 flex-1 flex flex-col justify-between space-y-4">
-                    <div className="space-y-2">
-                      <h3 className="text-lg font-bold text-[#0F3D2E] group-hover:text-[#16A34A] transition-colors">
-                        {cat.name}
-                      </h3>
-                      <p className="text-sm text-muted-foreground leading-relaxed line-clamp-3">
-                        {cat.description}
-                      </p>
-                    </div>
+                  <div className="space-y-2 pt-1">
+                    <h3 className="font-heading text-2xl font-medium text-[#102A22] group-hover:text-[#1E7E4C] transition-colors">
+                      {cat.name}
+                    </h3>
+                    <p className="text-sm text-[#4C5E56] leading-relaxed line-clamp-3">
+                      {cat.description}
+                    </p>
+                  </div>
+                </div>
 
-                    <div className="pt-2 flex items-center justify-between border-t border-border/70">
-                      <button
-                        type="button"
-                        onClick={() => setSelectedCategory(cat)}
-                        className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#0F3D2E] hover:text-[#16A34A] transition-colors cursor-pointer"
-                      >
-                        Learn More
-                        <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
-                      </button>
-
-                      <Link
-                        href={pickupHref}
-                        className="text-xs font-semibold text-[#16A34A] hover:underline"
-                      >
-                        Book Pickup
-                      </Link>
-                    </div>
-                  </CardContent>
-                </Card>
-              </motion.div>
+                {/* Editorial Footer Action Strip */}
+                <div className="pt-5 mt-5 border-t border-[#D8D2C5] flex items-center justify-between">
+                  <button
+                    type="button"
+                    onClick={() => setSelectedCategory(cat)}
+                    className="editorial-link inline-flex items-center gap-1.5 text-sm font-semibold text-[#102A22] cursor-pointer"
+                  >
+                    Learn More
+                    <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-1" />
+                  </button>
+                  <Link
+                    href={pickupHref}
+                    className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#C25934] hover:text-[#102A22] transition-colors"
+                  >
+                    Book →
+                  </Link>
+                </div>
+              </motion.article>
             ))}
           </div>
         )}

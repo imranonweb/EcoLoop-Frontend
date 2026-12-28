@@ -2,15 +2,7 @@
 
 import Link from "next/link";
 import { motion } from "framer-motion";
-import {
-  ArrowRight,
-  CheckCircle2,
-  HeartHandshake,
-  Recycle,
-  Scale,
-  Sparkles,
-  Star,
-} from "lucide-react";
+import { ArrowRight, ArrowUpRight, Check } from "lucide-react";
 import { useSession } from "@/lib/auth-client";
 import { getDashboardPathForRole } from "@/lib/utils";
 import type { UserRole } from "@/types";
@@ -33,184 +25,132 @@ export function HeroSection() {
   const pickupHref = usePickupCtaHref();
 
   return (
-    <section className="relative overflow-hidden bg-eco-grid border-b border-border">
-      {/* Warm sunlit & botanical ambient glows */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute -top-28 right-0 h-[420px] w-[420px] rounded-full bg-emerald-200/40 blur-3xl"
-      />
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute bottom-0 -left-24 h-80 w-80 rounded-full bg-amber-200/35 blur-3xl"
-      />
+    <section className="relative bg-[#F5F1E8] border-b border-[#D8D2C5] overflow-hidden">
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 pt-10 pb-16 sm:pt-14 sm:pb-24">
+        {/* Editorial Magazine Masthead Metadata Line */}
+        <div className="flex flex-wrap items-center justify-between gap-3 pb-6 mb-8 sm:mb-12 border-b border-[#D8D2C5] font-mono text-[11px] uppercase tracking-[0.18em] text-[#4C5E56]">
+          <span className="inline-flex items-center gap-2 text-[#102A22] font-semibold">
+            <span className="h-2 w-2 rounded-full bg-[#C25934]" />
+            Vol. 01 — Smart Doorstep Collection
+          </span>
+          <span className="hidden sm:inline">
+            Households &amp; Local Businesses · Verified Actual Weights
+          </span>
+          <span className="text-[#1E7E4C] font-semibold">Active Service</span>
+        </div>
 
-      <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-12 sm:py-18 lg:py-22">
-        <div className="grid lg:grid-cols-12 gap-10 lg:gap-12 items-center">
-          {/* Left Editorial Copy Column */}
+        {/* Asymmetric Editorial Cover Spread */}
+        <div className="grid lg:grid-cols-12 gap-10 lg:gap-12 items-start">
+          {/* Left Typographic Column */}
           <motion.div
-            initial={{ opacity: 0, y: 18 }}
+            initial={{ opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.45 }}
-            className="lg:col-span-6 space-y-6"
+            className="lg:col-span-6 flex flex-col justify-between space-y-8"
           >
-            <div className="inline-flex items-center gap-2 rounded-full border border-emerald-200 bg-white/95 px-4 py-1.5 text-xs font-semibold text-[#0F3D2E] shadow-xs">
-              <Sparkles className="h-3.5 w-3.5 text-[#16A34A]" />
-              People-Powered Smart Waste Collection &amp; Recycling
+            <div className="space-y-6">
+              <h1 className="font-heading text-4xl sm:text-5xl lg:text-[62px] font-medium text-[#102A22] leading-[1.04] tracking-[-0.03em]">
+                Neighborly waste pickup that{" "}
+                <span className="italic font-normal text-[#1E7E4C]">
+                  actually closes
+                </span>{" "}
+                the recycling loop.
+              </h1>
+
+              <p className="text-base sm:text-lg text-[#4C5E56] leading-relaxed max-w-xl">
+                Book multi-category waste pickups online in under two minutes,
+                meet your verified EcoLoop Operator at the door, pay strictly
+                for weighed materials, and read your audited recycling report.
+              </p>
             </div>
 
-            <h1 className="text-4xl sm:text-5xl lg:text-[52px] font-extrabold text-[#0F3D2E] leading-[1.08] tracking-tight">
-              Friendly doorstep pickup that closes the{" "}
-              <span className="text-[#16A34A] relative inline-block">
-                recycling loop
-              </span>
-              .
-            </h1>
-
-            <p className="text-base sm:text-lg text-muted-foreground leading-relaxed max-w-xl">
-              Join neighbors and local businesses making recycling effortless.
-              Book multi-category pickups online, greet your verified EcoLoop
-              Operator at the door, pay only for actual weighed materials, and
-              see your real recycling impact.
-            </p>
-
+            {/* Clean Editorial Action Pair */}
             <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3.5 pt-1">
-              <Button
-                asChild
-                size="lg"
-                variant="emerald"
-                className="h-12.5 px-7 shadow-[0_8px_22px_rgba(22,163,74,0.25)]"
-              >
+              <Button asChild size="lg" variant="default" className="h-12.5 px-7">
                 <Link href={pickupHref}>
                   Request Waste Pickup
-                  <ArrowRight className="h-4.5 w-4.5" />
+                  <ArrowRight className="h-4 w-4" />
                 </Link>
               </Button>
               <Button
                 asChild
                 size="lg"
                 variant="outline"
-                className="h-12.5 px-7 bg-white/90"
+                className="h-12.5 px-7"
               >
-                <Link href="/services">Explore Services</Link>
+                <Link href="/services">
+                  Explore Services
+                  <ArrowUpRight className="h-4 w-4" />
+                </Link>
               </Button>
             </div>
 
-            {/* Warm Human Community Trust Strip */}
-            <div className="flex flex-wrap items-center gap-4 pt-3">
-              <div className="flex -space-x-2.5">
-                {[
-                  { initials: "NK", bg: "bg-[#0F3D2E] text-emerald-200" },
-                  { initials: "DB", bg: "bg-[#16A34A] text-white" },
-                  { initials: "PN", bg: "bg-amber-600 text-white" },
-                  { initials: "MR", bg: "bg-emerald-800 text-emerald-100" },
-                ].map((av) => (
-                  <span
-                    key={av.initials}
-                    className={`flex h-9 w-9 items-center justify-center rounded-full border-2 border-[#F7F8F5] text-xs font-bold shadow-xs ${av.bg}`}
-                  >
-                    {av.initials}
-                  </span>
-                ))}
-              </div>
-              <div className="leading-tight">
-                <div className="flex items-center gap-1 text-amber-500">
-                  {Array.from({ length: 5 }).map((_, i) => (
-                    <Star
-                      key={i}
-                      className="h-3.5 w-3.5 fill-amber-400 text-amber-400"
-                    />
-                  ))}
-                  <span className="ml-1 text-xs font-bold text-[#0F3D2E]">
-                    4.9/5 Neighbor Rating
-                  </span>
-                </div>
-                <p className="text-xs text-muted-foreground mt-0.5">
-                  Trusted by eco-conscious households &amp; local cafes
-                </p>
-              </div>
-            </div>
-
-            <div className="grid grid-cols-3 gap-4 pt-4 border-t border-border/80 max-w-lg">
+            {/* Hairline Editorial Ledger Strip */}
+            <div className="grid grid-cols-3 border-t border-b border-[#D8D2C5] divide-x divide-[#D8D2C5] pt-0">
               {[
-                { value: "100%", label: "Weight Verified" },
-                { value: "5-Step", label: "Tracked Lifecycle" },
-                { value: "Zero", label: "Hidden Fees" },
+                {
+                  code: "01",
+                  value: "100%",
+                  label: "On-site weighed",
+                },
+                {
+                  code: "02",
+                  value: "5 Steps",
+                  label: "Audited journey",
+                },
+                {
+                  code: "03",
+                  value: "$0",
+                  label: "Hidden markups",
+                },
               ].map((stat) => (
-                <div key={stat.label}>
-                  <p className="font-heading text-xl sm:text-2xl font-extrabold text-[#0F3D2E]">
+                <div key={stat.code} className="py-4 px-3 first:pl-0 last:pr-0">
+                  <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-[#C25934]">
+                    {stat.code}
+                  </p>
+                  <p className="font-heading text-xl sm:text-2xl font-semibold text-[#102A22] mt-1">
                     {stat.value}
                   </p>
-                  <p className="text-xs text-muted-foreground mt-0.5">
-                    {stat.label}
-                  </p>
+                  <p className="text-xs text-[#4C5E56] mt-0.5">{stat.label}</p>
                 </div>
               ))}
             </div>
           </motion.div>
 
-          {/* Right Smiling Human Lifestyle Banner Column */}
+          {/* Right Framed Print-Spread Photograph */}
           <motion.div
-            initial={{ opacity: 0, scale: 0.97 }}
-            animate={{ opacity: 1, scale: 1 }}
+            initial={{ opacity: 0, y: 18 }}
+            animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5, delay: 0.08 }}
-            className="lg:col-span-6 relative"
+            className="lg:col-span-6 space-y-3"
           >
-            <div className="relative overflow-hidden rounded-[28px] border-4 border-white bg-white shadow-[0_24px_60px_rgba(15,61,46,0.15)]">
-              <div className="relative">
+            <figure className="border border-[#102A22]/15 bg-[#FDFBF7] p-2.5 sm:p-3 shadow-[0_18px_45px_rgba(16,42,34,0.08)]">
+              <div className="relative overflow-hidden bg-[#102A22]">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   src="/images/hero-ecoloop.jpg"
-                  alt="Smiling homeowner handing a crate of clean sorted recyclables to a friendly EcoLoop collection specialist"
-                  className="h-[320px] sm:h-[400px] lg:h-[430px] w-full object-cover object-top"
+                  alt="Smiling homeowner handing a mint-green crate of sorted recyclables to a friendly EcoLoop collection specialist"
+                  className="h-[310px] sm:h-[410px] lg:h-[440px] w-full object-cover object-top"
                 />
-                {/* Very gentle bottom vignette so the photo & smiles remain bright and vibrant */}
-                <div className="pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-black/25 to-transparent" />
               </div>
 
-              {/* Clean Below-Photo Highlight Bar (never covers faces or smiles!) */}
-              <div className="bg-white px-5 py-4 border-t border-border flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                <div className="flex items-center gap-3">
-                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#0F3D2E] text-emerald-300">
-                    <Recycle className="h-5 w-5" />
-                  </span>
-                  <div>
-                    <p className="text-sm font-bold text-[#0F3D2E]">
-                      Verified Doorstep Handoff
-                    </p>
-                    <p className="text-xs text-muted-foreground">
-                      Weighed on-site &amp; tracked to certified recovery hubs
-                    </p>
-                  </div>
+              {/* Clean Print Caption Bar — zero overlap over faces */}
+              <figcaption className="pt-3 pb-1 px-1 flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-t border-[#D8D2C5] mt-3">
+                <div className="space-y-0.5">
+                  <p className="font-mono text-[10.5px] uppercase tracking-[0.16em] text-[#C25934]">
+                    Fig. 01 — Morning Doorstep Handoff
+                  </p>
+                  <p className="text-xs text-[#4C5E56]">
+                    Sorted plastics, cardboard &amp; aluminum weighed on-site by
+                    trained EcoLoop specialists.
+                  </p>
                 </div>
-                <div className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 border border-emerald-200 px-3 py-1 text-xs font-semibold text-emerald-700 self-start sm:self-center shrink-0">
-                  <CheckCircle2 className="h-3.5 w-3.5" />
-                  Eco-Certified
-                </div>
-              </div>
-            </div>
-
-            {/* Floating Top-Right Verification Pill */}
-            <div className="hidden sm:flex items-center gap-2.5 absolute -top-4 -right-3 rounded-2xl bg-white border border-border px-4 py-2.5 shadow-lg">
-              <span className="flex h-8.5 w-8.5 items-center justify-center rounded-xl bg-emerald-50 text-[#16A34A]">
-                <Scale className="h-4 w-4" />
-              </span>
-              <div className="leading-tight">
-                <p className="text-xs font-bold text-[#0F3D2E]">
-                  Pay Only Actual Weight
-                </p>
-                <p className="text-[11px] text-muted-foreground">
-                  Zero guesswork billing
-                </p>
-              </div>
-            </div>
-
-            {/* Floating Bottom-Left Human Care Badge */}
-            <div className="hidden xl:flex items-center gap-2.5 absolute bottom-22 -left-6 rounded-2xl bg-[#0F3D2E] text-white px-4 py-2.5 shadow-xl border border-white/15">
-              <HeartHandshake className="h-4 w-4 text-emerald-300" />
-              <span className="text-xs font-semibold">
-                Friendly Trained Operators
-              </span>
-            </div>
+                <span className="inline-flex items-center gap-1.5 font-mono text-[10.5px] uppercase tracking-[0.12em] text-[#102A22] shrink-0">
+                  <Check className="h-3.5 w-3.5 text-[#1E7E4C]" />
+                  Eco-Verified
+                </span>
+              </figcaption>
+            </figure>
           </motion.div>
         </div>
       </div>

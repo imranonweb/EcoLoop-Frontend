@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowRight, CheckCircle2, Scale } from "lucide-react";
+import { ArrowUpRight, Check, Scale } from "lucide-react";
 import { formatCurrency } from "@/lib/utils";
 import type { WasteCategory } from "@/types";
 import { Badge } from "@/components/ui/badge";
@@ -28,26 +28,27 @@ export function CategoryDetailModal({
 }: CategoryDetailModalProps) {
   return (
     <Dialog open={Boolean(category)} onOpenChange={(open) => !open && onClose()}>
-      <DialogContent className="max-w-lg">
+      <DialogContent className="max-w-lg bg-[#FDFBF7] border-[#D8D2C5]">
         {category && (
           <>
             <DialogHeader>
-              <div className="flex items-center gap-2 mb-1">
-                <Badge variant="emerald">Active Category</Badge>
+              <div className="flex items-center gap-2 mb-1.5">
+                <Badge variant="emerald">Active Stream</Badge>
                 <Badge variant="outline">
                   <Scale className="h-3 w-3" />
-                  {formatCurrency(category.pricePerKg)} / kg
+                  {formatCurrency(category.pricePerKg)} / KG
                 </Badge>
               </div>
-              <DialogTitle className="text-xl">{category.name}</DialogTitle>
+              <DialogTitle className="text-2xl font-heading">
+                {category.name}
+              </DialogTitle>
               <DialogDescription>
-                Verified doorstep pickup and certified sorting for this waste
-                stream.
+                Verified doorstep weighing and audited recovery sorting.
               </DialogDescription>
             </DialogHeader>
 
             <div className="space-y-4">
-              <div className="overflow-hidden rounded-2xl border border-border">
+              <div className="overflow-hidden rounded-lg border border-[#D8D2C5]">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   src={category.image}
@@ -56,22 +57,22 @@ export function CategoryDetailModal({
                 />
               </div>
 
-              <p className="text-sm text-muted-foreground leading-relaxed">
+              <p className="text-sm text-[#4C5E56] leading-relaxed">
                 {category.description}
               </p>
 
               {category.examples && category.examples.length > 0 && (
-                <div className="rounded-2xl bg-secondary/45 border border-border p-4 space-y-2.5">
-                  <p className="text-xs font-bold uppercase tracking-wider text-[#0F3D2E]">
-                    Accepted Waste Examples
+                <div className="rounded-lg border border-[#D8D2C5] bg-[#F5F1E8] p-4 space-y-2.5">
+                  <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-[#102A22]">
+                    Accepted Materials
                   </p>
                   <ul className="grid sm:grid-cols-2 gap-2">
                     {category.examples.map((example) => (
                       <li
                         key={example}
-                        className="flex items-start gap-2 text-xs text-foreground"
+                        className="flex items-start gap-2 text-xs text-[#102A22]"
                       >
-                        <CheckCircle2 className="h-4 w-4 text-[#16A34A] shrink-0 mt-0.5" />
+                        <Check className="h-3.5 w-3.5 text-[#1E7E4C] shrink-0 mt-0.5" />
                         <span>{example}</span>
                       </li>
                     ))}
@@ -79,11 +80,11 @@ export function CategoryDetailModal({
                 </div>
               )}
 
-              <p className="text-xs text-muted-foreground bg-amber-50/80 border border-amber-200/70 rounded-xl px-3.5 py-2.5">
-                <strong className="text-amber-900">Transparent Pricing:</strong>{" "}
-                Your initial fee is estimated from your entered weight. Final
-                billing is calculated strictly from the actual collected weight
-                verified on-site by your assigned Operator.
+              <p className="text-xs text-[#4C5E56] border-l-2 border-[#C25934] pl-3 py-0.5">
+                <strong className="text-[#102A22]">Honest Weighing:</strong>{" "}
+                Your initial estimate is only for planning. Final fee is
+                computed strictly from actual kilograms recorded by your
+                Operator.
               </p>
             </div>
 
@@ -91,10 +92,10 @@ export function CategoryDetailModal({
               <Button type="button" variant="outline" onClick={onClose}>
                 Close
               </Button>
-              <Button asChild variant="emerald">
+              <Button asChild variant="default">
                 <Link href={pickupHref}>
                   Request Pickup
-                  <ArrowRight className="h-4 w-4" />
+                  <ArrowUpRight className="h-4 w-4" />
                 </Link>
               </Button>
             </DialogFooter>

@@ -6,7 +6,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { motion } from "framer-motion";
-import { Eye, EyeOff, Loader2, Leaf, ShieldCheck, Truck, Recycle } from "lucide-react";
+import { Eye, EyeOff, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { authClient, clearCachedAuthToken } from "@/lib/auth-client";
 import { loginSchema, type LoginInput } from "@/lib/validators";
@@ -119,9 +119,9 @@ function LoginFormContent() {
   return (
     <div className="min-h-screen grid lg:grid-cols-12 bg-background">
       {/* Left Brand Editorial Panel */}
-      <aside className="hidden lg:flex lg:col-span-5 bg-pine-mesh text-white p-10 xl:p-14 flex-col justify-between relative overflow-hidden">
+      <aside className="hidden lg:flex lg:col-span-5 bg-[#102A22] text-[#F5F1E8] p-10 xl:p-14 flex-col justify-between relative overflow-hidden border-r border-[#D8D2C5]/20">
         <div className="relative z-10">
-          <BrandLogo variant="light" size="lg" />
+          <BrandLogo variant="light" size="lg" showLivingReel />
         </div>
 
         <motion.div
@@ -130,74 +130,80 @@ function LoginFormContent() {
           transition={{ duration: 0.45 }}
           className="relative z-10 space-y-6 my-auto py-10"
         >
-          <span className="inline-flex items-center gap-2 rounded-full bg-white/10 border border-white/15 px-3.5 py-1 text-xs font-semibold text-emerald-200">
-            <Leaf className="h-3.5 w-3.5" />
-            Circular Waste Intelligence
-          </span>
-          <h1 className="text-4xl xl:text-[42px] font-bold leading-[1.12] tracking-tight">
-            Turn everyday waste into verified environmental impact.
+          <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-[#C25934]">
+            Member Dispatch Access
+          </p>
+          <h1 className="font-heading text-4xl xl:text-[44px] font-medium leading-[1.08] tracking-tight">
+            Turn everyday waste into{" "}
+            <span className="italic font-normal text-[#86EFAC]">verified</span>{" "}
+            environmental impact.
           </h1>
-          <p className="text-emerald-100/80 text-sm leading-relaxed max-w-md">
+          <p className="text-[#F5F1E8]/75 text-sm leading-relaxed max-w-md">
             Sign in to schedule doorstep pickups, follow real-time collection
-            weighing, complete secure payments, and view certified recycling
-            outcomes.
+            weighing, complete secure Stripe payments, and inspect audited
+            recycling outcomes.
           </p>
 
-          <div className="grid grid-cols-1 gap-3.5 pt-2 max-w-md">
+          <div className="border-t border-[#F5F1E8]/15 divide-y divide-[#F5F1E8]/15 pt-2 max-w-md">
             {[
               {
-                icon: Truck,
+                num: "01",
                 title: "Verified Doorstep Collection",
                 desc: "Assigned operators confirm schedule & actual weights.",
               },
               {
-                icon: Recycle,
+                num: "02",
                 title: "Transparent Sorting Reports",
                 desc: "Track exact recyclable vs. non-recyclable outcomes.",
               },
               {
-                icon: ShieldCheck,
+                num: "03",
                 title: "Role-Secured Dashboards",
                 desc: "Dedicated portals for Customers, Operators & Admins.",
               },
             ].map((item) => (
               <div
                 key={item.title}
-                className="flex items-start gap-3.5 rounded-2xl bg-white/8 border border-white/10 p-3.5 backdrop-blur-xs"
+                className="flex items-baseline gap-3.5 py-3.5"
               >
-                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-emerald-500/20 text-emerald-300">
-                  <item.icon className="h-4.5 w-4.5" />
+                <span className="font-mono text-[11px] text-[#C25934]">
+                  {item.num}
                 </span>
                 <div>
-                  <p className="text-sm font-semibold text-white">{item.title}</p>
-                  <p className="text-xs text-emerald-100/75 mt-0.5">{item.desc}</p>
+                  <p className="text-sm font-semibold text-[#F5F1E8]">{item.title}</p>
+                  <p className="text-xs text-[#F5F1E8]/65 mt-0.5">{item.desc}</p>
                 </div>
               </div>
             ))}
           </div>
         </motion.div>
 
-        <p className="relative z-10 text-xs text-emerald-100/60">
-          © {new Date().getFullYear()} EcoLoop Smart Waste &amp; Recycling Platform
+        <p className="relative z-10 font-mono text-[10.5px] uppercase tracking-[0.14em] text-[#F5F1E8]/55">
+          © {new Date().getFullYear()} EcoLoop Circular Co.
         </p>
       </aside>
 
       {/* Right Auth Form Panel */}
-      <main className="lg:col-span-7 flex flex-col justify-center items-center p-6 sm:p-10 bg-eco-grid">
+      <main className="lg:col-span-7 flex flex-col justify-center items-center p-6 sm:p-10 bg-[#F5F1E8]">
         <div className="w-full max-w-md space-y-6">
           <div className="lg:hidden flex justify-center">
-            <BrandLogo size="lg" />
+            <BrandLogo size="lg" showLivingReel />
           </div>
 
           <motion.div
             initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.35 }}
-            className="rounded-3xl border border-border bg-white p-7 sm:p-9 shadow-[0_8px_32px_rgba(15,61,46,0.06)] space-y-6"
+            className="rounded-xl border border-[#D8D2C5] bg-[#FDFBF7] p-7 sm:p-9 shadow-[0_8px_28px_rgba(16,42,34,0.06)] space-y-6"
           >
             <div className="space-y-1.5">
-              <h2 className="text-2xl font-bold text-[#0F3D2E]">Sign in to EcoLoop</h2>
-              <p className="text-sm text-muted-foreground">
+              <p className="font-mono text-[10.5px] uppercase tracking-[0.18em] text-[#C25934]">
+                Welcome Back
+              </p>
+              <h2 className="font-heading text-3xl font-medium text-[#102A22]">
+                Sign in to EcoLoop
+              </h2>
+              <p className="text-sm text-[#4C5E56]">
                 Enter your credentials to access your dashboard.
               </p>
             </div>

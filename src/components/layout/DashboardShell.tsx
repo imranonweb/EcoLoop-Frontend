@@ -111,25 +111,25 @@ export function DashboardShell({ user, children }: DashboardShellProps) {
     .slice(0, 2);
 
   const sidebarContent = (
-    <div className="flex h-full flex-col justify-between bg-[#0F3D2E] text-white">
+    <div className="flex h-full flex-col justify-between bg-[#102A22] text-[#F5F1E8] border-r border-[#F5F1E8]/10">
       <div className="space-y-6 p-5">
         <div className="flex items-center justify-between">
           <BrandLogo variant="light" size="md" href="/" />
           <button
             type="button"
             onClick={() => setMobileOpen(false)}
-            className="lg:hidden rounded-lg p-1.5 text-emerald-100 hover:bg-white/10"
+            className="lg:hidden rounded-lg p-1.5 text-[#F5F1E8]/80 hover:bg-white/10"
             aria-label="Close sidebar"
           >
             <X className="h-5 w-5" />
           </button>
         </div>
 
-        <div className="rounded-2xl bg-white/8 border border-white/10 px-3.5 py-2.5 flex items-center justify-between">
-          <span className="text-xs text-emerald-100/80 font-medium">
+        <div className="rounded-lg bg-white/6 border border-[#F5F1E8]/12 px-3.5 py-2.5 flex items-center justify-between">
+          <span className="font-mono text-[10.5px] uppercase tracking-[0.14em] text-[#F5F1E8]/70">
             Workspace
           </span>
-          <span className="rounded-full bg-emerald-400/20 px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider text-emerald-200">
+          <span className="rounded-sm bg-[#C25934]/25 border border-[#C25934]/40 px-2 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-[#F5F1E8]">
             {user.role}
           </span>
         </div>
@@ -143,13 +143,13 @@ export function DashboardShell({ user, children }: DashboardShellProps) {
                 href={item.href}
                 onClick={() => setMobileOpen(false)}
                 className={cn(
-                  "flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-medium transition-all",
+                  "flex items-center gap-3 rounded-lg px-3.5 py-2.5 text-sm font-medium transition-all",
                   active
-                    ? "bg-[#16A34A] text-white shadow-sm"
-                    : "text-emerald-100/80 hover:bg-white/10 hover:text-white"
+                    ? "bg-[#1E7E4C] text-[#FDFBF7] shadow-xs"
+                    : "text-[#F5F1E8]/75 hover:bg-white/8 hover:text-[#FDFBF7]"
                 )}
               >
-                <item.icon className="h-4.5 w-4.5 shrink-0" />
+                <item.icon className="h-4 w-4 shrink-0" />
                 <span>{item.label}</span>
               </Link>
             );
@@ -203,7 +203,7 @@ export function DashboardShell({ user, children }: DashboardShellProps) {
 
       {/* Main Content Area */}
       <div className="flex-1 min-w-0 flex flex-col">
-        <header className="sticky top-0 z-30 h-16 border-b border-border bg-white/90 backdrop-blur-md px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-4">
+        <header className="sticky top-0 z-30 h-16 border-b border-[#D8D2C5] bg-[#FDFBF7]/94 backdrop-blur-md px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-4">
           <div className="flex items-center gap-3">
             <Button
               type="button"
@@ -216,8 +216,8 @@ export function DashboardShell({ user, children }: DashboardShellProps) {
               <Menu className="h-5 w-5" />
             </Button>
             <div className="hidden sm:block">
-              <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-                EcoLoop {user.role} Portal
+              <p className="font-mono text-[11px] font-medium uppercase tracking-[0.16em] text-[#4C5E56]">
+                EcoLoop · {user.role} Workspace
               </p>
             </div>
           </div>

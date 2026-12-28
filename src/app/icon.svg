@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <rect width="64" height="64" rx="16" fill="#102A22"/>
+  <rect x="2.5" y="2.5" width="59" height="59" rx="13.5" stroke="#D8D2C5" stroke-opacity="0.22" stroke-width="1.5"/>
+  <!-- Upper circular recovery arc -->
+  <path d="M32 12C20.954 12 12 20.954 12 32C12 37.6 14.3 42.65 18 46.25" stroke="#F5F1E8" stroke-width="4.2" stroke-linecap="round"/>
+  <path d="M26.5 12L33.5 8.5L32.2 16.5" stroke="#F5F1E8" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Lower botanical recovery arc -->
+  <path d="M32 52C43.046 52 52 43.046 52 32C52 26.4 49.7 21.35 46 17.75" stroke="#4ADE80" stroke-width="4.2" stroke-linecap="round"/>
+  <path d="M37.5 52L30.5 55.5L31.8 47.5" stroke="#4ADE80" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Center organic leaf mark -->
+  <path d="M32 22.5C26.8 26.2 25.4 33.4 29.4 37.9C33.4 41.3 38.8 37.9 39.4 31.3C39.8 27.3 36.2 23.9 32 22.5Z" fill="#4ADE80"/>
+  <!-- Warm terracotta editorial accent dot -->
+  <circle cx="48" cy="16" r="3.6" fill="#C25934"/>
+</svg>

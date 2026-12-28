@@ -9,7 +9,6 @@ import {
   MessageSquareText,
   RotateCcw,
   Send,
-  Sparkles,
   Trash2,
   X,
 } from "lucide-react";
@@ -160,21 +159,21 @@ export function EcoBot() {
             exit={{ opacity: 0, y: 18, scale: 0.96 }}
             transition={{ duration: 0.2 }}
             aria-label="EcoBot Recycling Assistant"
-            className="fixed bottom-20 right-4 sm:right-6 z-50 flex h-[min(560px,78vh)] w-[min(390px,calc(100vw-2rem))] flex-col overflow-hidden rounded-3xl border border-border bg-white shadow-[0_20px_50px_rgba(15,61,46,0.22)]"
+            className="fixed bottom-20 right-4 sm:right-6 z-50 flex h-[min(560px,78vh)] w-[min(390px,calc(100vw-2rem))] flex-col overflow-hidden rounded-xl border border-[#D8D2C5] bg-[#FDFBF7] shadow-[0_20px_50px_rgba(16,42,34,0.22)]"
           >
             {/* Header */}
-            <div className="flex items-center justify-between bg-pine-mesh px-4 py-3.5 text-white">
+            <div className="flex items-center justify-between bg-[#102A22] px-4 py-3.5 text-[#F5F1E8] border-b border-[#F5F1E8]/10">
               <div className="flex items-center gap-2.5">
-                <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-400/20 text-emerald-300 border border-emerald-300/20">
+                <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#1E7E4C]/30 text-[#86EFAC] border border-[#86EFAC]/25">
                   <Bot className="h-5 w-5" />
                 </span>
                 <div className="leading-tight">
-                  <h3 className="text-sm font-bold flex items-center gap-1.5">
-                    EcoBot Assistant
-                    <Sparkles className="h-3.5 w-3.5 text-emerald-300" />
+                  <h3 className="font-heading text-base font-medium flex items-center gap-1.5">
+                    EcoBot
+                    <span className="h-1.5 w-1.5 rounded-full bg-[#C25934]" />
                   </h3>
-                  <p className="text-[11px] text-emerald-100/80">
-                    Smart Recycling &amp; Pickup Guide
+                  <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#F5F1E8]/70">
+                    Recycling Field Guide
                   </p>
                 </div>
               </div>
@@ -301,16 +300,16 @@ export function EcoBot() {
         type="button"
         onClick={() => setIsOpen((prev) => !prev)}
         aria-label={isOpen ? "Close EcoBot assistant" : "Open EcoBot assistant"}
-        className="fixed bottom-4 right-4 sm:right-6 z-50 inline-flex items-center gap-2.5 rounded-full bg-[#0F3D2E] px-4.5 py-3 text-sm font-bold text-white shadow-[0_10px_28px_rgba(15,61,46,0.32)] ring-2 ring-emerald-400/30 hover:bg-[#14503d] active:scale-95 transition-all cursor-pointer"
+        className="fixed bottom-4 right-4 sm:right-6 z-50 inline-flex items-center gap-2.5 rounded-full bg-[#102A22] px-4.5 py-3 text-sm font-semibold text-[#F5F1E8] shadow-[0_10px_28px_rgba(16,42,34,0.32)] border border-[#F5F1E8]/20 hover:bg-[#193d32] active:scale-95 transition-all cursor-pointer"
       >
         {isOpen ? (
           <>
-            <X className="h-4.5 w-4.5 text-emerald-300" />
+            <X className="h-4.5 w-4.5 text-[#C25934]" />
             <span>Close</span>
           </>
         ) : (
           <>
-            <MessageSquareText className="h-4.5 w-4.5 text-emerald-300" />
+            <MessageSquareText className="h-4.5 w-4.5 text-[#86EFAC]" />
             <span>Ask EcoBot</span>
           </>
         )}

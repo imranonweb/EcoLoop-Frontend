@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { motion } from "framer-motion";
-import { CheckCircle2, Eye, EyeOff, Leaf, Loader2 } from "lucide-react";
+import { Check, Eye, EyeOff, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { authClient, clearCachedAuthToken } from "@/lib/auth-client";
 import { registerSchema, type RegisterInput } from "@/lib/validators";
@@ -115,8 +115,8 @@ export default function RegisterPage() {
   return (
     <div className="min-h-screen grid lg:grid-cols-12 bg-background">
       {/* Left Editorial Panel */}
-      <aside className="hidden lg:flex lg:col-span-5 bg-pine-mesh text-white p-10 xl:p-14 flex-col justify-between">
-        <BrandLogo variant="light" size="lg" />
+      <aside className="hidden lg:flex lg:col-span-5 bg-[#102A22] text-[#F5F1E8] p-10 xl:p-14 flex-col justify-between border-r border-[#D8D2C5]/20">
+        <BrandLogo variant="light" size="lg" showLivingReel />
 
         <motion.div
           initial={{ opacity: 0, y: 18 }}
@@ -124,20 +124,21 @@ export default function RegisterPage() {
           transition={{ duration: 0.45 }}
           className="space-y-6 my-auto py-10"
         >
-          <span className="inline-flex items-center gap-2 rounded-full bg-white/10 border border-white/15 px-3.5 py-1 text-xs font-semibold text-emerald-200">
-            <Leaf className="h-3.5 w-3.5" />
-            Customer Account Setup
-          </span>
-          <h1 className="text-4xl font-bold leading-[1.12]">
-            Smarter pickups for cleaner neighborhoods.
+          <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-[#C25934]">
+            Customer Enrollment
+          </p>
+          <h1 className="font-heading text-4xl xl:text-[44px] font-medium leading-[1.08]">
+            Smarter pickups for{" "}
+            <span className="italic font-normal text-[#86EFAC]">cleaner</span>{" "}
+            neighborhoods.
           </h1>
-          <p className="text-emerald-100/80 text-sm leading-relaxed max-w-md">
+          <p className="text-[#F5F1E8]/75 text-sm leading-relaxed max-w-md">
             Create your free EcoLoop Customer account in seconds. Select waste
-            categories, book flexible pickup slots, and pay only for actual
+            categories, book flexible pickup slots, and pay strictly for actual
             verified weights.
           </p>
 
-          <ul className="space-y-3 pt-2 text-sm text-emerald-50/90">
+          <ul className="space-y-3 pt-2 text-sm text-[#F5F1E8]/85 border-t border-[#F5F1E8]/15 pt-5">
             {[
               "Multi-category waste pickup in one request",
               "Transparent per-kilogram pricing with zero hidden fees",
@@ -145,36 +146,39 @@ export default function RegisterPage() {
               "24/7 AI Recycling Assistant to guide proper sorting",
             ].map((point) => (
               <li key={point} className="flex items-center gap-2.5">
-                <CheckCircle2 className="h-4.5 w-4.5 text-emerald-400 shrink-0" />
+                <Check className="h-4 w-4 text-[#86EFAC] shrink-0" />
                 <span>{point}</span>
               </li>
             ))}
           </ul>
         </motion.div>
 
-        <p className="text-xs text-emerald-100/60">
+        <p className="font-mono text-[10.5px] uppercase tracking-[0.12em] text-[#F5F1E8]/55">
           Operator accounts are provisioned directly by Platform Administrators.
         </p>
       </aside>
 
       {/* Right Registration Form */}
-      <main className="lg:col-span-7 flex flex-col justify-center items-center p-6 sm:p-10 bg-eco-grid">
+      <main className="lg:col-span-7 flex flex-col justify-center items-center p-6 sm:p-10 bg-[#F5F1E8]">
         <div className="w-full max-w-md space-y-6">
           <div className="lg:hidden flex justify-center">
-            <BrandLogo size="lg" />
+            <BrandLogo size="lg" showLivingReel />
           </div>
 
           <motion.div
             initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.35 }}
-            className="rounded-3xl border border-border bg-white p-7 sm:p-9 shadow-[0_8px_32px_rgba(15,61,46,0.06)] space-y-5"
+            className="rounded-xl border border-[#D8D2C5] bg-[#FDFBF7] p-7 sm:p-9 shadow-[0_8px_28px_rgba(16,42,34,0.06)] space-y-5"
           >
             <div className="space-y-1">
-              <h2 className="text-2xl font-bold text-[#0F3D2E]">
+              <p className="font-mono text-[10.5px] uppercase tracking-[0.18em] text-[#C25934]">
+                New Member
+              </p>
+              <h2 className="font-heading text-3xl font-medium text-[#102A22]">
                 Create Customer Account
               </h2>
-              <p className="text-sm text-muted-foreground">
+              <p className="text-sm text-[#4C5E56]">
                 Join EcoLoop to start requesting smart waste pickups.
               </p>
             </div>

@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { Mail, MapPin, Phone } from "lucide-react";
+import { ArrowUpRight, Mail, MapPin, Phone } from "lucide-react";
 import { fetchActiveCategories } from "@/lib/public-api";
 import type { WasteCategory } from "@/types";
 import { BrandLogo } from "@/components/shared/BrandLogo";
@@ -30,7 +30,7 @@ function LinkedInIcon({ className }: { className?: string }) {
 
 function InstagramIcon({ className }: { className?: string }) {
   return (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className} aria-hidden="true">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" className={className} aria-hidden="true">
       <rect width="20" height="20" x="2" y="2" rx="5" ry="5" />
       <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
       <line x1="17.5" x2="17.51" y1="6.5" y2="6.5" />
@@ -55,27 +55,48 @@ export function Footer() {
       .then((data) => {
         if (mounted) setCategories(data.slice(0, 6));
       })
-      .catch(() => {
-        // Silently keep fallback link if server is temporarily offline
-      });
+      .catch(() => {});
     return () => {
       mounted = false;
     };
   }, []);
 
   return (
-    <footer className="bg-[#09261D] text-emerald-50 border-t border-white/10">
+    <footer className="bg-[#102A22] text-[#F5F1E8] border-t border-[#F5F1E8]/12">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 pt-16 pb-10">
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-10 pb-12 border-b border-white/10">
-          {/* Brand Column */}
-          <div className="lg:col-span-4 space-y-4">
-            <BrandLogo variant="light" size="md" href="/" />
-            <p className="text-sm text-emerald-100/75 leading-relaxed max-w-sm">
-              EcoLoop connects households and businesses with verified doorstep
-              waste pickup, transparent weight-based pricing, and certified
-              material recovery to build cleaner, circular cities.
+        {/* Top Editorial Masthead Statement */}
+        <div className="pb-12 border-b border-[#F5F1E8]/12 flex flex-col lg:flex-row lg:items-end justify-between gap-6">
+          <div className="space-y-3 max-w-xl">
+            <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-[#C25934]">
+              EcoLoop Circular Dispatch · Est. 2026
             </p>
-            <div className="flex items-center gap-2.5 pt-2">
+            <h2 className="font-heading text-3xl sm:text-4xl font-medium text-[#F5F1E8] leading-tight">
+              Responsible collection,{" "}
+              <span className="italic text-[#86EFAC]">weighed with honesty</span>{" "}
+              at every doorstep.
+            </h2>
+          </div>
+
+          <Link
+            href="/dashboard/request-pickup"
+            className="inline-flex items-center gap-2 self-start lg:self-end border-b border-[#F5F1E8]/40 pb-1.5 font-mono text-xs uppercase tracking-[0.16em] text-[#F5F1E8] hover:border-[#4ADE80] hover:text-[#4ADE80] transition-colors"
+          >
+            Schedule a Pickup
+            <ArrowUpRight className="h-4 w-4" />
+          </Link>
+        </div>
+
+        {/* 4-Column Architectural Index */}
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-10 py-12 border-b border-[#F5F1E8]/12">
+          {/* Brand Column */}
+          <div className="lg:col-span-4 space-y-5">
+            <BrandLogo variant="light" size="md" href="/" />
+            <p className="text-sm text-[#F5F1E8]/70 leading-relaxed max-w-sm">
+              Connecting neighborhoods and local businesses with verified
+              doorstep waste collection, transparent per-kilogram pricing, and
+              audited recycling recovery reports.
+            </p>
+            <div className="flex items-center gap-2 pt-1">
               {[
                 { label: "X", href: "https://x.com", Icon: XLogoIcon },
                 { label: "LinkedIn", href: "https://linkedin.com", Icon: LinkedInIcon },
@@ -88,7 +109,7 @@ export function Footer() {
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label={`EcoLoop on ${label}`}
-                  className="flex h-9.5 w-9.5 items-center justify-center rounded-xl bg-white/8 text-emerald-100 hover:bg-[#16A34A] hover:text-white transition-colors"
+                  className="flex h-9 w-9 items-center justify-center rounded-md border border-[#F5F1E8]/18 text-[#F5F1E8]/80 hover:border-[#C25934] hover:bg-[#C25934] hover:text-white transition-colors"
                 >
                   <Icon className="h-4 w-4" />
                 </a>
@@ -97,11 +118,11 @@ export function Footer() {
           </div>
 
           {/* Quick Navigation */}
-          <div className="lg:col-span-2 space-y-3.5">
-            <h3 className="text-xs font-bold uppercase tracking-[0.16em] text-emerald-300">
-              Quick Links
+          <div className="lg:col-span-2 space-y-4">
+            <h3 className="font-mono text-[11px] font-medium uppercase tracking-[0.18em] text-[#F5F1E8]/55">
+              Navigation
             </h3>
-            <ul className="space-y-2.5 text-sm text-emerald-100/80">
+            <ul className="space-y-2.5 text-sm text-[#F5F1E8]/80">
               {[
                 { label: "Home", href: "/" },
                 { label: "About Us", href: "/about" },
@@ -112,7 +133,7 @@ export function Footer() {
                 <li key={link.href}>
                   <Link
                     href={link.href}
-                    className="hover:text-white transition-colors"
+                    className="editorial-link hover:text-white transition-colors"
                   >
                     {link.label}
                   </Link>
@@ -122,19 +143,22 @@ export function Footer() {
           </div>
 
           {/* Dynamic Waste Category Links */}
-          <div className="lg:col-span-3 space-y-3.5">
-            <h3 className="text-xs font-bold uppercase tracking-[0.16em] text-emerald-300">
-              Waste Categories
+          <div className="lg:col-span-3 space-y-4">
+            <h3 className="font-mono text-[11px] font-medium uppercase tracking-[0.18em] text-[#F5F1E8]/55">
+              Waste Streams
             </h3>
-            <ul className="space-y-2.5 text-sm text-emerald-100/80">
+            <ul className="space-y-2.5 text-sm text-[#F5F1E8]/80">
               {categories.length > 0 ? (
-                categories.map((cat) => (
+                categories.map((cat, idx) => (
                   <li key={cat._id}>
                     <Link
                       href={`/waste-categories?category=${cat._id}`}
-                      className="hover:text-white transition-colors"
+                      className="inline-flex items-baseline gap-2 hover:text-white transition-colors"
                     >
-                      {cat.name}
+                      <span className="font-mono text-[10px] text-[#C25934]">
+                        {String(idx + 1).padStart(2, "0")}
+                      </span>
+                      <span>{cat.name}</span>
                     </Link>
                   </li>
                 ))
@@ -152,17 +176,17 @@ export function Footer() {
           </div>
 
           {/* Contact Info */}
-          <div className="lg:col-span-3 space-y-3.5">
-            <h3 className="text-xs font-bold uppercase tracking-[0.16em] text-emerald-300">
-              Contact Us
+          <div className="lg:col-span-3 space-y-4">
+            <h3 className="font-mono text-[11px] font-medium uppercase tracking-[0.18em] text-[#F5F1E8]/55">
+              Dispatch Desk
             </h3>
-            <ul className="space-y-3 text-sm text-emerald-100/80">
+            <ul className="space-y-3 text-sm text-[#F5F1E8]/80">
               <li className="flex items-start gap-2.5">
-                <MapPin className="h-4 w-4 text-emerald-400 shrink-0 mt-0.5" />
+                <MapPin className="h-4 w-4 text-[#C25934] shrink-0 mt-0.5" />
                 <span>100 Green Plaza, Eco Innovation District, Metro City</span>
               </li>
               <li className="flex items-center gap-2.5">
-                <Mail className="h-4 w-4 text-emerald-400 shrink-0" />
+                <Mail className="h-4 w-4 text-[#C25934] shrink-0" />
                 <a
                   href="mailto:support@ecoloop.com"
                   className="hover:text-white transition-colors"
@@ -171,10 +195,10 @@ export function Footer() {
                 </a>
               </li>
               <li className="flex items-center gap-2.5">
-                <Phone className="h-4 w-4 text-emerald-400 shrink-0" />
+                <Phone className="h-4 w-4 text-[#C25934] shrink-0" />
                 <a
                   href="tel:+15558904210"
-                  className="hover:text-white transition-colors"
+                  className="font-mono text-xs hover:text-white transition-colors"
                 >
                   +1 (555) 890-4210
                 </a>
@@ -184,16 +208,15 @@ export function Footer() {
         </div>
 
         {/* Bottom Legal Bar */}
-        <div className="pt-7 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-emerald-100/65">
+        <div className="pt-7 flex flex-col sm:flex-row items-center justify-between gap-4 font-mono text-[11px] text-[#F5F1E8]/55">
           <p>
-            © {new Date().getFullYear()} EcoLoop Smart Waste Collection &amp;
-            Recycling Platform. All rights reserved.
+            © {new Date().getFullYear()} ECOLOOP SMART WASTE &amp; RECYCLING PLATFORM.
           </p>
           <div className="flex items-center gap-6">
-            <Link href="/privacy" className="hover:text-white transition-colors">
+            <Link href="/privacy" className="hover:text-[#F5F1E8] transition-colors">
               Privacy Policy
             </Link>
-            <Link href="/terms" className="hover:text-white transition-colors">
+            <Link href="/terms" className="hover:text-[#F5F1E8] transition-colors">
               Terms &amp; Conditions
             </Link>
           </div>

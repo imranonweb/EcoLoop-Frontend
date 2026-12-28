@@ -1,96 +1,89 @@
 "use client";
 
 import { motion } from "framer-motion";
-import { Droplets, Flame, Leaf, Sparkles } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
 
-const AWARENESS_CARDS = [
+const AWARENESS_NOTES = [
   {
+    code: "MAT-01",
     material: "Plastics (PET & HDPE)",
-    impactStat: "Up to 70% less energy",
-    tip: "Rinse bottles briefly and keep caps on so optical sorters capture small resin pieces.",
-    fact: "Recycling a single ton of clean plastic saves roughly 5,774 kWh of electricity and keeps persistent polymers out of waterways.",
-    icon: Droplets,
+    impactStat: "70% Less Energy",
+    fact: "Recycling one metric ton of clean household plastic saves ~5,774 kWh of electricity and keeps persistent polymers out of urban waterways.",
+    tip: "Rinse bottles briefly and leave caps secured so optical sorters capture small resin pieces cleanly.",
   },
   {
+    code: "MAT-02",
     material: "Paper & Cardboard",
-    impactStat: "17 trees saved per ton",
-    tip: "Flatten corrugated boxes and keep paper dry—oil or food grease shortens paper fibers.",
-    fact: "Recycled paper pulp uses 40% less energy and up to 50% less water than virgin wood-pulp production.",
-    icon: Leaf,
+    impactStat: "17 Trees / Ton",
+    fact: "Recycled paper pulp consumes 40% less energy and half the water required for virgin wood-pulp production.",
+    tip: "Flatten shipping cartons and keep paper dry—cooking oil and grease shorten recoverable cellulose fibers.",
   },
   {
+    code: "MAT-03",
     material: "Metals & Aluminum",
-    impactStat: "95% energy reduction",
-    tip: "Empty drink cans and tin containers; aluminum can be recycled infinitely without losing strength.",
-    fact: "Remelting recycled aluminum uses just 5% of the energy required to mine and refine raw bauxite ore.",
-    icon: Flame,
+    impactStat: "95% Energy Saved",
+    fact: "Aluminum can be recycled infinitely without structural loss, using just 5% of the energy of mining raw bauxite.",
+    tip: "Empty drink cans and clean foil trays before storing in your EcoLoop collection crate.",
   },
   {
+    code: "MAT-04",
     material: "Glass & E-Waste",
-    impactStat: "Zero toxic landfill leach",
-    tip: "Keep batteries and electronics separate from household bins so precious copper and gold are safely recovered.",
-    fact: "Glass cullet melts at lower furnace temperatures, cutting CO₂ emissions while keeping heavy metals from electronics out of soil.",
-    icon: Sparkles,
+    impactStat: "Zero Toxic Leach",
+    fact: "Crushed glass cullet melts at lower furnace temperatures while dedicated e-waste recovery rescues gold and copper safely.",
+    tip: "Keep chargers, batteries, and small devices dry and strictly separate from household kitchen waste.",
   },
 ];
 
 export function RecyclingAwarenessSection() {
   return (
-    <section className="py-18 sm:py-24 bg-[#0F3D2E] text-white relative overflow-hidden">
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute top-0 right-0 h-96 w-96 rounded-full bg-emerald-400/15 blur-3xl"
-      />
-
-      <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-12">
-        <div className="grid lg:grid-cols-12 gap-8 items-end">
+    <section className="py-20 sm:py-26 bg-[#102A22] text-[#F5F1E8] border-b border-[#F5F1E8]/12">
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-14">
+        <div className="grid lg:grid-cols-12 gap-8 items-end pb-8 border-b border-[#F5F1E8]/15">
           <div className="lg:col-span-7 space-y-3">
-            <Badge className="bg-emerald-400/20 text-emerald-200 border-emerald-300/25">
-              Recycling Awareness
-            </Badge>
-            <h2 className="text-3xl sm:text-4xl font-bold text-white leading-tight">
-              Cleaner sorting at home multiplies what recovery facilities can
-              save
+            <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-[#C25934]">
+              Section 04 — Field Guide to Clean Sorting
+            </p>
+            <h2 className="font-heading text-3xl sm:text-5xl font-medium text-[#F5F1E8] leading-[1.08]">
+              Cleaner habits at home multiply what recovery plants{" "}
+              <span className="italic font-normal text-[#86EFAC]">
+                can rescue
+              </span>
+              .
             </h2>
           </div>
-          <p className="lg:col-span-5 text-sm sm:text-base text-emerald-100/80 leading-relaxed">
-            Contamination is the #1 reason recyclable loads end up in landfills.
-            Following four simple prep habits raises material recovery rates
-            dramatically.
+          <p className="lg:col-span-5 text-sm sm:text-base text-[#F5F1E8]/75 leading-relaxed">
+            Contamination is the leading reason recyclable batches get diverted
+            to landfills. Four simple preparation steps keep recovery rates high.
           </p>
         </div>
 
-        <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-5">
-          {AWARENESS_CARDS.map((card, idx) => (
+        <div className="grid sm:grid-cols-2 lg:grid-cols-4 border-t border-l border-[#F5F1E8]/15">
+          {AWARENESS_NOTES.map((item, idx) => (
             <motion.article
-              key={card.material}
-              initial={{ opacity: 0, y: 16 }}
+              key={item.code}
+              initial={{ opacity: 0, y: 14 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, amount: 0.2 }}
               transition={{ duration: 0.35, delay: idx * 0.06 }}
-              className="rounded-3xl bg-white/8 border border-white/12 p-6 flex flex-col justify-between space-y-5 backdrop-blur-xs"
+              className="border-r border-b border-[#F5F1E8]/15 p-6 sm:p-7 flex flex-col justify-between space-y-6 bg-[#102A22] hover:bg-white/[0.03] transition-colors"
             >
-              <div className="space-y-3.5">
-                <span className="inline-flex h-11 w-11 items-center justify-center rounded-2xl bg-emerald-400/20 text-emerald-300">
-                  <card.icon className="h-5 w-5" />
-                </span>
-                <div>
-                  <p className="text-xs font-bold uppercase tracking-wider text-emerald-300">
-                    {card.impactStat}
-                  </p>
-                  <h3 className="text-lg font-bold text-white mt-1">
-                    {card.material}
-                  </h3>
+              <div className="space-y-4">
+                <div className="flex items-center justify-between font-mono text-[10.5px] uppercase tracking-[0.16em]">
+                  <span className="text-[#F5F1E8]/50">{item.code}</span>
+                  <span className="text-[#86EFAC]">{item.impactStat}</span>
                 </div>
-                <p className="text-xs sm:text-sm text-emerald-100/80 leading-relaxed">
-                  {card.fact}
+                <h3 className="font-heading text-2xl font-medium text-[#F5F1E8]">
+                  {item.material}
+                </h3>
+                <p className="text-sm text-[#F5F1E8]/75 leading-relaxed">
+                  {item.fact}
                 </p>
               </div>
 
-              <div className="rounded-2xl bg-black/20 border border-white/10 p-3.5 text-xs text-emerald-100/90 leading-relaxed">
-                <strong className="text-emerald-300">Prep tip:</strong>{" "}
-                {card.tip}
+              <div className="border-t border-[#F5F1E8]/15 pt-4 text-xs text-[#F5F1E8]/85 leading-relaxed">
+                <span className="font-mono uppercase tracking-[0.14em] text-[#C25934] block mb-1">
+                  Field Prep Note
+                </span>
+                {item.tip}
               </div>
             </motion.article>
           ))}
