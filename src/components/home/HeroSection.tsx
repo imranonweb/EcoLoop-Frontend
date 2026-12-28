@@ -3,10 +3,10 @@
 import Link from "next/link";
 import {
   ArrowRight,
-  Calculator,
   CalendarCheck,
   CheckCircle2,
   Leaf,
+  PlayCircle,
   Recycle,
   Scale,
   ShieldCheck,
@@ -134,9 +134,9 @@ export function HeroSection() {
                 variant="outline"
                 className="group h-13 rounded-full px-7 text-sm font-semibold bg-white/10 text-white border-white/35 backdrop-blur-md hover:bg-white/20 hover:text-white hover:border-white/55"
               >
-                <Link href="#estimator">
-                  <Calculator className="h-4 w-4 text-[#86EFAC]" />
-                  Free Estimator
+                <Link href="#how-it-works">
+                  <PlayCircle className="h-4 w-4 text-[#86EFAC]" />
+                  How It Works
                 </Link>
               </Button>
             </div>
