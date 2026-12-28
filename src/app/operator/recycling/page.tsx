@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { CheckCircle2, Loader2, Recycle, Save } from "lucide-react";
+import { CheckCircle2, Loader2, Recycle, Save, Search } from "lucide-react";
 import { toast } from "sonner";
 import { apiFetch } from "@/lib/api";
 import { formatDate, formatWeight } from "@/lib/utils";
@@ -11,6 +11,7 @@ import type {
   RecyclingCenter,
 } from "@/types";
 import { ConfirmDialog } from "@/components/shared/ConfirmDialog";
+import { PaginationControls } from "@/components/shared/PaginationControls";
 import {
   ProcessingStatusBadge,
   RequestStatusBadge,
@@ -35,6 +36,15 @@ export default function OperatorRecyclingPage() {
   const [requests, setRequests] = useState<CollectionRequest[]>([]);
   const [centers, setCenters] = useState<RecyclingCenter[]>([]);
   const [loading, setLoading] = useState(true);
+  const [search, setSearch] = useState("");
+  const [sort, setSort] = useState("newest");
+  const [page, setPage] = useState(1);
+  const [pagination, setPagination] = useState({
+    page: 1,
+    limit: 10,
+    total: 0,
+    totalPages: 1,
+  });
 
   // Draft map keyed by `${requestId}:${categoryId}`
   const [drafts, setDrafts] = useState<Record<string, ItemRecyclingDraft>>({});
@@ -46,10 +56,25 @@ export default function OperatorRecyclingPage() {
   const loadData = useCallback(async () => {
     setLoading(true);
     try {
+      const params = new URLSearchParams({
+        status: tab,
+        sort,
+        page: String(page),
+        limit: "10",
+      });
+      if (search.trim()) params.set("search", search.trim());
+
       const [reqRes, centersRes] = await Promise.all([
-        apiFetch<{ success: boolean; data: CollectionRequest[] }>(
-          `/api/requests/assigned?status=${tab}&limit=30`
-        ),
+        apiFetch<{
+          success: boolean;
+          data: CollectionRequest[];
+          pagination?: {
+            page: number;
+            limit: number;
+            total: number;
+            totalPages: number;
+          };
+        }>(`/api/requests/assigned?${params.toString()}`),
         apiFetch<{ success: boolean; data: RecyclingCenter[] }>(
           "/api/recycling-centers/active"
         ),
@@ -57,6 +82,7 @@ export default function OperatorRecyclingPage() {
 
       const reqList = reqRes.data || [];
       setRequests(reqList);
+      if (reqRes.pagination) setPagination(reqRes.pagination);
       setCenters(centersRes.data || []);
 
       const nextDrafts: Record<string, ItemRecyclingDraft> = {};
@@ -93,7 +119,7 @@ export default function OperatorRecyclingPage() {
     } finally {
       setLoading(false);
     }
-  }, [tab]);
+  }, [page, search, sort, tab]);
 
   useEffect(() => {
     loadData();
@@ -228,7 +254,10 @@ export default function OperatorRecyclingPage() {
             type="button"
             size="sm"
             variant={tab === "PAID" ? "emerald" : "outline"}
-            onClick={() => setTab("PAID")}
+            onClick={() => {
+              setTab("PAID");
+              setPage(1);
+            }}
           >
             Ready to Process (PAID)
           </Button>
@@ -236,12 +265,45 @@ export default function OperatorRecyclingPage() {
             type="button"
             size="sm"
             variant={tab === "COMPLETED" ? "default" : "outline"}
-            onClick={() => setTab("COMPLETED")}
+            onClick={() => {
+              setTab("COMPLETED");
+              setPage(1);
+            }}
           >
             Completed
           </Button>
         </div>
       </div>
+
+      <Card>
+        <CardContent className="p-4 flex flex-col sm:flex-row gap-3 items-stretch sm:items-center justify-between">
+          <div className="relative flex-1 max-w-md">
+            <Search className="h-4 w-4 text-muted-foreground absolute left-3.5 top-1/2 -translate-y-1/2" />
+            <Input
+              value={search}
+              onChange={(e) => {
+                setSearch(e.target.value);
+                setPage(1);
+              }}
+              placeholder="Search request #, customer, or area..."
+              className="pl-9"
+            />
+          </div>
+
+          <select
+            value={sort}
+            onChange={(e) => {
+              setSort(e.target.value);
+              setPage(1);
+            }}
+            className="flex h-10 sm:w-52 rounded-xl border border-input bg-white px-3.5 text-sm"
+            aria-label="Sort recycling queue"
+          >
+            <option value="newest">Sort: Newest First</option>
+            <option value="oldest">Sort: Oldest First</option>
+          </select>
+        </CardContent>
+      </Card>
 
       {loading ? (
         <div className="space-y-4">
@@ -500,6 +562,14 @@ export default function OperatorRecyclingPage() {
               </Card>
             );
           })}
+
+          <PaginationControls
+            page={pagination.page}
+            totalPages={pagination.totalPages}
+            total={pagination.total}
+            limit={pagination.limit}
+            onPageChange={setPage}
+          />
         </div>
       )}
 
