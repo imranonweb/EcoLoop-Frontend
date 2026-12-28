@@ -42,6 +42,9 @@
 }
 
 :root {
+  --font-dm-sans: "DM Sans";
+  --font-fraunces: "Fraunces";
+  --font-jetbrains-mono: "JetBrains Mono";
   --background: #f5f1e8;
   --foreground: #102a22;
   --card: #fdfbf7;

@@ -43,10 +43,17 @@ function LoginFormContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const callbackUrl = searchParams.get("callbackUrl");
+  const oauthError = searchParams.get("error");
 
   const [showPassword, setShowPassword] = useState(false);
   const [googleLoading, setGoogleLoading] = useState(false);
-  const [formError, setFormError] = useState<string | null>(null);
+  const [formError, setFormError] = useState<string | null>(() => {
+    if (!oauthError) return null;
+    if (oauthError === "unable_to_create_user") {
+      return "Unable to create account with Google. Please try again or register with email.";
+    }
+    return "Google sign-in could not be completed. Please try again or use email & password.";
+  });
 
   const {
     register,
@@ -101,6 +108,7 @@ function LoginFormContent() {
       const result = await authClient.signIn.social({
         provider: "google",
         callbackURL: "/auth-redirect",
+        errorCallbackURL: "/login?error=oauth",
       });
       if (result.error) {
         const message =

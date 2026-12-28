@@ -14,8 +14,8 @@ function getClient(): MongoClient {
 
   if (!globalForMongo._ecoLoopMongoClient) {
     globalForMongo._ecoLoopMongoClient = new MongoClient(uri, {
-      serverSelectionTimeoutMS: 5000,
-      connectTimeoutMS: 5000,
+      serverSelectionTimeoutMS: 10000,
+      connectTimeoutMS: 10000,
     });
   }
 

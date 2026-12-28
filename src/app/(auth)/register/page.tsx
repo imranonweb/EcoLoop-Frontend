@@ -97,6 +97,7 @@ export default function RegisterPage() {
       const result = await authClient.signIn.social({
         provider: "google",
         callbackURL: "/auth-redirect",
+        errorCallbackURL: "/login?error=oauth",
       });
       if (result.error) {
         const message =
