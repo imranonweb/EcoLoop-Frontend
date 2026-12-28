@@ -2,10 +2,11 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, motion, useDragControls } from "framer-motion";
 import {
   AlertCircle,
   Bot,
+  GripHorizontal,
   Loader2,
   Lock,
   LogIn,
@@ -71,6 +72,8 @@ export function EcoBot() {
 
   const messagesEndRef = useRef<HTMLDivElement | null>(null);
   const inputRef = useRef<HTMLInputElement | null>(null);
+  const constraintsRef = useRef<HTMLDivElement | null>(null);
+  const dragControls = useDragControls();
 
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
@@ -181,40 +184,60 @@ export function EcoBot() {
 
   return (
     <>
+      {/* Full-viewport drag bounds for the floating chat window */}
+      <div
+        ref={constraintsRef}
+        aria-hidden="true"
+        className="pointer-events-none fixed inset-3 sm:inset-5 z-40"
+      />
+
       <AnimatePresence>
         {isOpen && (
           <motion.section
-            initial={{ opacity: 0, y: 18, scale: 0.96 }}
+            drag
+            dragControls={dragControls}
+            dragListener={false}
+            dragConstraints={constraintsRef}
+            dragMomentum={false}
+            dragElastic={0.08}
+            initial={{ opacity: 0, y: 20, scale: 0.94 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 18, scale: 0.96 }}
-            transition={{ duration: 0.2 }}
+            exit={{ opacity: 0, y: 20, scale: 0.94 }}
+            transition={{ type: "spring", stiffness: 360, damping: 28 }}
             aria-label="EcoBot Recycling Assistant"
-            className="fixed bottom-20 right-4 sm:right-6 z-50 flex h-[min(560px,78vh)] w-[min(390px,calc(100vw-2rem))] flex-col overflow-hidden rounded-xl border border-[#D8D2C5] bg-[#FDFBF7] shadow-[0_20px_50px_rgba(16,42,34,0.22)]"
+            className="fixed bottom-22 right-4 sm:right-6 z-50 flex h-[min(560px,76vh)] w-[min(390px,calc(100vw-2rem))] flex-col overflow-hidden rounded-3xl border border-[#E2EAE5] bg-white/96 backdrop-blur-xl shadow-[0_28px_72px_-12px_rgba(11,38,30,0.32)] ring-1 ring-black/5"
           >
-            {/* Header */}
-            <div className="flex items-center justify-between bg-[#102A22] px-4 py-3.5 text-[#F5F1E8] border-b border-[#F5F1E8]/10">
-              <div className="flex items-center gap-2.5">
-                <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#1E7E4C]/30 text-[#86EFAC] border border-[#86EFAC]/25">
+            {/* Draggable Floating Header */}
+            <div
+              onPointerDown={(e) => dragControls.start(e)}
+              className="flex items-center justify-between bg-[#0B261E] px-4 py-3.5 text-white border-b border-white/10 cursor-grab active:cursor-grabbing select-none touch-none"
+            >
+              <div className="flex items-center gap-2.5 min-w-0">
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#10B981]/20 text-[#86EFAC] border border-[#34D399]/30">
                   <Bot className="h-5 w-5" />
                 </span>
-                <div className="leading-tight">
+                <div className="leading-tight min-w-0">
                   <h3 className="font-heading text-base font-medium flex items-center gap-1.5">
                     EcoBot
-                    <span className="h-1.5 w-1.5 rounded-full bg-[#C25934]" />
+                    <span className="h-2 w-2 rounded-full bg-[#34D399] animate-pulse" />
                   </h3>
-                  <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#F5F1E8]/70">
-                    Recycling Field Guide
+                  <p className="text-[10.5px] text-white/65 truncate flex items-center gap-1">
+                    <GripHorizontal className="h-3 w-3 hidden sm:inline opacity-70" />
+                    AI Recycling Assistant
                   </p>
                 </div>
               </div>
 
-              <div className="flex items-center gap-1">
+              <div
+                className="flex items-center gap-1"
+                onPointerDown={(e) => e.stopPropagation()}
+              >
                 {isAuthenticated && messages.length > 1 && (
                   <button
                     type="button"
                     onClick={handleResetChat}
                     title="Clear conversation"
-                    className="rounded-lg p-1.5 text-emerald-100/80 hover:bg-white/10 hover:text-white transition-colors cursor-pointer"
+                    className="rounded-full p-1.5 text-white/75 hover:bg-white/12 hover:text-white transition-colors cursor-pointer"
                   >
                     <Trash2 className="h-4 w-4" />
                   </button>
@@ -223,7 +246,7 @@ export function EcoBot() {
                   type="button"
                   onClick={() => setIsOpen(false)}
                   aria-label="Close chatbot"
-                  className="rounded-lg p-1.5 text-emerald-100/80 hover:bg-white/10 hover:text-white transition-colors cursor-pointer"
+                  className="rounded-full p-1.5 text-white/75 hover:bg-white/12 hover:text-white transition-colors cursor-pointer"
                 >
                   <X className="h-4.5 w-4.5" />
                 </button>
@@ -334,7 +357,7 @@ export function EcoBot() {
 
                   {messages.length === 1 && !isLoading && (
                     <div className="pt-1 space-y-1.5">
-                      <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-[#4C5E56] px-1">
+                      <p className="text-[11px] font-semibold uppercase tracking-wider text-[#4B6358] px-1">
                         Suggested questions
                       </p>
                       <div className="flex flex-wrap gap-1.5">
@@ -343,7 +366,7 @@ export function EcoBot() {
                             key={prompt}
                             type="button"
                             onClick={() => sendMessage(prompt)}
-                            className="text-left rounded-lg border border-[#1E7E4C]/30 bg-[#E1ECE4]/70 px-3 py-1.5 text-xs font-medium text-[#102A22] hover:bg-[#E1ECE4] transition-colors cursor-pointer"
+                            className="text-left rounded-full border border-[#BBF7D0] bg-white px-3 py-1.5 text-xs font-medium text-[#0B261E] hover:bg-[#ECFDF5] transition-colors cursor-pointer"
                           >
                             {prompt}
                           </button>
@@ -353,8 +376,8 @@ export function EcoBot() {
                   )}
 
                   {isLoading && (
-                    <div className="mr-auto inline-flex items-center gap-2 rounded-2xl rounded-bl-md border border-[#D8D2C5] bg-[#FDFBF7] px-3.5 py-2.5 text-xs text-[#4C5E56] shadow-2xs">
-                      <Loader2 className="h-3.5 w-3.5 animate-spin text-[#1E7E4C]" />
+                    <div className="mr-auto inline-flex items-center gap-2 rounded-2xl rounded-bl-md border border-[#E2EAE5] bg-white px-3.5 py-2.5 text-xs text-[#4B6358] shadow-2xs">
+                      <Loader2 className="h-3.5 w-3.5 animate-spin text-[#15803D]" />
                       <span>EcoBot is thinking...</span>
                     </div>
                   )}
@@ -362,7 +385,7 @@ export function EcoBot() {
                   {error && (
                     <div
                       role="alert"
-                      className="rounded-xl border border-red-200 bg-red-50 p-3 text-xs text-red-700 space-y-2"
+                      className="rounded-2xl border border-red-200 bg-red-50 p-3 text-xs text-red-700 space-y-2"
                     >
                       <div className="flex items-start gap-2">
                         <AlertCircle className="h-4 w-4 shrink-0 mt-0.5" />
@@ -385,7 +408,7 @@ export function EcoBot() {
                 {/* Composer */}
                 <form
                   onSubmit={handleSubmit}
-                  className="border-t border-[#D8D2C5] bg-[#FDFBF7] p-3 flex items-center gap-2"
+                  className="border-t border-[#E2EAE5] bg-white p-3 flex items-center gap-2"
                 >
                   <input
                     ref={inputRef}
@@ -395,13 +418,13 @@ export function EcoBot() {
                     maxLength={2000}
                     placeholder="Ask about recycling or pickup..."
                     disabled={isLoading}
-                    className="min-w-0 flex-1 rounded-lg border border-input bg-[#F5F1E8] px-3.5 py-2.5 text-sm text-[#102A22] placeholder:text-[#4C5E56]/70 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#1E7E4C] disabled:opacity-60"
+                    className="min-w-0 flex-1 rounded-full border border-[#D2DFD8] bg-[#F6F8F7] px-4 py-2.5 text-sm text-[#0B261E] placeholder:text-[#4B6358]/70 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#15803D] disabled:opacity-60"
                   />
                   <button
                     type="submit"
                     disabled={!input.trim() || isLoading}
                     aria-label="Send message"
-                    className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[#1E7E4C] text-white shadow-xs hover:bg-[#17643b] disabled:opacity-45 transition-colors cursor-pointer"
+                    className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#15803D] text-white shadow-sm hover:bg-[#166534] disabled:opacity-45 transition-colors cursor-pointer"
                   >
                     <Send className="h-4 w-4" />
                   </button>
@@ -417,15 +440,22 @@ export function EcoBot() {
         type="button"
         onClick={() => setIsOpen((prev) => !prev)}
         aria-label={isOpen ? "Close EcoBot assistant" : "Open EcoBot assistant"}
-        className="fixed bottom-4 right-4 sm:right-6 z-50 inline-flex items-center gap-2.5 rounded-full bg-[#102A22] px-4.5 py-3 text-sm font-semibold text-[#F5F1E8] shadow-[0_10px_28px_rgba(16,42,34,0.32)] border border-[#F5F1E8]/20 hover:bg-[#193d32] active:scale-95 transition-all cursor-pointer"
+        className={cn(
+          "fixed bottom-5 right-4 sm:right-6 z-50 inline-flex items-center gap-2.5 rounded-full bg-[#0B261E] px-5 py-3 text-sm font-semibold text-white shadow-[0_14px_36px_rgba(11,38,30,0.36)] border border-[#34D399]/35 hover:bg-[#12382c] hover:scale-105 active:scale-95 transition-all cursor-pointer",
+          !isOpen && "animate-soft-float"
+        )}
       >
         {isOpen ? (
           <>
-            <X className="h-4.5 w-4.5 text-[#C25934]" />
+            <X className="h-4.5 w-4.5 text-[#86EFAC]" />
             <span>Close</span>
           </>
         ) : (
           <>
+            <span className="relative flex h-2.5 w-2.5">
+              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#34D399] opacity-75" />
+              <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-[#34D399]" />
+            </span>
             <MessageSquareText className="h-4.5 w-4.5 text-[#86EFAC]" />
             <span>Ask EcoBot</span>
           </>
