@@ -24,10 +24,11 @@ import { BrandLogo } from "@/components/shared/BrandLogo";
 import { Button } from "@/components/ui/button";
 
 const PUBLIC_LINKS = [
-  { label: "Home", href: "/" },
-  { label: "About Us", href: "/about" },
-  { label: "Services", href: "/services" },
-  { label: "Categories", href: "/waste-categories" },
+  { label: "Home", href: "/", sectionId: "ecoloop-hero" },
+  { label: "Categories", href: "/#categories", sectionId: "categories" },
+  { label: "How It Works", href: "/#how-it-works", sectionId: "how-it-works" },
+  { label: "Estimator", href: "/#estimator", sectionId: "estimator" },
+  { label: "Impact", href: "/#impact", sectionId: "impact" },
 ];
 
 function getProfilePathForRole(role?: string | null): string {
@@ -49,10 +50,11 @@ export function Navbar() {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const [overHero, setOverHero] = useState(pathname === "/");
+  const [activeSection, setActiveSection] = useState<string>("ecoloop-hero");
 
   const isHome = pathname === "/";
 
-  // Keep Navbar glassmorphic across the entire Hero section until the Hero ends
+  // Keep Navbar glassmorphic across the entire Hero section and highlight active homepage section
   useEffect(() => {
     if (!isHome) {
       setOverHero(false);
@@ -68,6 +70,18 @@ export function Navbar() {
       const rect = heroEl.getBoundingClientRect();
       // Remain glassmorphic as long as the bottom of the Hero is below the 72px navbar
       setOverHero(rect.bottom > 76);
+
+      // Highlight whichever homepage section is currently in view
+      const orderedIds = PUBLIC_LINKS.map((l) => l.sectionId);
+      let current = orderedIds[0];
+      for (const id of orderedIds) {
+        const el = document.getElementById(id);
+        if (!el) continue;
+        if (el.getBoundingClientRect().top <= 160) {
+          current = id;
+        }
+      }
+      setActiveSection(current);
     };
 
     updateHeroState();
@@ -145,15 +159,13 @@ export function Navbar() {
             aria-label="Main Navigation"
           >
             {PUBLIC_LINKS.map((item) => {
-              const active =
-                item.href === "/"
-                  ? pathname === "/"
-                  : pathname === item.href ||
-                    pathname.startsWith(`${item.href}/`);
+              const active = isHome
+                ? activeSection === item.sectionId
+                : item.href === "/" && pathname === "/";
               return (
                 <Link
                   key={item.href}
-                  href={item.href}
+                  href={isHome ? `#${item.sectionId}` : item.href}
                   className={cn(
                     "rounded-full px-4 py-2 text-sm transition-all duration-200",
                     glassHeroMode
@@ -349,15 +361,13 @@ export function Navbar() {
           <div className="md:hidden border-t border-[#E2EAE5] bg-white px-4 py-5 space-y-4 shadow-lg">
             <nav className="flex flex-col gap-1">
               {PUBLIC_LINKS.map((item) => {
-                const active =
-                  item.href === "/"
-                    ? pathname === "/"
-                    : pathname === item.href ||
-                      pathname.startsWith(`${item.href}/`);
+                const active = isHome
+                  ? activeSection === item.sectionId
+                  : item.href === "/" && pathname === "/";
                 return (
                   <Link
                     key={item.href}
-                    href={item.href}
+                    href={isHome ? `#${item.sectionId}` : item.href}
                     onClick={() => setMobileOpen(false)}
                     className={cn(
                       "rounded-xl px-3.5 py-2.5 text-base font-medium transition-colors",

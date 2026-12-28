@@ -47,7 +47,7 @@ export function RecyclingAwarenessSection() {
   const [activeId, setActiveId] = useState<string>(AWARENESS_NOTES[0].id);
 
   return (
-    <section className="py-16 sm:py-22 bg-[#0B261E] text-white border-b border-white/10">
+    <section id="impact" className="scroll-mt-20 py-16 sm:py-22 bg-[#0B261E] text-white border-b border-white/10">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-10">
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
           <div className="space-y-2.5">

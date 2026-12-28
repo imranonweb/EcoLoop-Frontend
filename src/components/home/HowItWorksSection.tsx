@@ -18,7 +18,7 @@ const STEPS = [
 
 export function HowItWorksSection() {
   return (
-    <section className="py-16 sm:py-22 bg-[#F6F8F7] border-b border-[#E2EAE5]">
+    <section id="how-it-works" className="scroll-mt-20 py-16 sm:py-22 bg-[#F6F8F7] border-b border-[#E2EAE5]">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-10">
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
           <div className="space-y-2.5">

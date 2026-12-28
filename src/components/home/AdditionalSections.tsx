@@ -103,7 +103,7 @@ export function AdditionalSections({
   return (
     <>
       {/* Visual Interactive Fee & CO2 Estimator */}
-      <section className="py-16 sm:py-22 bg-[#F6F8F7] border-b border-[#E2EAE5]">
+      <section id="estimator" className="scroll-mt-20 py-16 sm:py-22 bg-[#F6F8F7] border-b border-[#E2EAE5]">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="grid lg:grid-cols-12 gap-8 items-start">
             <div className="lg:col-span-7 space-y-5">
@@ -284,7 +284,7 @@ export function AdditionalSections({
           </div>
 
           {/* Concise FAQ */}
-          <div className="grid lg:grid-cols-12 gap-8 items-start">
+          <div id="faq" className="scroll-mt-24 grid lg:grid-cols-12 gap-8 items-start">
             <div className="lg:col-span-4 space-y-3">
               <span className="inline-flex items-center rounded-full bg-[#ECFDF5] border border-[#BBF7D0] px-3 py-1 text-xs font-semibold text-[#15803D]">
                 Quick FAQ

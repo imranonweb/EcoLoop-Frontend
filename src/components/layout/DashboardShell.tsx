@@ -4,12 +4,11 @@ import { useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
-  Building2,
   ClipboardList,
   CreditCard,
-  ExternalLink,
   Factory,
   FolderKanban,
+  Home,
   LayoutDashboard,
   LogOut,
   MapPin,
@@ -163,10 +162,9 @@ export function DashboardShell({ user, children }: DashboardShellProps) {
           className="flex items-center justify-between rounded-xl bg-white/6 px-3.5 py-2.5 text-xs font-medium text-emerald-100/85 hover:bg-white/12 transition-colors"
         >
           <span className="inline-flex items-center gap-2">
-            <Building2 className="h-3.5 w-3.5" />
-            Public Website
+            <Home className="h-3.5 w-3.5" />
+            Home
           </span>
-          <ExternalLink className="h-3.5 w-3.5" />
         </Link>
 
         <button
