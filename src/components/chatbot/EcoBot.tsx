@@ -19,6 +19,7 @@ import { useSession } from "@/lib/auth-client";
 import { apiFetch } from "@/lib/api";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
+import { ChatMarkdown } from "@/components/chatbot/ChatMarkdown";
 
 interface ChatMessage {
   role: "user" | "assistant";
@@ -312,18 +313,22 @@ export function EcoBot() {
             ) : (
               <>
                 {/* Messages Area */}
-                <div className="flex-1 overflow-y-auto p-4 space-y-3 bg-[#F5F1E8]/70">
+                <div className="flex-1 overflow-y-auto p-4 space-y-3 bg-[#F6F8F7]">
                   {messages.map((msg, idx) => (
                     <div
                       key={idx}
                       className={cn(
-                        "max-w-[86%] rounded-2xl px-3.5 py-2.5 text-xs sm:text-sm leading-relaxed whitespace-pre-wrap shadow-2xs",
+                        "max-w-[88%] rounded-2xl px-3.5 py-2.5 text-xs sm:text-sm leading-relaxed shadow-2xs",
                         msg.role === "user"
-                          ? "ml-auto bg-[#102A22] text-[#F5F1E8] rounded-br-md"
-                          : "mr-auto bg-[#FDFBF7] text-[#102A22] border border-[#D8D2C5] rounded-bl-md"
+                          ? "ml-auto bg-[#0B261E] text-white rounded-br-md whitespace-pre-wrap"
+                          : "mr-auto bg-white text-[#0B261E] border border-[#E2EAE5] rounded-bl-md"
                       )}
                     >
-                      {msg.content}
+                      {msg.role === "assistant" ? (
+                        <ChatMarkdown content={msg.content} />
+                      ) : (
+                        msg.content
+                      )}
                     </div>
                   ))}
 
