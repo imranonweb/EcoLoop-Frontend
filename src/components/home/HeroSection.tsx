@@ -1,30 +1,44 @@
 "use client";
 
-import dynamic from "next/dynamic";
 import Link from "next/link";
-import { ArrowRight, ArrowUpRight, CheckCircle2, Leaf, ShieldCheck, Sparkles } from "lucide-react";
+import {
+  ArrowRight,
+  ArrowUpRight,
+  CalendarCheck,
+  CheckCircle2,
+  Leaf,
+  Recycle,
+  Scale,
+  ShieldCheck,
+} from "lucide-react";
 import { useSession } from "@/lib/auth-client";
 import { getDashboardPathForRole } from "@/lib/utils";
 import type { UserRole } from "@/types";
 import { Button } from "@/components/ui/button";
-
-const HeroEcoOrb = dynamic(
-  () => import("@/components/home/HeroEcoOrb").then((mod) => mod.HeroEcoOrb),
-  {
-    ssr: false,
-    loading: () => (
-      <div className="flex h-full w-full items-center justify-center">
-        <div className="h-44 w-44 rounded-full bg-emerald-400/15 blur-xl animate-pulse" />
-      </div>
-    ),
-  }
-);
 
 const GREENERY_POSTER_URL =
   "https://images.unsplash.com/photo-1441974231531-c6227db76b6e?auto=format&fit=crop&w=1600&q=80";
 
 // Optional direct MP4/WebM greenery video URL via NEXT_PUBLIC_HERO_VIDEO_URL
 const HERO_VIDEO_URL = process.env.NEXT_PUBLIC_HERO_VIDEO_URL?.trim() || "";
+
+const PICKUP_HIGHLIGHTS = [
+  {
+    icon: CalendarCheck,
+    title: "Book in 60 seconds",
+    description: "Select waste categories, estimated kg, and your pickup window.",
+  },
+  {
+    icon: Scale,
+    title: "Weighed at your door",
+    description: "Your Operator records actual kilograms — pay only for real weight.",
+  },
+  {
+    icon: Recycle,
+    title: "Sorted & verified",
+    description: "Pay via Stripe and track recyclable vs. non-recyclable outcomes.",
+  },
+];
 
 export function usePickupCtaHref(): string {
   const { data: session } = useSession();
@@ -45,7 +59,7 @@ export function HeroSection() {
   return (
     <section
       id="ecoloop-hero"
-      className="relative min-h-[92vh] sm:min-h-[95vh] flex items-center overflow-hidden bg-[#061812] text-white"
+      className="relative min-h-[88vh] sm:min-h-[92vh] flex items-center overflow-hidden bg-[#061812] text-white"
     >
       {/* Full-bleed Greenery Video / Animated Canopy Backdrop */}
       <div className="pointer-events-none absolute inset-0 overflow-hidden">
@@ -84,8 +98,8 @@ export function HeroSection() {
       </div>
 
       {/* Foreground Content */}
-      <div className="relative z-10 mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8 pt-[110px] sm:pt-[122px] pb-16 sm:pb-20">
-        <div className="grid lg:grid-cols-12 gap-10 lg:gap-8 items-center">
+      <div className="relative z-10 mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8 pt-[108px] sm:pt-[122px] pb-14 sm:pb-20">
+        <div className="grid lg:grid-cols-12 gap-8 lg:gap-10 items-center">
           {/* Left Column: Clean Eco-Tech Value Proposition & Fitts's Law CTAs */}
           <div className="lg:col-span-7 space-y-6">
             <div className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 backdrop-blur-md px-3.5 py-1.5 text-xs font-medium text-[#DCFCE7]">
@@ -134,7 +148,7 @@ export function HeroSection() {
             </div>
 
             {/* Clean Trust Signals (Miller's Law: 3 scannable chips) */}
-            <div className="flex flex-wrap items-center gap-x-6 gap-y-2.5 pt-3 text-xs sm:text-sm text-white/85">
+            <div className="flex flex-wrap items-center gap-x-6 gap-y-2.5 pt-2 text-xs sm:text-sm text-white/85">
               <span className="inline-flex items-center gap-1.5">
                 <CheckCircle2 className="h-4 w-4 text-[#34D399]" />
                 Actual On-Site Weighing
@@ -150,37 +164,60 @@ export function HeroSection() {
             </div>
           </div>
 
-          {/* Right Column: Interactive Three.js Circular Recovery Orb */}
-          <div className="lg:col-span-5 flex flex-col items-center">
-            <div className="relative w-full max-w-[420px] aspect-square rounded-3xl border border-white/18 bg-[#061812]/35 backdrop-blur-md shadow-[0_24px_64px_rgba(0,0,0,0.28)] overflow-hidden">
-              {/* Subtle radial glow behind 3D scene */}
-              <div
-                aria-hidden="true"
-                className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(52,211,153,0.22)_0%,transparent_68%)]"
-              />
-
-              {/* Three.js Canvas */}
-              <HeroEcoOrb />
-
-              {/* Floating Live Loop Badge */}
-              <div className="pointer-events-none absolute top-4 left-4 inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-[#061812]/65 backdrop-blur-md px-3 py-1 text-[11px] font-medium text-[#DCFCE7]">
-                <Sparkles className="h-3 w-3 text-[#34D399]" />
-                <span>Circular Recovery Loop</span>
+          {/* Right Column: Simple, Informative, Mobile-Friendly Glass Card */}
+          <div className="lg:col-span-5 w-full">
+            <div className="rounded-3xl border border-white/20 bg-[#061812]/55 backdrop-blur-xl p-5 sm:p-7 shadow-[0_20px_50px_rgba(0,0,0,0.28)] space-y-5">
+              <div className="flex items-center justify-between gap-2 pb-4 border-b border-white/15">
+                <h2 className="font-heading text-lg sm:text-xl font-medium text-white">
+                  How a Pickup Works
+                </h2>
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-[#10B981]/20 border border-[#34D399]/35 px-2.5 py-1 text-[11px] font-semibold text-[#86EFAC] shrink-0">
+                  <span className="h-1.5 w-1.5 rounded-full bg-[#34D399]" />
+                  Doorstep Service
+                </span>
               </div>
 
-              {/* Compact Bottom Glass Strip */}
-              <div className="pointer-events-none absolute bottom-4 inset-x-4 flex items-center justify-between rounded-2xl border border-white/15 bg-[#061812]/65 backdrop-blur-md px-4 py-2.5 text-xs">
-                <div>
-                  <p className="text-[10px] uppercase tracking-wider text-white/60">
-                    Diversion Standard
+              <div className="space-y-4">
+                {PICKUP_HIGHLIGHTS.map((item) => {
+                  const Icon = item.icon;
+                  return (
+                    <div
+                      key={item.title}
+                      className="flex items-start gap-3.5 rounded-2xl border border-white/10 bg-white/[0.05] p-3.5 transition-colors hover:bg-white/[0.09]"
+                    >
+                      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#10B981]/20 border border-[#34D399]/30 text-[#86EFAC]">
+                        <Icon className="h-4.5 w-4.5" />
+                      </span>
+                      <div className="min-w-0">
+                        <p className="text-sm font-semibold text-white">
+                          {item.title}
+                        </p>
+                        <p className="text-xs sm:text-[13px] text-white/75 leading-relaxed mt-0.5">
+                          {item.description}
+                        </p>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+
+              <div className="grid grid-cols-2 gap-3 pt-1">
+                <div className="rounded-2xl border border-white/12 bg-white/[0.06] px-4 py-3 text-center sm:text-left">
+                  <p className="font-heading text-xl sm:text-2xl font-semibold text-[#86EFAC]">
+                    100%
                   </p>
-                  <p className="font-semibold text-white">
-                    100% Weight-Audited Sorting
+                  <p className="text-[11px] text-white/75 mt-0.5">
+                    Weight-Verified Billing
                   </p>
                 </div>
-                <span className="rounded-full bg-[#10B981]/25 border border-[#34D399]/40 px-2.5 py-1 text-[11px] font-semibold text-[#86EFAC]">
-                  Interactive 3D
-                </span>
+                <div className="rounded-2xl border border-white/12 bg-white/[0.06] px-4 py-3 text-center sm:text-left">
+                  <p className="font-heading text-xl sm:text-2xl font-semibold text-white">
+                    Zero
+                  </p>
+                  <p className="text-[11px] text-white/75 mt-0.5">
+                    Hidden Pickup Fees
+                  </p>
+                </div>
               </div>
             </div>
           </div>
