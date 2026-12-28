@@ -3,10 +3,11 @@
 import Link from "next/link";
 import {
   ArrowRight,
+  ArrowUpRight,
+  Calculator,
   CalendarCheck,
   CheckCircle2,
   Leaf,
-  PlayCircle,
   Recycle,
   Scale,
   ShieldCheck,
@@ -116,29 +117,38 @@ export function HeroSection() {
               Weighed at your door. Paid fairly. Recycled for real.
             </p>
 
-            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3.5 pt-1">
-              <Button
-                asChild
-                size="lg"
-                variant="emerald"
-                className="group h-13 rounded-full px-7 text-sm font-semibold shadow-[0_12px_32px_rgba(16,185,129,0.35)]"
+            <div className="space-y-3 pt-1">
+              <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3.5">
+                <Button
+                  asChild
+                  size="lg"
+                  variant="emerald"
+                  className="group h-13 rounded-full px-7 text-sm font-semibold shadow-[0_12px_32px_rgba(16,185,129,0.35)]"
+                >
+                  <Link href={pickupHref}>
+                    Request Waste Pickup
+                    <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1" />
+                  </Link>
+                </Button>
+                <Button
+                  asChild
+                  size="lg"
+                  variant="outline"
+                  className="group h-13 rounded-full px-7 text-sm font-semibold bg-white/10 text-white border-white/35 backdrop-blur-md hover:bg-white/20 hover:text-white hover:border-white/55"
+                >
+                  <Link href="#estimator">
+                    <Calculator className="h-4 w-4 text-[#86EFAC]" />
+                    Fee Calculator
+                  </Link>
+                </Button>
+              </div>
+              <Link
+                href="/services"
+                className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-medium text-[#DCFCE7] hover:text-white transition-colors"
               >
-                <Link href={pickupHref}>
-                  Request Pickup
-                  <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1" />
-                </Link>
-              </Button>
-              <Button
-                asChild
-                size="lg"
-                variant="outline"
-                className="group h-13 rounded-full px-7 text-sm font-semibold bg-white/10 text-white border-white/35 backdrop-blur-md hover:bg-white/20 hover:text-white hover:border-white/55"
-              >
-                <Link href="#how-it-works">
-                  <PlayCircle className="h-4 w-4 text-[#86EFAC]" />
-                  How It Works
-                </Link>
-              </Button>
+                Explore Services
+                <ArrowUpRight className="h-3.5 w-3.5" />
+              </Link>
             </div>
 
             <div className="flex flex-wrap items-center gap-x-6 gap-y-2 pt-1 text-xs sm:text-sm text-white/85">

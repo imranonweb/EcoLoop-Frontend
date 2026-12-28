@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { fetchActiveAreas, fetchActiveCategories } from "@/lib/public-api";
 import type { ServiceArea, WasteCategory } from "@/types";
 import { HeroSection } from "@/components/home/HeroSection";
+import { AboutSection } from "@/components/home/AboutSection";
 import { DynamicCategoriesSection } from "@/components/home/DynamicCategoriesSection";
 import { WhyChooseUsSection } from "@/components/home/WhyChooseUsSection";
 import { HowItWorksSection } from "@/components/home/HowItWorksSection";
@@ -33,8 +34,9 @@ export default function HomePage() {
   return (
     <>
       <HeroSection />
-      <DynamicCategoriesSection categories={categories} loading={loading} />
+      <AboutSection />
       <WhyChooseUsSection />
+      <DynamicCategoriesSection categories={categories} loading={loading} />
       <HowItWorksSection />
       <RecyclingAwarenessSection />
       <AdditionalSections categories={categories} areas={areas} />

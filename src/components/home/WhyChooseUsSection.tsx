@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import {
   Bot,
   CalendarClock,
@@ -62,15 +63,23 @@ const BENTO_FEATURES = [
 
 export function WhyChooseUsSection() {
   return (
-    <section id="why-ecoloop" className="scroll-mt-20 py-16 sm:py-22 bg-white border-b border-[#E2EAE5]">
+    <section id="services" className="scroll-mt-20 py-16 sm:py-22 bg-[#F6F8F7] border-b border-[#E2EAE5]">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-10">
-        <div className="space-y-2.5 max-w-xl">
-          <span className="inline-flex items-center rounded-full bg-[#ECFDF5] border border-[#BBF7D0] px-3 py-1 text-xs font-semibold text-[#15803D]">
-            Why EcoLoop
-          </span>
-          <h2 className="font-heading text-3xl sm:text-4xl font-medium text-[#0B261E]">
-            Built for clear, honest recycling
-          </h2>
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+          <div className="space-y-2.5 max-w-xl">
+            <span className="inline-flex items-center rounded-full bg-[#ECFDF5] border border-[#BBF7D0] px-3 py-1 text-xs font-semibold text-[#15803D]">
+              Services &amp; Why EcoLoop
+            </span>
+            <h2 className="font-heading text-3xl sm:text-4xl font-medium text-[#0B261E]">
+              Built for clear, honest recycling
+            </h2>
+          </div>
+          <Link
+            href="/services"
+            className="inline-flex items-center gap-1.5 self-start sm:self-auto rounded-full border border-[#E2EAE5] bg-white px-4 py-2 text-xs font-semibold text-[#0B261E] hover:border-[#15803D]/40 hover:text-[#15803D] transition-colors"
+          >
+            All Services →
+          </Link>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-4">
