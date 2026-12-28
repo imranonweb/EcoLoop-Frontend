@@ -10,6 +10,7 @@ import {
   Lock,
   LogIn,
   MessageSquareText,
+  Minus,
   RotateCcw,
   Send,
   Trash2,
@@ -69,12 +70,155 @@ export function EcoBot() {
   const [messages, setMessages] = useState<ChatMessage[]>([INITIAL_MESSAGE]);
   const [guestFaqIdx, setGuestFaqIdx] = useState<number | null>(null);
   const [isMinimizedCue, setIsMinimizedCue] = useState(false);
+  const [pillOffset, setPillOffset] = useState<{ x: number; y: number }>({
+    x: 0,
+    y: 0,
+  });
+  const [isDraggingPill, setIsDraggingPill] = useState(false);
 
   const messagesEndRef = useRef<HTMLDivElement | null>(null);
   const inputRef = useRef<HTMLInputElement | null>(null);
-  const constraintsRef = useRef<HTMLDivElement | null>(null);
+  const pillRef = useRef<HTMLButtonElement | null>(null);
+  const pillOffsetRef = useRef<{ x: number; y: number }>({ x: 0, y: 0 });
   const idleTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const didDragRef = useRef(false);
+  const dragStateRef = useRef<{
+    pointerId: number | null;
+    startClientX: number;
+    startClientY: number;
+    originX: number;
+    originY: number;
+    baseLeft: number;
+    baseTop: number;
+    width: number;
+    height: number;
+    moved: boolean;
+  }>({
+    pointerId: null,
+    startClientX: 0,
+    startClientY: 0,
+    originX: 0,
+    originY: 0,
+    baseLeft: 0,
+    baseTop: 0,
+    width: 0,
+    height: 0,
+    moved: false,
+  });
+  const suppressClickRef = useRef(false);
+
+  const clampWithBounds = useCallback(
+    (
+      nextX: number,
+      nextY: number,
+      baseLeft: number,
+      baseTop: number,
+      width: number,
+      height: number
+    ) => {
+      if (typeof window === "undefined") return { x: nextX, y: nextY };
+      const pad = 12;
+      const minX = pad - baseLeft;
+      const maxX = window.innerWidth - pad - width - baseLeft;
+      const minY = pad - baseTop;
+      const maxY = window.innerHeight - pad - height - baseTop;
+
+      return {
+        x: Math.min(Math.max(nextX, minX), Math.max(minX, maxX)),
+        y: Math.min(Math.max(nextY, minY), Math.max(minY, maxY)),
+      };
+    },
+    []
+  );
+
+  // Keep dragged pill inside viewport when rotating mobile or resizing window
+  useEffect(() => {
+    const handleResize = () => {
+      if (!pillRef.current) return;
+      const rect = pillRef.current.getBoundingClientRect();
+      const cur = pillOffsetRef.current;
+      const clamped = clampWithBounds(
+        cur.x,
+        cur.y,
+        rect.left - cur.x,
+        rect.top - cur.y,
+        rect.width,
+        rect.height
+      );
+      pillOffsetRef.current = clamped;
+      setPillOffset(clamped);
+    };
+    window.addEventListener("resize", handleResize);
+    return () => window.removeEventListener("resize", handleResize);
+  }, [clampWithBounds]);
+
+  const handlePillPointerDown = (e: React.PointerEvent<HTMLButtonElement>) => {
+    // Only primary mouse button or touch/pen contact
+    if (e.pointerType === "mouse" && e.button !== 0) return;
+
+    const rect = e.currentTarget.getBoundingClientRect();
+    const cur = pillOffsetRef.current;
+
+    e.currentTarget.setPointerCapture(e.pointerId);
+    dragStateRef.current = {
+      pointerId: e.pointerId,
+      startClientX: e.clientX,
+      startClientY: e.clientY,
+      originX: cur.x,
+      originY: cur.y,
+      baseLeft: rect.left - cur.x,
+      baseTop: rect.top - cur.y,
+      width: rect.width,
+      height: rect.height,
+      moved: false,
+    };
+  };
+
+  const handlePillPointerMove = (e: React.PointerEvent<HTMLButtonElement>) => {
+    const st = dragStateRef.current;
+    if (st.pointerId !== e.pointerId) return;
+
+    const dx = e.clientX - st.startClientX;
+    const dy = e.clientY - st.startClientY;
+
+    if (!st.moved && Math.hypot(dx, dy) > 6) {
+      st.moved = true;
+      suppressClickRef.current = true;
+      setIsDraggingPill(true);
+    }
+
+    if (st.moved) {
+      const clamped = clampWithBounds(
+        st.originX + dx,
+        st.originY + dy,
+        st.baseLeft,
+        st.baseTop,
+        st.width,
+        st.height
+      );
+      pillOffsetRef.current = clamped;
+      setPillOffset(clamped);
+    }
+  };
+
+  const finishPillPointer = (e: React.PointerEvent<HTMLButtonElement>) => {
+    const st = dragStateRef.current;
+    if (st.pointerId !== e.pointerId) return;
+
+    if (e.currentTarget.hasPointerCapture(e.pointerId)) {
+      e.currentTarget.releasePointerCapture(e.pointerId);
+    }
+
+    const wasDragged = st.moved;
+    dragStateRef.current.pointerId = null;
+    dragStateRef.current.moved = false;
+    setIsDraggingPill(false);
+
+    if (wasDragged) {
+      setTimeout(() => {
+        suppressClickRef.current = false;
+      }, 80);
+    }
+  };
 
   const IDLE_MINIMIZE_MS = 45_000;
 
@@ -214,13 +358,6 @@ export function EcoBot() {
 
   return (
     <>
-      {/* Full-viewport drag bounds for the floating toggle pill */}
-      <div
-        ref={constraintsRef}
-        aria-hidden="true"
-        className="pointer-events-none fixed inset-3 sm:inset-5 z-40"
-      />
-
       <AnimatePresence>
         {isOpen && (
           <motion.section
@@ -233,7 +370,7 @@ export function EcoBot() {
             onTouchStart={resetIdleTimer}
             onFocusCapture={resetIdleTimer}
             aria-label="EcoBot Recycling Assistant"
-            className="fixed bottom-20 sm:bottom-22 right-4 sm:right-6 z-50 flex h-[min(560px,74vh)] w-[min(390px,calc(100vw-2rem))] flex-col overflow-hidden rounded-3xl border border-[#E2EAE5] bg-white/96 backdrop-blur-xl shadow-[0_28px_72px_-12px_rgba(11,38,30,0.32)] ring-1 ring-black/5"
+            className="fixed bottom-5 sm:bottom-6 right-4 sm:right-6 z-50 flex h-[min(560px,76vh)] w-[min(390px,calc(100vw-2rem))] flex-col overflow-hidden rounded-3xl border border-[#E2EAE5] bg-white/96 backdrop-blur-xl shadow-[0_28px_72px_-12px_rgba(11,38,30,0.32)] ring-1 ring-black/5"
           >
             {/* Standard Header */}
             <div className="flex items-center justify-between bg-[#0B261E] px-4 py-3.5 text-white border-b border-white/10">
@@ -258,6 +395,7 @@ export function EcoBot() {
                     type="button"
                     onClick={handleResetChat}
                     title="Clear conversation"
+                    aria-label="Clear conversation"
                     className="rounded-full p-1.5 text-white/75 hover:bg-white/12 hover:text-white transition-colors cursor-pointer"
                   >
                     <Trash2 className="h-4 w-4" />
@@ -267,8 +405,21 @@ export function EcoBot() {
                   type="button"
                   onClick={() => {
                     setIsOpen(false);
+                    setIsMinimizedCue(true);
+                  }}
+                  title="Minimize EcoBot"
+                  aria-label="Minimize EcoBot"
+                  className="rounded-full p-1.5 text-white/75 hover:bg-white/12 hover:text-white transition-colors cursor-pointer"
+                >
+                  <Minus className="h-4.5 w-4.5" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setIsOpen(false);
                     setIsMinimizedCue(false);
                   }}
+                  title="Close EcoBot"
                   aria-label="Close EcoBot"
                   className="rounded-full p-1.5 text-white/75 hover:bg-white/12 hover:text-white transition-colors cursor-pointer"
                 >
@@ -459,56 +610,38 @@ export function EcoBot() {
         )}
       </AnimatePresence>
 
-      {/* Draggable Floating Toggle Pill (works on both PC mouse & Mobile touch) */}
-      <motion.button
-        type="button"
-        drag={!isOpen}
-        dragConstraints={constraintsRef}
-        dragMomentum={false}
-        dragElastic={0.08}
-        onDragStart={() => {
-          didDragRef.current = true;
-        }}
-        onDragEnd={() => {
-          setTimeout(() => {
-            didDragRef.current = false;
-          }, 120);
-        }}
-        onClick={() => {
-          if (didDragRef.current) return;
-          setIsOpen((prev) => {
-            const next = !prev;
-            if (next) setIsMinimizedCue(false);
-            return next;
-          });
-        }}
-        whileHover={{ scale: 1.04 }}
-        whileTap={{ scale: 0.96 }}
-        aria-label={isOpen ? "Close EcoBot assistant" : "Open EcoBot assistant"}
-        className={cn(
-          "fixed bottom-5 right-4 sm:right-6 z-50 inline-flex items-center gap-2 rounded-full bg-[#0B261E] px-4 sm:px-5 py-3 text-sm font-semibold text-white shadow-[0_14px_36px_rgba(11,38,30,0.36)] border border-[#34D399]/35 hover:bg-[#12382c] transition-colors cursor-grab active:cursor-grabbing touch-none select-none",
-          !isOpen && "animate-soft-float",
-          isMinimizedCue && !isOpen && "ring-2 ring-[#34D399]/60"
-        )}
-      >
-        {isOpen ? (
-          <>
-            <X className="h-4 w-4 text-[#86EFAC]" />
-            <span>Close</span>
-          </>
-        ) : (
-          <>
-            <span className="relative flex h-2.5 w-2.5">
-              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#34D399] opacity-75" />
-              <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-[#34D399]" />
-            </span>
-            <MessageSquareText className="h-4.5 w-4.5 text-[#86EFAC]" />
-            <span className="hidden sm:inline">
-              {isMinimizedCue ? "Resume EcoBot" : "Ask EcoBot"}
-            </span>
-          </>
-        )}
-      </motion.button>
+      {/* Movable Floating Pill Button (works smoothly on both PC mouse & Mobile touch) */}
+      {!isOpen && (
+        <button
+          ref={pillRef}
+          type="button"
+          onPointerDown={handlePillPointerDown}
+          onPointerMove={handlePillPointerMove}
+          onPointerUp={finishPillPointer}
+          onPointerCancel={finishPillPointer}
+          onClick={() => {
+            if (suppressClickRef.current) return;
+            setIsOpen(true);
+            setIsMinimizedCue(false);
+          }}
+          style={{
+            transform: `translate3d(${pillOffset.x}px, ${pillOffset.y}px, 0)`,
+          }}
+          aria-label="Open EcoBot assistant"
+          className={cn(
+            "fixed bottom-5 right-4 sm:right-6 z-50 inline-flex items-center gap-2 rounded-full bg-[#0B261E] px-4 sm:px-5 py-3 text-sm font-semibold text-white shadow-[0_14px_36px_rgba(11,38,30,0.36)] border border-[#34D399]/35 hover:bg-[#12382c] transition-colors touch-none select-none",
+            isDraggingPill ? "cursor-grabbing ring-2 ring-[#34D399]/70" : "cursor-grab",
+            isMinimizedCue && "ring-2 ring-[#34D399]/60"
+          )}
+        >
+          <span className="relative flex h-2.5 w-2.5 shrink-0">
+            <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#34D399] opacity-75" />
+            <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-[#34D399]" />
+          </span>
+          <MessageSquareText className="h-4.5 w-4.5 shrink-0 text-[#86EFAC]" />
+          <span className="whitespace-nowrap">Ask EcoBot</span>
+        </button>
+      )}
     </>
   );
 }
