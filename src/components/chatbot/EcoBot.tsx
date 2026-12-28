@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { AnimatePresence, motion, useDragControls } from "framer-motion";
 import {
@@ -11,6 +11,7 @@ import {
   Lock,
   LogIn,
   MessageSquareText,
+  Minus,
   RotateCcw,
   Send,
   Trash2,
@@ -69,11 +70,42 @@ export function EcoBot() {
   const [error, setError] = useState<string | null>(null);
   const [messages, setMessages] = useState<ChatMessage[]>([INITIAL_MESSAGE]);
   const [guestFaqIdx, setGuestFaqIdx] = useState<number | null>(null);
+  const [isMinimizedCue, setIsMinimizedCue] = useState(false);
 
   const messagesEndRef = useRef<HTMLDivElement | null>(null);
   const inputRef = useRef<HTMLInputElement | null>(null);
   const constraintsRef = useRef<HTMLDivElement | null>(null);
+  const idleTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const didDragRef = useRef(false);
   const dragControls = useDragControls();
+
+  const IDLE_MINIMIZE_MS = 45_000;
+
+  const clearIdleTimer = useCallback(() => {
+    if (idleTimerRef.current) {
+      clearTimeout(idleTimerRef.current);
+      idleTimerRef.current = null;
+    }
+  }, []);
+
+  const resetIdleTimer = useCallback(() => {
+    clearIdleTimer();
+    if (!isOpen || isLoading) return;
+    idleTimerRef.current = setTimeout(() => {
+      setIsOpen(false);
+      setIsMinimizedCue(true);
+    }, IDLE_MINIMIZE_MS);
+  }, [clearIdleTimer, isLoading, isOpen]);
+
+  // Auto-minimize EcoBot after 45s of inactivity when open
+  useEffect(() => {
+    if (isOpen && !isLoading) {
+      resetIdleTimer();
+    } else {
+      clearIdleTimer();
+    }
+    return clearIdleTimer;
+  }, [isOpen, isLoading, input, messages.length, guestFaqIdx, resetIdleTimer, clearIdleTimer]);
 
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
@@ -81,6 +113,7 @@ export function EcoBot() {
 
   useEffect(() => {
     if (isOpen && isAuthenticated) {
+      setIsMinimizedCue(false);
       setTimeout(() => inputRef.current?.focus(), 120);
     }
   }, [isOpen, isAuthenticated]);
@@ -204,12 +237,19 @@ export function EcoBot() {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 20, scale: 0.94 }}
             transition={{ type: "spring", stiffness: 360, damping: 28 }}
+            onPointerDown={resetIdleTimer}
+            onKeyDown={resetIdleTimer}
+            onTouchStart={resetIdleTimer}
+            onFocusCapture={resetIdleTimer}
             aria-label="EcoBot Recycling Assistant"
-            className="fixed bottom-22 right-4 sm:right-6 z-50 flex h-[min(560px,76vh)] w-[min(390px,calc(100vw-2rem))] flex-col overflow-hidden rounded-3xl border border-[#E2EAE5] bg-white/96 backdrop-blur-xl shadow-[0_28px_72px_-12px_rgba(11,38,30,0.32)] ring-1 ring-black/5"
+            className="fixed bottom-20 sm:bottom-22 right-4 sm:right-6 z-50 flex h-[min(560px,74vh)] w-[min(390px,calc(100vw-2rem))] flex-col overflow-hidden rounded-3xl border border-[#E2EAE5] bg-white/96 backdrop-blur-xl shadow-[0_28px_72px_-12px_rgba(11,38,30,0.32)] ring-1 ring-black/5"
           >
-            {/* Draggable Floating Header */}
+            {/* Draggable Floating Header (PC mouse + Mobile touch) */}
             <div
-              onPointerDown={(e) => dragControls.start(e)}
+              onPointerDown={(e) => {
+                resetIdleTimer();
+                dragControls.start(e);
+              }}
               className="flex items-center justify-between bg-[#0B261E] px-4 py-3.5 text-white border-b border-white/10 cursor-grab active:cursor-grabbing select-none touch-none"
             >
               <div className="flex items-center gap-2.5 min-w-0">
@@ -222,8 +262,8 @@ export function EcoBot() {
                     <span className="h-2 w-2 rounded-full bg-[#34D399] animate-pulse" />
                   </h3>
                   <p className="text-[10.5px] text-white/65 truncate flex items-center gap-1">
-                    <GripHorizontal className="h-3 w-3 hidden sm:inline opacity-70" />
-                    AI Recycling Assistant
+                    <GripHorizontal className="h-3 w-3 opacity-75 shrink-0" />
+                    Drag to move · Auto-minimizes
                   </p>
                 </div>
               </div>
@@ -244,7 +284,22 @@ export function EcoBot() {
                 )}
                 <button
                   type="button"
-                  onClick={() => setIsOpen(false)}
+                  onClick={() => {
+                    setIsOpen(false);
+                    setIsMinimizedCue(true);
+                  }}
+                  title="Minimize EcoBot"
+                  aria-label="Minimize chatbot"
+                  className="rounded-full p-1.5 text-white/75 hover:bg-white/12 hover:text-white transition-colors cursor-pointer"
+                >
+                  <Minus className="h-4 w-4" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setIsOpen(false);
+                    setIsMinimizedCue(false);
+                  }}
                   aria-label="Close chatbot"
                   className="rounded-full p-1.5 text-white/75 hover:bg-white/12 hover:text-white transition-colors cursor-pointer"
                 >
@@ -435,20 +490,42 @@ export function EcoBot() {
         )}
       </AnimatePresence>
 
-      {/* Floating Toggle Button */}
-      <button
+      {/* Draggable Floating Toggle Pill (works on both PC mouse & Mobile touch) */}
+      <motion.button
         type="button"
-        onClick={() => setIsOpen((prev) => !prev)}
-        aria-label={isOpen ? "Close EcoBot assistant" : "Open EcoBot assistant"}
+        drag
+        dragConstraints={constraintsRef}
+        dragMomentum={false}
+        dragElastic={0.08}
+        onDragStart={() => {
+          didDragRef.current = true;
+        }}
+        onDragEnd={() => {
+          setTimeout(() => {
+            didDragRef.current = false;
+          }, 120);
+        }}
+        onClick={() => {
+          if (didDragRef.current) return;
+          setIsOpen((prev) => {
+            const next = !prev;
+            if (next) setIsMinimizedCue(false);
+            return next;
+          });
+        }}
+        whileHover={{ scale: 1.04 }}
+        whileTap={{ scale: 0.96 }}
+        aria-label={isOpen ? "Minimize EcoBot assistant" : "Open EcoBot assistant"}
         className={cn(
-          "fixed bottom-5 right-4 sm:right-6 z-50 inline-flex items-center gap-2.5 rounded-full bg-[#0B261E] px-5 py-3 text-sm font-semibold text-white shadow-[0_14px_36px_rgba(11,38,30,0.36)] border border-[#34D399]/35 hover:bg-[#12382c] hover:scale-105 active:scale-95 transition-all cursor-pointer",
-          !isOpen && "animate-soft-float"
+          "fixed bottom-5 right-4 sm:right-6 z-50 inline-flex items-center gap-2 rounded-full bg-[#0B261E] px-4 sm:px-5 py-3 text-sm font-semibold text-white shadow-[0_14px_36px_rgba(11,38,30,0.36)] border border-[#34D399]/35 hover:bg-[#12382c] transition-colors cursor-grab active:cursor-grabbing touch-none select-none",
+          !isOpen && "animate-soft-float",
+          isMinimizedCue && !isOpen && "ring-2 ring-[#34D399]/60"
         )}
       >
         {isOpen ? (
           <>
-            <X className="h-4.5 w-4.5 text-[#86EFAC]" />
-            <span>Close</span>
+            <Minus className="h-4 w-4 text-[#86EFAC]" />
+            <span>Minimize</span>
           </>
         ) : (
           <>
@@ -457,10 +534,12 @@ export function EcoBot() {
               <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-[#34D399]" />
             </span>
             <MessageSquareText className="h-4.5 w-4.5 text-[#86EFAC]" />
-            <span>Ask EcoBot</span>
+            <span className="hidden sm:inline">
+              {isMinimizedCue ? "Resume EcoBot" : "Ask EcoBot"}
+            </span>
           </>
         )}
-      </button>
+      </motion.button>
     </>
   );
 }
