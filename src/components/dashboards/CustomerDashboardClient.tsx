@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import {
   ArrowRight,
@@ -9,22 +10,17 @@ import {
   ClipboardList,
   Clock,
   CreditCard,
+  Leaf,
   PlusCircle,
+  RefreshCw,
   Scale,
+  X,
 } from "lucide-react";
-import {
-  Bar,
-  BarChart,
-  CartesianGrid,
-  ResponsiveContainer,
-  Tooltip,
-  XAxis,
-  YAxis,
-} from "recharts";
 import { toast } from "sonner";
 import { apiFetch } from "@/lib/api";
-import { formatCurrency, formatDate, formatWeight } from "@/lib/utils";
+import { cn, formatCurrency, formatDate, formatWeight } from "@/lib/utils";
 import type { CollectionRequest } from "@/types";
+import { AnimatedCounter } from "@/components/shared/AnimatedCounter";
 import { KpiCard } from "@/components/shared/KpiCard";
 import {
   PaymentStatusBadge,
@@ -40,6 +36,17 @@ import {
 } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 
+const CustomerStatusChart = dynamic(
+  () =>
+    import("@/components/dashboards/charts/CustomerStatusChart").then(
+      (mod) => mod.CustomerStatusChart
+    ),
+  {
+    ssr: false,
+    loading: () => <Skeleton className="h-64 w-full rounded-2xl" />,
+  }
+);
+
 interface CustomerAnalyticsData {
   summary: {
     totalRequests: number;
@@ -54,50 +61,34 @@ interface CustomerAnalyticsData {
   recentRequests: CollectionRequest[];
 }
 
+type QueueFilter = "ALL" | "PENDING" | "SCHEDULED" | "AWAITING_PAYMENT" | "COMPLETED";
+
 export function CustomerDashboardClient({ userName }: { userName: string }) {
   const [data, setData] = useState<CustomerAnalyticsData | null>(null);
   const [loading, setLoading] = useState(true);
+  const [refreshing, setRefreshing] = useState(false);
+  const [queueFilter, setQueueFilter] = useState<QueueFilter>("ALL");
 
-  useEffect(() => {
-    let active = true;
-    apiFetch<{ success: boolean; data: CustomerAnalyticsData }>(
-      "/api/analytics/customer"
-    )
-      .then((res) => {
-        if (active) setData(res.data);
-      })
-      .catch((err) => {
-        if (active) {
-          toast.error(
-            err instanceof Error ? err.message : "Failed to load dashboard"
-          );
-        }
-      })
-      .finally(() => {
-        if (active) setLoading(false);
-      });
-
-    return () => {
-      active = false;
-    };
+  const loadAnalytics = useCallback(async (isRefresh = false) => {
+    if (isRefresh) setRefreshing(true);
+    try {
+      const res = await apiFetch<{ success: boolean; data: CustomerAnalyticsData }>(
+        "/api/analytics/customer"
+      );
+      setData(res.data);
+    } catch (err) {
+      toast.error(
+        err instanceof Error ? err.message : "Failed to load dashboard"
+      );
+    } finally {
+      setLoading(false);
+      setRefreshing(false);
+    }
   }, []);
 
-  if (loading) {
-    return (
-      <div className="space-y-6">
-        <Skeleton className="h-10 w-72" />
-        <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
-          {Array.from({ length: 6 }).map((_, i) => (
-            <Skeleton key={i} className="h-28 w-full rounded-2xl" />
-          ))}
-        </div>
-        <div className="grid lg:grid-cols-12 gap-6">
-          <Skeleton className="lg:col-span-5 h-72 rounded-2xl" />
-          <Skeleton className="lg:col-span-7 h-72 rounded-2xl" />
-        </div>
-      </div>
-    );
-  }
+  useEffect(() => {
+    loadAnalytics(false);
+  }, [loadAnalytics]);
 
   const s = data?.summary || {
     totalRequests: 0,
@@ -109,79 +100,196 @@ export function CustomerDashboardClient({ userName }: { userName: string }) {
     totalAmountPaid: 0,
   };
 
-  const chartStatusData = (data?.statusOverview || []).map((row) => ({
-    name: row.status.replace("_", " "),
-    count: row.count,
-  }));
+  const chartStatusData = useMemo(
+    () =>
+      (data?.statusOverview || []).map((row) => ({
+        name: row.status.replace("_", " "),
+        count: row.count,
+      })),
+    [data?.statusOverview]
+  );
+
+  const filteredRequests = useMemo(() => {
+    const list = data?.recentRequests || [];
+    if (queueFilter === "ALL") return list;
+    if (queueFilter === "PENDING") {
+      return list.filter((r) =>
+        ["REQUESTED", "APPROVED"].includes(r.requestStatus)
+      );
+    }
+    return list.filter((r) => r.requestStatus === queueFilter);
+  }, [data?.recentRequests, queueFilter]);
+
+  const recoveryRate =
+    s.totalWasteCollectedKg > 0
+      ? Math.min(
+          100,
+          Math.round((s.totalRecycledWasteKg / s.totalWasteCollectedKg) * 100)
+        )
+      : 0;
+  const co2SavedKg = Number((s.totalRecycledWasteKg * 1.9).toFixed(1));
+
+  if (loading) {
+    return (
+      <div className="space-y-6">
+        <Skeleton className="h-10 w-72 rounded-xl" />
+        <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          {Array.from({ length: 6 }).map((_, i) => (
+            <Skeleton key={i} className="h-28 w-full rounded-2xl" />
+          ))}
+        </div>
+        <div className="grid lg:grid-cols-12 gap-5">
+          <Skeleton className="lg:col-span-5 h-72 rounded-2xl" />
+          <Skeleton className="lg:col-span-7 h-72 rounded-2xl" />
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl sm:text-3xl font-bold text-[#0F3D2E]">
+          <h1 className="text-2xl sm:text-3xl font-bold text-[#0B261E]">
             Welcome back, {userName}
           </h1>
-          <p className="text-sm text-muted-foreground mt-1">
-            Track your waste pickup requests, verified weights, payments, and
-            recycling impact.
+          <p className="text-sm text-[#4B6358] mt-1">
+            Click any KPI tile below to filter your live pickup queue, pay
+            verified fees, or track recycling impact.
           </p>
         </div>
-        <Button asChild variant="emerald">
-          <Link href="/dashboard/request-pickup">
-            <PlusCircle className="h-4 w-4" />
-            Request Waste Pickup
-          </Link>
-        </Button>
+        <div className="flex items-center gap-2">
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            className="rounded-full"
+            disabled={refreshing}
+            onClick={() => loadAnalytics(true)}
+          >
+            <RefreshCw className={cn("h-3.5 w-3.5", refreshing && "animate-spin")} />
+            Refresh
+          </Button>
+          <Button asChild variant="emerald" className="rounded-full px-5">
+            <Link href="/dashboard/request-pickup">
+              <PlusCircle className="h-4 w-4" />
+              Request Waste Pickup
+            </Link>
+          </Button>
+        </div>
       </div>
 
-      {/* 6 Required Customer Summary Cards */}
+      {/* 6 Interactive Bento KPI Tiles */}
       <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
         <KpiCard
           label="Total Requests"
-          value={s.totalRequests}
+          value={<AnimatedCounter value={s.totalRequests} />}
+          subtitle="All submitted pickups"
+          hint={queueFilter === "ALL" ? "Showing all" : "Click to show all"}
           icon={ClipboardList}
           tone="pine"
+          active={queueFilter === "ALL"}
+          onClick={() => setQueueFilter("ALL")}
         />
         <KpiCard
           label="Pending Requests"
-          value={s.pendingRequests}
+          value={<AnimatedCounter value={s.pendingRequests} />}
           subtitle="Requested & Approved"
+          hint="Click to filter queue"
           icon={Clock}
           tone="amber"
+          active={queueFilter === "PENDING"}
+          onClick={() =>
+            setQueueFilter((cur) => (cur === "PENDING" ? "ALL" : "PENDING"))
+          }
         />
         <KpiCard
           label="Scheduled Pickups"
-          value={s.scheduledPickups}
-          subtitle="Confirmed slots"
+          value={<AnimatedCounter value={s.scheduledPickups} />}
+          subtitle="Confirmed operator slots"
+          hint="Click to filter queue"
           icon={CalendarClock}
           tone="blue"
+          active={queueFilter === "SCHEDULED"}
+          onClick={() =>
+            setQueueFilter((cur) => (cur === "SCHEDULED" ? "ALL" : "SCHEDULED"))
+          }
         />
         <KpiCard
           label="Completed Collections"
-          value={s.completedCollections}
+          value={<AnimatedCounter value={s.completedCollections} />}
           subtitle="Sorted & recycled"
+          hint="Click to filter queue"
           icon={CheckCircle2}
           tone="emerald"
+          active={queueFilter === "COMPLETED"}
+          onClick={() =>
+            setQueueFilter((cur) => (cur === "COMPLETED" ? "ALL" : "COMPLETED"))
+          }
         />
         <KpiCard
           label="Total Waste Collected"
-          value={formatWeight(s.totalWasteCollectedKg)}
+          value={
+            <AnimatedCounter
+              value={s.totalWasteCollectedKg}
+              decimals={1}
+              suffix=" kg"
+            />
+          }
           subtitle={`Recycled: ${formatWeight(s.totalRecycledWasteKg)}`}
           icon={Scale}
           tone="emerald"
         />
         <KpiCard
           label="Total Amount Paid"
-          value={formatCurrency(s.totalAmountPaid)}
+          value={
+            <AnimatedCounter
+              value={s.totalAmountPaid}
+              prefix="$"
+              decimals={2}
+            />
+          }
           subtitle="Verified Stripe payments"
+          hint="View payment receipts →"
           icon={CreditCard}
           tone="purple"
+          href="/dashboard/payments"
         />
       </div>
 
-      {/* Status Overview + Recent Collection Requests */}
-      <div className="grid lg:grid-cols-12 gap-6">
-        <Card className="lg:col-span-5">
+      {/* Environmental Impact Bento Strip */}
+      <div className="rounded-3xl bg-[#0B261E] text-white p-6 sm:p-7 grid md:grid-cols-12 gap-6 items-center">
+        <div className="md:col-span-5 space-y-2">
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1 text-xs font-semibold text-[#86EFAC]">
+            <Leaf className="h-3.5 w-3.5" />
+            Your Circular Impact
+          </span>
+          <h2 className="font-heading text-2xl font-medium">
+            {co2SavedKg > 0
+              ? `You've helped avoid ~${co2SavedKg} kg of CO₂e`
+              : "Start recycling to track your CO₂ savings"}
+          </h2>
+        </div>
+        <div className="md:col-span-7 space-y-2.5">
+          <div className="flex items-center justify-between text-xs">
+            <span className="text-white/75">Verified Material Recovery Rate</span>
+            <span className="font-mono font-semibold text-[#86EFAC]">
+              {recoveryRate}% ({formatWeight(s.totalRecycledWasteKg)} /{" "}
+              {formatWeight(s.totalWasteCollectedKg)})
+            </span>
+          </div>
+          <div className="h-2.5 w-full rounded-full bg-white/12 overflow-hidden">
+            <div
+              className="h-full rounded-full bg-gradient-to-r from-[#10B981] to-[#86EFAC] transition-all duration-700"
+              style={{ width: `${recoveryRate}%` }}
+            />
+          </div>
+        </div>
+      </div>
+
+      {/* Interactive Status Chart + Actionable Recent Queue */}
+      <div className="grid lg:grid-cols-12 gap-5">
+        <Card className="lg:col-span-5 rounded-3xl border-[#E2EAE5]">
           <CardHeader>
             <CardTitle>Request Status Overview</CardTitle>
             <CardDescription>
@@ -189,101 +297,106 @@ export function CustomerDashboardClient({ userName }: { userName: string }) {
             </CardDescription>
           </CardHeader>
           <CardContent>
-            {chartStatusData.length === 0 ? (
-              <div className="h-60 flex items-center justify-center text-xs text-muted-foreground text-center px-4">
-                Submit your first waste pickup request to see your live status
-                breakdown here.
-              </div>
-            ) : (
-              <div className="h-64 w-full">
-                <ResponsiveContainer width="100%" height="100%">
-                  <BarChart
-                    data={chartStatusData}
-                    layout="vertical"
-                    margin={{ top: 5, right: 20, left: 10, bottom: 5 }}
-                  >
-                    <CartesianGrid strokeDasharray="3 3" stroke="#e5ebe5" />
-                    <XAxis type="number" allowDecimals={false} fontSize={11} />
-                    <YAxis
-                      type="category"
-                      dataKey="name"
-                      width={110}
-                      fontSize={11}
-                    />
-                    <Tooltip
-                      contentStyle={{
-                        borderRadius: "12px",
-                        borderColor: "#dde4dc",
-                        fontSize: "12px",
-                      }}
-                    />
-                    <Bar
-                      dataKey="count"
-                      name="Requests"
-                      fill="#16A34A"
-                      radius={[0, 8, 8, 0]}
-                    />
-                  </BarChart>
-                </ResponsiveContainer>
-              </div>
-            )}
+            <CustomerStatusChart data={chartStatusData} />
           </CardContent>
         </Card>
 
-        <Card className="lg:col-span-7">
-          <CardHeader className="flex flex-row items-center justify-between gap-2">
+        <Card className="lg:col-span-7 rounded-3xl border-[#E2EAE5]">
+          <CardHeader className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
               <CardTitle>Recent Collection Requests</CardTitle>
               <CardDescription>
-                Your 5 latest doorstep waste pickup orders.
+                Interactive queue — filter by status or jump straight to action.
               </CardDescription>
             </div>
-            <Button asChild variant="outline" size="sm">
-              <Link href="/dashboard/requests">
-                View All
-                <ArrowRight className="h-3.5 w-3.5" />
-              </Link>
-            </Button>
+            <div className="flex items-center gap-2">
+              {queueFilter !== "ALL" && (
+                <button
+                  type="button"
+                  onClick={() => setQueueFilter("ALL")}
+                  className="inline-flex items-center gap-1 rounded-full bg-[#ECFDF5] border border-[#BBF7D0] px-2.5 py-1 text-xs font-semibold text-[#15803D] cursor-pointer"
+                >
+                  {queueFilter.replace("_", " ")}
+                  <X className="h-3 w-3" />
+                </button>
+              )}
+              <Button asChild variant="outline" size="sm" className="rounded-full">
+                <Link href="/dashboard/requests">
+                  View All
+                  <ArrowRight className="h-3.5 w-3.5" />
+                </Link>
+              </Button>
+            </div>
           </CardHeader>
           <CardContent>
-            {!data?.recentRequests?.length ? (
+            {!filteredRequests.length ? (
               <div className="py-12 text-center space-y-3">
-                <p className="text-sm text-muted-foreground">
-                  You haven&apos;t submitted any collection requests yet.
+                <p className="text-sm text-[#4B6358]">
+                  {queueFilter === "ALL"
+                    ? "You haven't submitted any collection requests yet."
+                    : `No recent requests match "${queueFilter.replace("_", " ")}".`}
                 </p>
-                <Button asChild variant="emerald" size="sm">
-                  <Link href="/dashboard/request-pickup">
-                    Book Your First Pickup
-                  </Link>
-                </Button>
+                {queueFilter !== "ALL" ? (
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    className="rounded-full"
+                    onClick={() => setQueueFilter("ALL")}
+                  >
+                    Show All Recent Requests
+                  </Button>
+                ) : (
+                  <Button asChild variant="emerald" size="sm" className="rounded-full">
+                    <Link href="/dashboard/request-pickup">
+                      Book Your First Pickup
+                    </Link>
+                  </Button>
+                )}
               </div>
             ) : (
-              <div className="divide-y divide-border">
-                {data.recentRequests.map((req) => (
+              <div className="divide-y divide-[#E2EAE5]">
+                {filteredRequests.map((req) => (
                   <div
                     key={req._id}
-                    className="py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2"
+                    className="py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
                   >
                     <div className="min-w-0">
                       <Link
                         href={`/dashboard/requests/${req._id}`}
-                        className="font-bold text-sm text-[#0F3D2E] hover:text-[#16A34A] hover:underline"
+                        className="font-bold text-sm text-[#0B261E] hover:text-[#15803D] hover:underline"
                       >
                         {req.requestNumber}
                       </Link>
-                      <p className="text-xs text-muted-foreground truncate">
+                      <p className="text-xs text-[#4B6358] truncate">
                         {req.items.map((i) => i.categoryName).join(", ")} ·{" "}
                         {formatDate(req.confirmedPickupDate || req.preferredDate)}
                       </p>
                     </div>
-                    <div className="flex items-center gap-2 shrink-0">
-                      <span className="text-xs font-bold text-foreground">
+                    <div className="flex flex-wrap items-center gap-2 shrink-0">
+                      <span className="font-mono text-xs font-semibold text-[#0B261E]">
                         {req.finalFee !== null && req.finalFee !== undefined
                           ? formatCurrency(req.finalFee)
                           : `${formatCurrency(req.estimatedFee)} (est.)`}
                       </span>
                       <RequestStatusBadge status={req.requestStatus} />
                       <PaymentStatusBadge status={req.paymentStatus} />
+                      <Button
+                        asChild
+                        size="sm"
+                        variant={
+                          req.requestStatus === "AWAITING_PAYMENT"
+                            ? "emerald"
+                            : "outline"
+                        }
+                        className="h-7 rounded-full px-3 text-xs"
+                      >
+                        <Link href={`/dashboard/requests/${req._id}`}>
+                          {req.requestStatus === "AWAITING_PAYMENT"
+                            ? "Pay Now"
+                            : "Track"}
+                        </Link>
+                      </Button>
                     </div>
                   </div>
                 ))}

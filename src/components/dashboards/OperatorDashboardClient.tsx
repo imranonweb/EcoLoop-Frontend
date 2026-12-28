@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import {
   ArrowRight,
@@ -9,27 +10,14 @@ import {
   ClipboardList,
   Inbox,
   PackageCheck,
+  RefreshCw,
   Scale,
 } from "lucide-react";
-import {
-  Area,
-  AreaChart,
-  Bar,
-  BarChart,
-  CartesianGrid,
-  Cell,
-  Legend,
-  Pie,
-  PieChart,
-  ResponsiveContainer,
-  Tooltip,
-  XAxis,
-  YAxis,
-} from "recharts";
 import { toast } from "sonner";
 import { apiFetch } from "@/lib/api";
-import { formatDate, formatWeight } from "@/lib/utils";
+import { cn, formatDate, formatWeight } from "@/lib/utils";
 import type { CollectionRequest } from "@/types";
+import { AnimatedCounter } from "@/components/shared/AnimatedCounter";
 import { KpiCard } from "@/components/shared/KpiCard";
 import { RequestStatusBadge } from "@/components/shared/StatusBadge";
 import { Button } from "@/components/ui/button";
@@ -42,14 +30,21 @@ import {
 } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 
-const PIE_COLORS = [
-  "#0F3D2E",
-  "#16A34A",
-  "#0EA5E9",
-  "#D97706",
-  "#7C3AED",
-  "#14B8A6",
-];
+const OperatorChartsPanel = dynamic(
+  () =>
+    import("@/components/dashboards/charts/OperatorChartsPanel").then(
+      (mod) => mod.OperatorChartsPanel
+    ),
+  {
+    ssr: false,
+    loading: () => (
+      <div className="grid lg:grid-cols-2 gap-5">
+        <Skeleton className="h-72 rounded-3xl" />
+        <Skeleton className="h-72 rounded-3xl" />
+      </div>
+    ),
+  }
+);
 
 interface OperatorAnalyticsData {
   summary: {
@@ -76,52 +71,52 @@ interface OperatorAnalyticsData {
   recentAssigned: CollectionRequest[];
 }
 
+type OpQueueTab = "ALL" | "APPROVED" | "SCHEDULED" | "COLLECTED_OR_PAID" | "COMPLETED";
+
+function getOperatorActionLabel(status: string): string {
+  switch (status) {
+    case "APPROVED":
+      return "Confirm Schedule";
+    case "SCHEDULED":
+      return "Record Weights";
+    case "COLLECTED":
+      return "Confirm Fee";
+    case "PAID":
+      return "Sort & Recycle";
+    default:
+      return "Inspect";
+  }
+}
+
 export function OperatorDashboardClient({ userName }: { userName: string }) {
   const [data, setData] = useState<OperatorAnalyticsData | null>(null);
   const [loading, setLoading] = useState(true);
+  const [refreshing, setRefreshing] = useState(false);
+  const [queueTab, setQueueTab] = useState<OpQueueTab>("ALL");
+  const [chartView, setChartView] = useState<"all" | "volume" | "weight">("all");
 
-  useEffect(() => {
-    let active = true;
-    apiFetch<{ success: boolean; data: OperatorAnalyticsData }>(
-      "/api/analytics/operator"
-    )
-      .then((res) => {
-        if (active) setData(res.data);
-      })
-      .catch((err) => {
-        if (active) {
-          toast.error(
-            err instanceof Error
-              ? err.message
-              : "Failed to load operator analytics"
-          );
-        }
-      })
-      .finally(() => {
-        if (active) setLoading(false);
-      });
-
-    return () => {
-      active = false;
-    };
+  const loadAnalytics = useCallback(async (isRefresh = false) => {
+    if (isRefresh) setRefreshing(true);
+    try {
+      const res = await apiFetch<{ success: boolean; data: OperatorAnalyticsData }>(
+        "/api/analytics/operator"
+      );
+      setData(res.data);
+    } catch (err) {
+      toast.error(
+        err instanceof Error
+          ? err.message
+          : "Failed to load operator analytics"
+      );
+    } finally {
+      setLoading(false);
+      setRefreshing(false);
+    }
   }, []);
 
-  if (loading) {
-    return (
-      <div className="space-y-6">
-        <Skeleton className="h-10 w-72" />
-        <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
-          {Array.from({ length: 6 }).map((_, i) => (
-            <Skeleton key={i} className="h-28 rounded-2xl" />
-          ))}
-        </div>
-        <div className="grid lg:grid-cols-2 gap-6">
-          <Skeleton className="h-72 rounded-2xl" />
-          <Skeleton className="h-72 rounded-2xl" />
-        </div>
-      </div>
-    );
-  }
+  useEffect(() => {
+    loadAnalytics(false);
+  }, [loadAnalytics]);
 
   const s = data?.summary || {
     totalAssignedRequests: 0,
@@ -133,270 +128,277 @@ export function OperatorDashboardClient({ userName }: { userName: string }) {
     totalRecycledWasteKg: 0,
   };
 
-  const pieData = (data?.categoryDistribution || []).map((row) => ({
-    name: row.category,
-    value: row.collectedKg > 0 ? row.collectedKg : row.estimatedKg,
-  }));
+  const pieData = useMemo(
+    () =>
+      (data?.categoryDistribution || []).map((row) => ({
+        name: row.category,
+        value: row.collectedKg > 0 ? row.collectedKg : row.estimatedKg,
+      })),
+    [data?.categoryDistribution]
+  );
+
+  const filteredQueue = useMemo(() => {
+    const list = data?.recentAssigned || [];
+    if (queueTab === "ALL") return list;
+    if (queueTab === "COLLECTED_OR_PAID") {
+      return list.filter((r) =>
+        ["COLLECTED", "AWAITING_PAYMENT", "PAID"].includes(r.requestStatus)
+      );
+    }
+    return list.filter((r) => r.requestStatus === queueTab);
+  }, [data?.recentAssigned, queueTab]);
+
+  if (loading) {
+    return (
+      <div className="space-y-6">
+        <Skeleton className="h-10 w-72 rounded-xl" />
+        <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          {Array.from({ length: 6 }).map((_, i) => (
+            <Skeleton key={i} className="h-28 rounded-2xl" />
+          ))}
+        </div>
+        <div className="grid lg:grid-cols-2 gap-5">
+          <Skeleton className="h-72 rounded-3xl" />
+          <Skeleton className="h-72 rounded-3xl" />
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl sm:text-3xl font-bold text-[#0F3D2E]">
-            Operator Dashboard — {userName}
+          <h1 className="text-2xl sm:text-3xl font-bold text-[#0B261E]">
+            Operator Dispatch — {userName}
           </h1>
-          <p className="text-sm text-muted-foreground mt-1">
-            Live metrics and charts computed strictly from your assigned
-            collection requests.
+          <p className="text-sm text-[#4B6358] mt-1">
+            Click any KPI tile or dispatch tab to filter your live pickup queue
+            and jump directly to your next field action.
           </p>
         </div>
-        <div className="flex flex-wrap gap-2">
-          <Button asChild variant="outline" size="sm">
+        <div className="flex flex-wrap items-center gap-2">
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            className="rounded-full"
+            disabled={refreshing}
+            onClick={() => loadAnalytics(true)}
+          >
+            <RefreshCw className={cn("h-3.5 w-3.5", refreshing && "animate-spin")} />
+            Refresh
+          </Button>
+          <Button asChild variant="outline" size="sm" className="rounded-full">
             <Link href="/operator/recycling">Sorting &amp; Recycling</Link>
           </Button>
-          <Button asChild variant="emerald" size="sm">
+          <Button asChild variant="emerald" size="sm" className="rounded-full px-4">
             <Link href="/operator/requests">
-              My Assigned Requests
+              All Assigned
               <ArrowRight className="h-3.5 w-3.5" />
             </Link>
           </Button>
         </div>
       </div>
 
-      {/* 5 Required Summary Cards + Total Collected Weight */}
+      {/* 6 Interactive Bento KPI Tiles */}
       <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
         <KpiCard
-          label="Total Assigned Requests"
-          value={s.totalAssignedRequests}
+          label="Total Assigned"
+          value={<AnimatedCounter value={s.totalAssignedRequests} />}
+          hint={queueTab === "ALL" ? "Showing full queue" : "Click to show all"}
           icon={ClipboardList}
           tone="pine"
+          active={queueTab === "ALL"}
+          onClick={() => setQueueTab("ALL")}
         />
         <KpiCard
-          label="New Assigned Requests"
-          value={s.newAssignedRequests}
-          subtitle="Awaiting pickup scheduling"
+          label="Needs Schedule"
+          value={<AnimatedCounter value={s.newAssignedRequests} />}
+          subtitle="Newly assigned pickups"
+          hint="Click to filter queue"
           icon={Inbox}
           tone="amber"
+          active={queueTab === "APPROVED"}
+          onClick={() =>
+            setQueueTab((cur) => (cur === "APPROVED" ? "ALL" : "APPROVED"))
+          }
         />
         <KpiCard
           label="Scheduled Pickups"
-          value={s.scheduledPickups}
-          subtitle="Ready for doorstep collection"
+          value={<AnimatedCounter value={s.scheduledPickups} />}
+          subtitle="Ready for doorstep weighing"
+          hint="Click to filter queue"
           icon={CalendarClock}
           tone="blue"
+          active={queueTab === "SCHEDULED"}
+          onClick={() =>
+            setQueueTab((cur) => (cur === "SCHEDULED" ? "ALL" : "SCHEDULED"))
+          }
         />
         <KpiCard
-          label="Collected Requests"
-          value={s.collectedRequests}
+          label="In Collection / Paid"
+          value={<AnimatedCounter value={s.collectedRequests} />}
           subtitle="Collected, awaiting pay & paid"
+          hint="Click to filter queue"
           icon={PackageCheck}
           tone="purple"
+          active={queueTab === "COLLECTED_OR_PAID"}
+          onClick={() =>
+            setQueueTab((cur) =>
+              cur === "COLLECTED_OR_PAID" ? "ALL" : "COLLECTED_OR_PAID"
+            )
+          }
         />
         <KpiCard
-          label="Completed Requests"
-          value={s.completedRequests}
+          label="Completed"
+          value={<AnimatedCounter value={s.completedRequests} />}
           subtitle="Fully sorted & closed"
+          hint="Click to filter queue"
           icon={CheckCircle2}
           tone="emerald"
+          active={queueTab === "COMPLETED"}
+          onClick={() =>
+            setQueueTab((cur) => (cur === "COMPLETED" ? "ALL" : "COMPLETED"))
+          }
         />
         <KpiCard
           label="Total Collected Waste"
-          value={formatWeight(s.totalCollectedWasteKg)}
+          value={
+            <AnimatedCounter
+              value={s.totalCollectedWasteKg}
+              decimals={1}
+              suffix=" kg"
+            />
+          }
           subtitle={`Recycled: ${formatWeight(s.totalRecycledWasteKg)}`}
           icon={Scale}
           tone="emerald"
         />
       </div>
 
-      {/* 3 Required Operator Charts */}
-      <div className="grid lg:grid-cols-2 gap-6">
-        <Card>
-          <CardHeader>
-            <CardTitle>Collection Statistics</CardTitle>
+      {/* Live Actionable Dispatch Queue */}
+      <Card className="rounded-3xl border-[#E2EAE5]">
+        <CardHeader className="flex flex-col md:flex-row md:items-center justify-between gap-3">
+          <div>
+            <CardTitle>Active Dispatch Queue</CardTitle>
             <CardDescription>
-              Assigned requests vs. completed pickups per month.
+              Filter by stage and jump straight to scheduling, weighing, or
+              sorting.
             </CardDescription>
-          </CardHeader>
-          <CardContent>
-            {!data?.collectionStatistics?.length ? (
-              <div className="h-64 flex items-center justify-center text-xs text-muted-foreground">
-                No assigned request history yet.
-              </div>
-            ) : (
-              <div className="h-64 w-full">
-                <ResponsiveContainer width="100%" height="100%">
-                  <BarChart data={data.collectionStatistics}>
-                    <CartesianGrid strokeDasharray="3 3" stroke="#e5ebe5" />
-                    <XAxis dataKey="month" fontSize={11} />
-                    <YAxis allowDecimals={false} fontSize={11} />
-                    <Tooltip
-                      contentStyle={{
-                        borderRadius: "12px",
-                        borderColor: "#dde4dc",
-                        fontSize: "12px",
-                      }}
-                    />
-                    <Legend wrapperStyle={{ fontSize: "12px" }} />
-                    <Bar
-                      dataKey="requests"
-                      name="Assigned"
-                      fill="#0F3D2E"
-                      radius={[6, 6, 0, 0]}
-                    />
-                    <Bar
-                      dataKey="completed"
-                      name="Completed"
-                      fill="#16A34A"
-                      radius={[6, 6, 0, 0]}
-                    />
-                  </BarChart>
-                </ResponsiveContainer>
-              </div>
-            )}
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader>
-            <CardTitle>Waste Category Distribution</CardTitle>
-            <CardDescription>
-              Weight distribution (kg) across waste categories you handle.
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            {!pieData.length ? (
-              <div className="h-64 flex items-center justify-center text-xs text-muted-foreground">
-                Category distribution appears once requests are assigned.
-              </div>
-            ) : (
-              <div className="h-64 w-full">
-                <ResponsiveContainer width="100%" height="100%">
-                  <PieChart>
-                    <Pie
-                      data={pieData}
-                      dataKey="value"
-                      nameKey="name"
-                      cx="50%"
-                      cy="50%"
-                      innerRadius={52}
-                      outerRadius={88}
-                      paddingAngle={3}
+          </div>
+          <div className="flex flex-wrap gap-1.5">
+            {(
+              [
+                { id: "ALL", label: "All" },
+                { id: "APPROVED", label: "Needs Schedule" },
+                { id: "SCHEDULED", label: "Ready to Weigh" },
+                { id: "COLLECTED_OR_PAID", label: "Collected / Paid" },
+                { id: "COMPLETED", label: "Completed" },
+              ] as { id: OpQueueTab; label: string }[]
+            ).map((tab) => (
+              <button
+                key={tab.id}
+                type="button"
+                onClick={() => setQueueTab(tab.id)}
+                className={cn(
+                  "rounded-full px-3 py-1 text-xs font-semibold transition-colors cursor-pointer",
+                  queueTab === tab.id
+                    ? "bg-[#0B261E] text-white"
+                    : "bg-[#F1F5F3] text-[#4B6358] hover:bg-[#E2EAE5] hover:text-[#0B261E]"
+                )}
+              >
+                {tab.label}
+              </button>
+            ))}
+          </div>
+        </CardHeader>
+        <CardContent>
+          {!filteredQueue.length ? (
+            <p className="py-10 text-center text-sm text-[#4B6358]">
+              No assigned pickups in this stage right now.
+            </p>
+          ) : (
+            <div className="divide-y divide-[#E2EAE5]">
+              {filteredQueue.map((req) => (
+                <div
+                  key={req._id}
+                  className="py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+                >
+                  <div className="min-w-0">
+                    <Link
+                      href={`/operator/requests/${req._id}`}
+                      className="font-bold text-sm text-[#0B261E] hover:text-[#15803D] hover:underline"
                     >
-                      {pieData.map((entry, idx) => (
-                        <Cell
-                          key={entry.name}
-                          fill={PIE_COLORS[idx % PIE_COLORS.length]}
-                        />
-                      ))}
-                    </Pie>
-                    <Tooltip
-                      formatter={(val: number) => `${val} kg`}
-                      contentStyle={{
-                        borderRadius: "12px",
-                        borderColor: "#dde4dc",
-                        fontSize: "12px",
-                      }}
-                    />
-                    <Legend wrapperStyle={{ fontSize: "12px" }} />
-                  </PieChart>
-                </ResponsiveContainer>
-              </div>
-            )}
-          </CardContent>
-        </Card>
-      </div>
-
-      {/* Total Collected Waste Weight Trend + Recent Assigned */}
-      <div className="grid lg:grid-cols-12 gap-6">
-        <Card className="lg:col-span-6">
-          <CardHeader>
-            <CardTitle>Total Collected Waste Weight (kg)</CardTitle>
-            <CardDescription>
-              Verified actual kilograms collected across months.
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            {!data?.collectionStatistics?.length ? (
-              <div className="h-60 flex items-center justify-center text-xs text-muted-foreground">
-                Weight trend populates as you record actual collected weights.
-              </div>
-            ) : (
-              <div className="h-60 w-full">
-                <ResponsiveContainer width="100%" height="100%">
-                  <AreaChart data={data.collectionStatistics}>
-                    <defs>
-                      <linearGradient id="opWeightGrad" x1="0" y1="0" x2="0" y2="1">
-                        <stop offset="5%" stopColor="#16A34A" stopOpacity={0.35} />
-                        <stop offset="95%" stopColor="#16A34A" stopOpacity={0.02} />
-                      </linearGradient>
-                    </defs>
-                    <CartesianGrid strokeDasharray="3 3" stroke="#e5ebe5" />
-                    <XAxis dataKey="month" fontSize={11} />
-                    <YAxis fontSize={11} />
-                    <Tooltip
-                      formatter={(val: number) => `${val} kg`}
-                      contentStyle={{
-                        borderRadius: "12px",
-                        borderColor: "#dde4dc",
-                        fontSize: "12px",
-                      }}
-                    />
-                    <Area
-                      type="monotone"
-                      dataKey="collectedKg"
-                      name="Collected (kg)"
-                      stroke="#16A34A"
-                      strokeWidth={2.5}
-                      fill="url(#opWeightGrad)"
-                    />
-                  </AreaChart>
-                </ResponsiveContainer>
-              </div>
-            )}
-          </CardContent>
-        </Card>
-
-        <Card className="lg:col-span-6">
-          <CardHeader className="flex flex-row items-center justify-between">
-            <div>
-              <CardTitle>Recent Assigned Pickups</CardTitle>
-              <CardDescription>Quick jump to your active queue.</CardDescription>
-            </div>
-            <Button asChild variant="outline" size="sm">
-              <Link href="/operator/requests">All Assigned</Link>
-            </Button>
-          </CardHeader>
-          <CardContent>
-            {!data?.recentAssigned?.length ? (
-              <p className="py-12 text-center text-xs text-muted-foreground">
-                No assigned pickups yet.
-              </p>
-            ) : (
-              <div className="divide-y divide-border">
-                {data.recentAssigned.map((req) => (
-                  <div
-                    key={req._id}
-                    className="py-3 flex items-center justify-between gap-2"
-                  >
-                    <div className="min-w-0">
-                      <Link
-                        href={`/operator/requests/${req._id}`}
-                        className="font-bold text-sm text-[#0F3D2E] hover:text-[#16A34A] hover:underline"
-                      >
-                        {req.requestNumber}
-                      </Link>
-                      <p className="text-xs text-muted-foreground truncate">
-                        {req.customerName} · {req.serviceAreaName} ·{" "}
-                        {formatDate(req.confirmedPickupDate || req.preferredDate)}
-                      </p>
-                    </div>
-                    <RequestStatusBadge status={req.requestStatus} />
+                      {req.requestNumber}
+                    </Link>
+                    <p className="text-xs text-[#4B6358] truncate">
+                      {req.customerName} · {req.serviceAreaName} ·{" "}
+                      {formatDate(req.confirmedPickupDate || req.preferredDate)}
+                    </p>
                   </div>
-                ))}
-              </div>
-            )}
-          </CardContent>
-        </Card>
+                  <div className="flex items-center gap-2 shrink-0">
+                    <RequestStatusBadge status={req.requestStatus} />
+                    <Button
+                      asChild
+                      size="sm"
+                      variant={
+                        ["APPROVED", "SCHEDULED", "PAID"].includes(
+                          req.requestStatus
+                        )
+                          ? "emerald"
+                          : "outline"
+                      }
+                      className="h-7.5 rounded-full px-3.5 text-xs"
+                    >
+                      <Link href={`/operator/requests/${req._id}`}>
+                        {getOperatorActionLabel(req.requestStatus)}
+                      </Link>
+                    </Button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </CardContent>
+      </Card>
+
+      {/* Interactive Chart Lens Controls + Lazy-Loaded Charts */}
+      <div className="space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h2 className="font-heading text-xl font-semibold text-[#0B261E]">
+            Field Performance Analytics
+          </h2>
+          <div className="inline-flex rounded-full border border-[#E2EAE5] bg-white p-1">
+            {(
+              [
+                { id: "all", label: "All Charts" },
+                { id: "volume", label: "Request Volume" },
+                { id: "weight", label: "Weight Trend" },
+              ] as const
+            ).map((opt) => (
+              <button
+                key={opt.id}
+                type="button"
+                onClick={() => setChartView(opt.id)}
+                className={cn(
+                  "rounded-full px-3.5 py-1 text-xs font-semibold transition-colors cursor-pointer",
+                  chartView === opt.id
+                    ? "bg-[#0B261E] text-white"
+                    : "text-[#4B6358] hover:text-[#0B261E]"
+                )}
+              >
+                {opt.label}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <OperatorChartsPanel
+          collectionStatistics={data?.collectionStatistics || []}
+          pieData={pieData}
+          viewMode={chartView}
+        />
       </div>
     </div>
   );

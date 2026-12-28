@@ -24,18 +24,10 @@ import { BrandLogo } from "@/components/shared/BrandLogo";
 import { Button } from "@/components/ui/button";
 
 const PUBLIC_LINKS = [
-  { label: "Home", href: "/", num: "01" },
-  { label: "About Us", href: "/about", num: "02" },
-  { label: "Services", href: "/services", num: "03" },
-  { label: "Categories", href: "/waste-categories", num: "04" },
-];
-
-const TICKER_ITEMS = [
-  "ISSUE 01 — URBAN RECOVERY JOURNAL",
-  "VERIFIED DOORSTEP WEIGHING",
-  "ZERO HIDDEN COLLECTION FEES",
-  "CERTIFIED MATERIAL SORTING",
-  "MULTI-STREAM PICKUPS IN ONE BOOKING",
+  { label: "Home", href: "/" },
+  { label: "About Us", href: "/about" },
+  { label: "Services", href: "/services" },
+  { label: "Categories", href: "/waste-categories" },
 ];
 
 function getProfilePathForRole(role?: string | null): string {
@@ -56,17 +48,38 @@ export function Navbar() {
 
   const [mobileOpen, setMobileOpen] = useState(false);
   const [dropdownOpen, setDropdownOpen] = useState(false);
-  const [scrolled, setScrolled] = useState(false);
+  const [overHero, setOverHero] = useState(pathname === "/");
 
   const isHome = pathname === "/";
-  const overlayMode = isHome && !scrolled && !mobileOpen;
 
+  // Keep Navbar glassmorphic across the entire Hero section until the Hero ends
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 24);
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
+    if (!isHome) {
+      setOverHero(false);
+      return;
+    }
+
+    const updateHeroState = () => {
+      const heroEl = document.getElementById("ecoloop-hero");
+      if (!heroEl) {
+        setOverHero(window.scrollY < window.innerHeight * 0.75);
+        return;
+      }
+      const rect = heroEl.getBoundingClientRect();
+      // Remain glassmorphic as long as the bottom of the Hero is below the 72px navbar
+      setOverHero(rect.bottom > 76);
+    };
+
+    updateHeroState();
+    window.addEventListener("scroll", updateHeroState, { passive: true });
+    window.addEventListener("resize", updateHeroState, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", updateHeroState);
+      window.removeEventListener("resize", updateHeroState);
+    };
+  }, [isHome]);
+
+  const glassHeroMode = isHome && overHero && !mobileOpen;
 
   const user = session?.user as
     | {
@@ -105,67 +118,30 @@ export function Navbar() {
   return (
     <header
       className={cn(
-        "top-0 z-40 w-full transition-colors duration-300",
+        "top-0 z-40 w-full transition-all duration-300",
         isHome ? "fixed left-0 right-0" : "sticky"
       )}
     >
-      {/* Ambient Editorial Top Ticker Ribbon */}
-      <div
-        className={cn(
-          "ticker-wrapper w-full overflow-hidden text-[#F5F1E8] border-b transition-colors duration-300",
-          overlayMode
-            ? "bg-[#091B15]/52 backdrop-blur-sm border-[#F5F1E8]/12"
-            : "bg-[#102A22] border-[#F5F1E8]/10"
-        )}
-      >
-        <div className="animate-editorial-ticker py-1.5">
-          {[0, 1].map((dup) => (
-            <div
-              key={dup}
-              aria-hidden={dup === 1}
-              className="flex items-center shrink-0"
-            >
-              {TICKER_ITEMS.map((item) => (
-                <span
-                  key={`${dup}-${item}`}
-                  className="inline-flex items-center gap-4 px-5 font-mono text-[10.5px] font-medium uppercase tracking-[0.18em] text-[#F5F1E8]/90"
-                >
-                  <span
-                    className={cn(
-                      "h-1 w-1 rounded-full",
-                      overlayMode ? "bg-[#86EFAC]" : "bg-[#C25934]"
-                    )}
-                  />
-                  {item}
-                </span>
-              ))}
-            </div>
-          ))}
-        </div>
-      </div>
-
-      {/* Main Navigation Bar — Seamless over Greenery Hero on Home, Solid Paper on Scroll / Inner Pages */}
+      {/* Glassmorphic Navigation Bar — Frosted dark-emerald glass over Hero, Daylight glass below */}
       <div
         className={cn(
           "w-full transition-all duration-300 border-b",
-          overlayMode
-            ? "bg-gradient-to-b from-[#091B15]/68 via-[#091B15]/38 to-[#091B15]/14 backdrop-blur-[3px] border-[#F5F1E8]/15"
-            : scrolled
-              ? "bg-[#FDFBF7]/95 backdrop-blur-md border-[#D8D2C5] shadow-[0_6px_24px_rgba(16,42,34,0.06)]"
-              : "bg-[#F5F1E8]/95 backdrop-blur-sm border-[#D8D2C5]/80"
+          glassHeroMode
+            ? "bg-[#061812]/38 backdrop-blur-xl border-white/15 shadow-[0_8px_32px_rgba(0,0,0,0.14)]"
+            : "bg-white/88 backdrop-blur-xl border-[#E2EAE5] shadow-[0_4px_20px_rgba(11,38,30,0.06)]"
         )}
       >
-        <div className="mx-auto flex h-[70px] max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
+        <div className="mx-auto flex h-[72px] max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
           {/* Standard PNG Brand Logo + Wordmark */}
           <BrandLogo
-            variant={overlayMode ? "light" : "dark"}
+            variant={glassHeroMode ? "light" : "dark"}
             size="md"
             href="/"
           />
 
-          {/* Desktop Editorial Nav Links with Mono Index */}
+          {/* Desktop Navigation Links */}
           <nav
-            className="hidden md:flex items-center gap-7"
+            className="hidden md:flex items-center gap-1"
             aria-label="Main Navigation"
           >
             {PUBLIC_LINKS.map((item) => {
@@ -178,27 +154,18 @@ export function Navbar() {
                 <Link
                   key={item.href}
                   href={item.href}
-                  data-active={active}
                   className={cn(
-                    "editorial-link group inline-flex items-baseline gap-1.5 py-1 text-sm transition-colors",
-                    overlayMode
+                    "rounded-full px-4 py-2 text-sm transition-all duration-200",
+                    glassHeroMode
                       ? active
-                        ? "font-semibold text-white"
-                        : "font-medium text-[#F5F1E8]/90 hover:text-white"
+                        ? "bg-white/16 font-semibold text-white shadow-inner"
+                        : "font-medium text-white/85 hover:bg-white/10 hover:text-white"
                       : active
-                        ? "font-semibold text-[#102A22]"
-                        : "font-medium text-[#4C5E56] hover:text-[#102A22]"
+                        ? "bg-[#ECFDF5] font-semibold text-[#0B261E]"
+                        : "font-medium text-[#4B6358] hover:bg-[#F1F5F3] hover:text-[#0B261E]"
                   )}
                 >
-                  <span
-                    className={cn(
-                      "font-mono text-[10px]",
-                      overlayMode ? "text-[#86EFAC]" : "text-[#C25934]/85"
-                    )}
-                  >
-                    {item.num}
-                  </span>
-                  <span>{item.label}</span>
+                  {item.label}
                 </Link>
               );
             })}
@@ -209,8 +176,8 @@ export function Navbar() {
             {isPending ? (
               <div
                 className={cn(
-                  "h-9.5 w-36 rounded-lg animate-pulse",
-                  overlayMode ? "bg-[#F5F1E8]/20" : "bg-[#E9E3D6]"
+                  "h-9.5 w-36 rounded-full animate-pulse",
+                  glassHeroMode ? "bg-white/15" : "bg-[#EAF0EC]"
                 )}
               />
             ) : user ? (
@@ -220,9 +187,9 @@ export function Navbar() {
                   variant="default"
                   size="sm"
                   className={cn(
-                    "h-9.5 px-4",
-                    overlayMode &&
-                      "bg-[#F5F1E8] text-[#102A22] border-[#F5F1E8] hover:bg-white hover:border-white shadow-sm"
+                    "h-9.5 rounded-full px-4.5",
+                    glassHeroMode &&
+                      "bg-white text-[#0B261E] border-white hover:bg-[#ECFDF5] hover:border-[#ECFDF5] shadow-sm"
                   )}
                 >
                   <Link href={dashboardHref}>
@@ -236,10 +203,10 @@ export function Navbar() {
                     type="button"
                     onClick={() => setDropdownOpen((o) => !o)}
                     className={cn(
-                      "flex items-center gap-2 rounded-lg border px-2.5 py-1.5 transition-colors cursor-pointer",
-                      overlayMode
-                        ? "border-[#F5F1E8]/35 bg-[#091B15]/55 backdrop-blur-md hover:border-[#F5F1E8]/70"
-                        : "border-[#D8D2C5] bg-[#FDFBF7] hover:border-[#102A22]/40"
+                      "flex items-center gap-2 rounded-full border px-2.5 py-1.5 transition-colors cursor-pointer",
+                      glassHeroMode
+                        ? "border-white/25 bg-white/10 backdrop-blur-md hover:bg-white/18"
+                        : "border-[#E2EAE5] bg-white hover:border-[#0B261E]/30"
                     )}
                     aria-expanded={dropdownOpen}
                   >
@@ -248,15 +215,15 @@ export function Navbar() {
                       <img
                         src={user.image}
                         alt={user.name}
-                        className="h-6.5 w-6.5 rounded-md object-cover"
+                        className="h-6.5 w-6.5 rounded-full object-cover"
                       />
                     ) : (
                       <span
                         className={cn(
-                          "flex h-6.5 w-6.5 items-center justify-center rounded-md font-mono text-[11px] font-bold",
-                          overlayMode
-                            ? "bg-[#86EFAC] text-[#091B15]"
-                            : "bg-[#102A22] text-[#F5F1E8]"
+                          "flex h-6.5 w-6.5 items-center justify-center rounded-full font-mono text-[11px] font-bold",
+                          glassHeroMode
+                            ? "bg-[#34D399] text-[#061812]"
+                            : "bg-[#0B261E] text-white"
                         )}
                       >
                         {initials}
@@ -265,7 +232,7 @@ export function Navbar() {
                     <span
                       className={cn(
                         "max-w-[115px] truncate text-xs font-semibold",
-                        overlayMode ? "text-[#F5F1E8]" : "text-[#102A22]"
+                        glassHeroMode ? "text-white" : "text-[#0B261E]"
                       )}
                     >
                       {user.name}
@@ -273,7 +240,7 @@ export function Navbar() {
                     <ChevronDown
                       className={cn(
                         "h-3.5 w-3.5",
-                        overlayMode ? "text-[#F5F1E8]/85" : "text-[#4C5E56]"
+                        glassHeroMode ? "text-white/80" : "text-[#4B6358]"
                       )}
                     />
                   </button>
@@ -284,38 +251,38 @@ export function Navbar() {
                         className="fixed inset-0 z-30"
                         onClick={() => setDropdownOpen(false)}
                       />
-                      <div className="absolute right-0 mt-2 z-40 w-56 rounded-xl border border-[#D8D2C5] bg-[#FDFBF7] p-2 shadow-xl space-y-1">
-                        <div className="px-3 py-2 border-b border-[#D8D2C5]">
-                          <p className="text-sm font-semibold text-[#102A22] truncate">
+                      <div className="absolute right-0 mt-2 z-40 w-56 rounded-2xl border border-[#E2EAE5] bg-white p-2 shadow-xl space-y-1">
+                        <div className="px-3 py-2 border-b border-[#E2EAE5]">
+                          <p className="text-sm font-semibold text-[#0B261E] truncate">
                             {user.name}
                           </p>
-                          <p className="text-xs text-[#4C5E56] truncate">
+                          <p className="text-xs text-[#4B6358] truncate">
                             {user.email}
                           </p>
-                          <span className="mt-1.5 inline-block rounded-sm bg-[#E1ECE4] px-2 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-[#102A22]">
+                          <span className="mt-1.5 inline-block rounded-full bg-[#ECFDF5] px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-[#15803D]">
                             {user.role || "customer"}
                           </span>
                         </div>
                         <Link
                           href={dashboardHref}
                           onClick={() => setDropdownOpen(false)}
-                          className="flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm text-[#102A22] hover:bg-[#EBE5D8]"
+                          className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-sm text-[#0B261E] hover:bg-[#F1F5F3]"
                         >
-                          <LayoutDashboard className="h-4 w-4 text-[#1E7E4C]" />
+                          <LayoutDashboard className="h-4 w-4 text-[#15803D]" />
                           Dashboard
                         </Link>
                         <Link
                           href={profileHref}
                           onClick={() => setDropdownOpen(false)}
-                          className="flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm text-[#102A22] hover:bg-[#EBE5D8]"
+                          className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-sm text-[#0B261E] hover:bg-[#F1F5F3]"
                         >
-                          <UserCircle className="h-4 w-4 text-[#1E7E4C]" />
+                          <UserCircle className="h-4 w-4 text-[#15803D]" />
                           Profile
                         </Link>
                         <button
                           type="button"
                           onClick={handleLogout}
-                          className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-sm text-red-700 hover:bg-red-50 cursor-pointer"
+                          className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-sm text-red-700 hover:bg-red-50 cursor-pointer"
                         >
                           <LogOut className="h-4 w-4" />
                           Logout
@@ -330,10 +297,10 @@ export function Navbar() {
                 <Link
                   href="/login"
                   className={cn(
-                    "editorial-link text-sm font-semibold px-2 py-1 transition-colors",
-                    overlayMode
-                      ? "text-[#F5F1E8] hover:text-white"
-                      : "text-[#102A22]"
+                    "rounded-full px-3.5 py-2 text-sm font-semibold transition-colors",
+                    glassHeroMode
+                      ? "text-white/95 hover:bg-white/10 hover:text-white"
+                      : "text-[#0B261E] hover:bg-[#F1F5F3]"
                   )}
                 >
                   Login
@@ -343,13 +310,13 @@ export function Navbar() {
                   variant="default"
                   size="sm"
                   className={cn(
-                    "h-9.5 px-4",
-                    overlayMode &&
-                      "bg-[#F5F1E8] text-[#102A22] border-[#F5F1E8] hover:bg-white hover:border-white shadow-sm"
+                    "h-9.5 rounded-full px-4.5",
+                    glassHeroMode &&
+                      "bg-white text-[#0B261E] border-white hover:bg-[#ECFDF5] hover:border-[#ECFDF5] shadow-sm"
                   )}
                 >
                   <Link href="/register">
-                    Register
+                    Get Started
                     <ArrowUpRight className="h-3.5 w-3.5" />
                   </Link>
                 </Button>
@@ -362,10 +329,10 @@ export function Navbar() {
             type="button"
             onClick={() => setMobileOpen((prev) => !prev)}
             className={cn(
-              "md:hidden inline-flex h-10 w-10 items-center justify-center rounded-lg border transition-colors",
-              overlayMode
-                ? "border-[#F5F1E8]/35 bg-[#091B15]/55 backdrop-blur-md text-[#F5F1E8] hover:bg-[#091B15]/75"
-                : "border-[#D8D2C5] bg-[#FDFBF7] text-[#102A22]"
+              "md:hidden inline-flex h-10 w-10 items-center justify-center rounded-xl border transition-colors",
+              glassHeroMode
+                ? "border-white/25 bg-white/10 backdrop-blur-md text-white hover:bg-white/20"
+                : "border-[#E2EAE5] bg-white text-[#0B261E]"
             )}
             aria-label="Toggle navigation menu"
           >
@@ -377,10 +344,10 @@ export function Navbar() {
           </button>
         </div>
 
-        {/* Mobile Editorial Menu */}
+        {/* Mobile Menu */}
         {mobileOpen && (
-          <div className="md:hidden border-t border-[#D8D2C5] bg-[#FDFBF7] px-4 py-5 space-y-4 shadow-lg">
-            <nav className="flex flex-col divide-y divide-[#D8D2C5]/70">
+          <div className="md:hidden border-t border-[#E2EAE5] bg-white px-4 py-5 space-y-4 shadow-lg">
+            <nav className="flex flex-col gap-1">
               {PUBLIC_LINKS.map((item) => {
                 const active =
                   item.href === "/"
@@ -393,33 +360,30 @@ export function Navbar() {
                     href={item.href}
                     onClick={() => setMobileOpen(false)}
                     className={cn(
-                      "flex items-center justify-between py-3 text-base font-heading",
+                      "rounded-xl px-3.5 py-2.5 text-base font-medium transition-colors",
                       active
-                        ? "font-semibold text-[#102A22]"
-                        : "text-[#4C5E56]"
+                        ? "bg-[#ECFDF5] font-semibold text-[#0B261E]"
+                        : "text-[#4B6358] hover:bg-[#F6F8F7]"
                     )}
                   >
-                    <span>{item.label}</span>
-                    <span className="font-mono text-xs text-[#C25934]">
-                      {item.num}
-                    </span>
+                    {item.label}
                   </Link>
                 );
               })}
             </nav>
 
-            <div className="pt-2 space-y-2.5">
+            <div className="pt-2 border-t border-[#E2EAE5] space-y-2.5">
               {user ? (
                 <>
-                  <div className="flex items-center gap-3 pb-2">
-                    <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#102A22] font-mono text-xs font-bold text-[#F5F1E8]">
+                  <div className="flex items-center gap-3 pb-1">
+                    <span className="flex h-9 w-9 items-center justify-center rounded-full bg-[#0B261E] font-mono text-xs font-bold text-white">
                       {initials}
                     </span>
                     <div className="min-w-0">
-                      <p className="text-sm font-semibold text-[#102A22] truncate">
+                      <p className="text-sm font-semibold text-[#0B261E] truncate">
                         {user.name}
                       </p>
-                      <p className="text-xs text-[#4C5E56] truncate">
+                      <p className="text-xs text-[#4B6358] truncate">
                         {user.email}
                       </p>
                     </div>
@@ -427,7 +391,7 @@ export function Navbar() {
                   <Button
                     asChild
                     variant="default"
-                    className="w-full"
+                    className="w-full rounded-xl"
                     onClick={() => setMobileOpen(false)}
                   >
                     <Link href={dashboardHref}>
@@ -439,6 +403,7 @@ export function Navbar() {
                     <Button
                       asChild
                       variant="outline"
+                      className="rounded-xl"
                       onClick={() => setMobileOpen(false)}
                     >
                       <Link href={profileHref}>Profile</Link>
@@ -446,7 +411,7 @@ export function Navbar() {
                     <Button
                       type="button"
                       variant="outline"
-                      className="text-red-700 border-red-200 hover:bg-red-50"
+                      className="rounded-xl text-red-700 border-red-200 hover:bg-red-50"
                       onClick={handleLogout}
                     >
                       Logout
@@ -458,6 +423,7 @@ export function Navbar() {
                   <Button
                     asChild
                     variant="outline"
+                    className="rounded-xl"
                     onClick={() => setMobileOpen(false)}
                   >
                     <Link href="/login">Login</Link>
@@ -465,9 +431,10 @@ export function Navbar() {
                   <Button
                     asChild
                     variant="default"
+                    className="rounded-xl"
                     onClick={() => setMobileOpen(false)}
                   >
-                    <Link href="/register">Register</Link>
+                    <Link href="/register">Get Started</Link>
                   </Button>
                 </div>
               )}

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { Toaster } from "sonner";
-import { EcoBot } from "@/components/chatbot/EcoBot";
+import { EcoBotLoader } from "@/components/chatbot/EcoBotLoader";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -36,9 +36,9 @@ export default function RootLayout({
           href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..700&family=Fraunces:ital,opsz,wght@0,9..144,400..700;1,9..144,400..700&family=JetBrains+Mono:wght@400;500;600;700&display=swap"
         />
       </head>
-      <body className="min-h-screen bg-background text-foreground paper-grain">
+      <body className="min-h-screen bg-background text-foreground">
         {children}
-        <EcoBot />
+        <EcoBotLoader />
         <Toaster
           position="top-right"
           richColors

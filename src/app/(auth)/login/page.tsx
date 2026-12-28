@@ -163,28 +163,23 @@ function LoginFormContent() {
           <div className="border-t border-[#F5F1E8]/15 divide-y divide-[#F5F1E8]/15 pt-2 max-w-md">
             {[
               {
-                num: "01",
                 title: "Verified Doorstep Collection",
                 desc: "Assigned operators confirm schedule & actual weights.",
               },
               {
-                num: "02",
                 title: "Transparent Sorting Reports",
                 desc: "Track exact recyclable vs. non-recyclable outcomes.",
               },
               {
-                num: "03",
                 title: "Role-Secured Dashboards",
                 desc: "Dedicated portals for Customers, Operators & Admins.",
               },
             ].map((item) => (
               <div
                 key={item.title}
-                className="flex items-baseline gap-3.5 py-3.5"
+                className="flex items-start gap-3 py-3.5"
               >
-                <span className="font-mono text-[11px] text-[#C25934]">
-                  {item.num}
-                </span>
+                <span className="mt-1.5 h-2 w-2 rounded-full bg-[#34D399] shrink-0" />
                 <div>
                   <p className="text-sm font-semibold text-[#F5F1E8]">{item.title}</p>
                   <p className="text-xs text-[#F5F1E8]/65 mt-0.5">{item.desc}</p>
