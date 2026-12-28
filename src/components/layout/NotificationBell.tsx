@@ -41,6 +41,12 @@ export function NotificationBell({ role }: { role: UserRole }) {
 
   useEffect(() => {
     loadNotifications();
+    const interval = setInterval(() => {
+      if (typeof document !== "undefined" && !document.hidden) {
+        loadNotifications();
+      }
+    }, 45_000);
+    return () => clearInterval(interval);
   }, [loadNotifications]);
 
   const handleToggle = () => {

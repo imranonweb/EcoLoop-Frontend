@@ -1,6 +1,7 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { Suspense, useCallback, useEffect, useState } from "react";
+import { useSearchParams } from "next/navigation";
 import {
   Ban,
   CheckCircle2,
@@ -54,13 +55,18 @@ const REQUEST_STATUS_OPTIONS = [
 
 const PAYMENT_STATUS_OPTIONS = ["all", "UNPAID", "PENDING", "PAID", "FAILED"];
 
-export default function AdminRequestsPage() {
+function AdminRequestsContent() {
+  const searchParams = useSearchParams();
+  const initialStatus = searchParams.get("status") || "all";
+
   const [requests, setRequests] = useState<CollectionRequest[]>([]);
   const [operators, setOperators] = useState<SessionUser[]>([]);
   const [loading, setLoading] = useState(true);
 
   const [search, setSearch] = useState("");
-  const [statusFilter, setStatusFilter] = useState("all");
+  const [statusFilter, setStatusFilter] = useState(
+    REQUEST_STATUS_OPTIONS.includes(initialStatus) ? initialStatus : "all"
+  );
   const [paymentFilter, setPaymentFilter] = useState("all");
   const [sort, setSort] = useState("newest");
   const [page, setPage] = useState(1);
@@ -125,13 +131,24 @@ export default function AdminRequestsPage() {
     fetchRequests();
   }, [fetchRequests]);
 
-  useEffect(() => {
-    apiFetch<{ success: boolean; data: SessionUser[] }>("/api/operators/active")
-      .then((res) => setOperators(res.data || []))
-      .catch(() => {});
+  const fetchActiveOperators = useCallback(async () => {
+    try {
+      const res = await apiFetch<{ success: boolean; data: SessionUser[] }>(
+        "/api/operators/active"
+      );
+      const list = res.data || [];
+      setOperators(list);
+      return list;
+    } catch {
+      return [];
+    }
   }, []);
 
-  const openAssignModal = (
+  useEffect(() => {
+    fetchActiveOperators();
+  }, [fetchActiveOperators]);
+
+  const openAssignModal = async (
     mode: "approve" | "reassign",
     request: CollectionRequest
   ) => {
@@ -139,6 +156,13 @@ export default function AdminRequestsPage() {
     setSelectedOperatorId(
       request.assignedOperatorId || operators[0]?.id || ""
     );
+    // Always fetch latest active operators so newly created Operators appear immediately
+    const latest = await fetchActiveOperators();
+    if (latest.length > 0 && !request.assignedOperatorId) {
+      setSelectedOperatorId((current) =>
+        latest.some((op) => op.id === current) ? current : latest[0].id
+      );
+    }
   };
 
   const handleAssignSubmit = async (e: React.FormEvent) => {
@@ -714,5 +738,20 @@ export default function AdminRequestsPage() {
         onConfirm={handleConfirmCancel}
       />
     </div>
+  );
+}
+
+export default function AdminRequestsPage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="space-y-4">
+          <Skeleton className="h-10 w-64" />
+          <Skeleton className="h-64 w-full rounded-2xl" />
+        </div>
+      }
+    >
+      <AdminRequestsContent />
+    </Suspense>
   );
 }

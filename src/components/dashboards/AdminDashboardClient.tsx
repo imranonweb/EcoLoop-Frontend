@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import {
+  ArrowRight,
   CalendarClock,
   CheckCircle2,
   ClipboardList,
@@ -21,9 +22,14 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { apiFetch } from "@/lib/api";
-import { cn, formatWeight } from "@/lib/utils";
+import { cn, formatCurrency, formatDate, formatWeight } from "@/lib/utils";
+import type { CollectionRequest } from "@/types";
 import { AnimatedCounter } from "@/components/shared/AnimatedCounter";
 import { KpiCard } from "@/components/shared/KpiCard";
+import {
+  PaymentStatusBadge,
+  RequestStatusBadge,
+} from "@/components/shared/StatusBadge";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -97,6 +103,7 @@ interface AdminAnalyticsData {
     nonRecycledKg: number;
     recoveryRatePct: number;
   }[];
+  recentRequests?: CollectionRequest[];
 }
 
 type AdminLens = "all" | "revenue" | "materials" | "zones";
@@ -260,7 +267,7 @@ export function AdminDashboardClient({ userName }: { userName: string }) {
           hint="Review & assign →"
           icon={Clock}
           tone="amber"
-          href="/admin/requests"
+          href="/admin/requests?status=REQUESTED"
         />
         <KpiCard
           label="Scheduled Pickups"
@@ -268,7 +275,7 @@ export function AdminDashboardClient({ userName }: { userName: string }) {
           subtitle="Confirmed by Operators"
           icon={CalendarClock}
           tone="blue"
-          href="/admin/requests"
+          href="/admin/requests?status=SCHEDULED"
         />
         <KpiCard
           label="Completed Requests"
@@ -318,6 +325,79 @@ export function AdminDashboardClient({ userName }: { userName: string }) {
           href="/admin/payments"
         />
       </div>
+
+      {/* Live Pending & Recent Requests Queue */}
+      <Card className="rounded-3xl border-[#E2EAE5]">
+        <CardHeader className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <CardTitle className="flex items-center gap-2">
+              Recent &amp; Pending Requests
+              {s.pendingRequests > 0 && (
+                <Badge variant="amber">{s.pendingRequests} awaiting assignment</Badge>
+              )}
+            </CardTitle>
+            <CardDescription>
+              Approve newly submitted customer requests and assign them to an
+              active Operator so they appear in the Operator&apos;s dashboard.
+            </CardDescription>
+          </div>
+          <Button asChild variant="outline" size="sm" className="rounded-full shrink-0">
+            <Link href={s.pendingRequests > 0 ? "/admin/requests?status=REQUESTED" : "/admin/requests"}>
+              Manage Queue
+              <ArrowRight className="h-3.5 w-3.5" />
+            </Link>
+          </Button>
+        </CardHeader>
+        <CardContent>
+          {!data?.recentRequests?.length ? (
+            <p className="py-8 text-center text-sm text-[#4B6358]">
+              No collection requests submitted yet.
+            </p>
+          ) : (
+            <div className="divide-y divide-[#E2EAE5]">
+              {data.recentRequests.map((req) => (
+                <div
+                  key={req._id}
+                  className="py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+                >
+                  <div className="min-w-0">
+                    <p className="font-bold text-sm text-[#0B261E]">
+                      {req.requestNumber}{" "}
+                      <span className="font-normal text-[#4B6358]">
+                        · {req.customerName}
+                      </span>
+                    </p>
+                    <p className="text-xs text-[#4B6358] truncate">
+                      {req.items.map((i) => i.categoryName).join(", ")} ·{" "}
+                      {req.serviceAreaName} ·{" "}
+                      {formatDate(req.confirmedPickupDate || req.preferredDate)} ·{" "}
+                      {req.assignedOperatorName
+                        ? `Operator: ${req.assignedOperatorName}`
+                        : "Unassigned"}
+                    </p>
+                  </div>
+                  <div className="flex flex-wrap items-center gap-2 shrink-0">
+                    <span className="font-mono text-xs font-semibold text-[#0B261E]">
+                      {req.finalFee !== null && req.finalFee !== undefined
+                        ? formatCurrency(req.finalFee)
+                        : `${formatCurrency(req.estimatedFee)} (est.)`}
+                    </span>
+                    <RequestStatusBadge status={req.requestStatus} />
+                    <PaymentStatusBadge status={req.paymentStatus} />
+                    {req.requestStatus === "REQUESTED" && (
+                      <Button asChild size="sm" variant="emerald" className="h-7 rounded-full px-3 text-xs">
+                        <Link href="/admin/requests?status=REQUESTED">
+                          Approve &amp; Assign
+                        </Link>
+                      </Button>
+                    )}
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </CardContent>
+      </Card>
 
       {/* Interactive Analytics Lens Switcher + Lazy-Loaded Recharts */}
       <div className="space-y-4">

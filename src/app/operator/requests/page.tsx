@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
-import { ArrowRight, ClipboardList, Search } from "lucide-react";
+import { ArrowRight, ClipboardList, RefreshCw, Search } from "lucide-react";
 import { toast } from "sonner";
 import { apiFetch } from "@/lib/api";
 import { formatDate, formatWeight } from "@/lib/utils";
@@ -77,14 +77,27 @@ export default function OperatorRequestsPage() {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl sm:text-3xl font-bold text-[#0F3D2E]">
-          My Assigned Requests
-        </h1>
-        <p className="text-sm text-muted-foreground mt-1">
-          Schedule pickups, collect waste, record verified actual weights, and
-          confirm final fees for requests assigned to you.
-        </p>
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <h1 className="text-2xl sm:text-3xl font-bold text-[#0F3D2E]">
+            My Assigned Requests
+          </h1>
+          <p className="text-sm text-muted-foreground mt-1">
+            Schedule pickups, collect waste, record verified actual weights, and
+            confirm final fees for requests assigned to you.
+          </p>
+        </div>
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          className="rounded-full self-start sm:self-auto"
+          onClick={() => fetchAssigned()}
+          disabled={loading}
+        >
+          <RefreshCw className={`h-3.5 w-3.5 ${loading ? "animate-spin" : ""}`} />
+          Refresh
+        </Button>
       </div>
 
       <Card>
@@ -151,8 +164,9 @@ export default function OperatorRequestsPage() {
                 No assigned pickup requests
               </h3>
               <p className="text-xs text-muted-foreground max-w-sm mx-auto">
-                Requests assigned to you by an Administrator will appear here
-                automatically.
+                Operators only see requests assigned to them. Once an
+                Administrator approves a customer request and assigns it to you,
+                it will appear here immediately.
               </p>
             </div>
           ) : (
