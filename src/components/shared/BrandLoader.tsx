@@ -1,4 +1,5 @@
 import { cn } from "@/lib/utils";
+import { EcoLoopMark } from "@/components/shared/BrandLogo";
 
 interface BrandLoaderProps {
   label?: string;
@@ -7,7 +8,7 @@ interface BrandLoaderProps {
 }
 
 export function BrandLoader({
-  label = "Loading EcoLoop...",
+  label = "Preparing EcoLoop...",
   fullScreen = false,
   className,
 }: BrandLoaderProps) {
@@ -16,42 +17,28 @@ export function BrandLoader({
       role="status"
       aria-live="polite"
       className={cn(
-        "flex flex-col items-center justify-center gap-4 p-6",
-        fullScreen ? "min-h-screen bg-[#F6F8F7]" : "min-h-[60vh]",
+        "flex flex-col items-center justify-center gap-5 px-4",
+        fullScreen ? "min-h-screen bg-[#F6F8F7]" : "min-h-[65vh] bg-[#F6F8F7]",
         className
       )}
     >
-      <div className="relative flex h-24 w-24 items-center justify-center">
-        {/* Soft outer aura */}
+      <span className="relative flex h-16 w-16 items-center justify-center">
         <span
           aria-hidden="true"
-          className="absolute inset-0 rounded-full bg-[#10B981]/15 blur-md animate-pulse"
+          className="absolute inset-0 rounded-full bg-[#10B981]/20 animate-ping"
         />
-        {/* Rotating emerald loop ring */}
-        <span
-          aria-hidden="true"
-          className="absolute inset-0 rounded-full border-[3px] border-[#E2EAE5] border-t-[#15803D] border-r-[#34D399] animate-spin"
-        />
-        {/* Meaningful EcoLoop emblem */}
-        <span className="relative flex h-14 w-14 items-center justify-center overflow-hidden rounded-2xl shadow-lg animate-pulse">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src="/images/ecoloop-logo.png"
-            alt="EcoLoop logo"
-            width={128}
-            height={128}
-            className="h-full w-full object-cover"
-          />
+        <span className="relative flex h-16 w-16 items-center justify-center rounded-full border border-[#15803D]/25 bg-[#ECFDF5] shadow-sm">
+          <EcoLoopMark className="h-9 w-9 text-[#15803D]" />
         </span>
-      </div>
+      </span>
 
       <div className="text-center space-y-1">
-        <p className="font-heading text-xl font-semibold tracking-tight text-[#0B261E]">
-          Eco<span className="italic font-normal text-[#15803D]">Loop</span>
+        <p className="inline-flex items-center font-heading text-xl font-semibold tracking-tight text-[#0B261E] leading-none">
+          <span>EcoL</span>
+          <EcoLoopMark className="h-[0.95em] w-[0.95em] mx-[0.04em] translate-y-[0.04em] text-[#15803D]" />
+          <span>p</span>
         </p>
-        <p className="text-xs font-medium uppercase tracking-[0.18em] text-[#4B6358]">
-          {label}
-        </p>
+        <p className="text-xs font-medium text-[#4B6358]">{label}</p>
       </div>
     </div>
   );

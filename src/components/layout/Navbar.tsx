@@ -25,11 +25,11 @@ import { Button } from "@/components/ui/button";
 
 const PUBLIC_LINKS = [
   { label: "Home", href: "/", sectionId: "ecoloop-hero" },
-  { label: "About Us", href: "/#about-us", sectionId: "about-us" },
-  { label: "Services", href: "/#services", sectionId: "services" },
   { label: "Categories", href: "/#categories", sectionId: "categories" },
   { label: "How It Works", href: "/#how-it-works", sectionId: "how-it-works" },
   { label: "Calculator", href: "/#estimator", sectionId: "estimator" },
+  { label: "Services", href: "/#services", sectionId: "services" },
+  { label: "About Us", href: "/#about-us", sectionId: "about-us" },
 ];
 
 function getProfilePathForRole(role?: string | null): string {

@@ -4,12 +4,16 @@ import { useEffect, useState } from "react";
 import { fetchActiveAreas, fetchActiveCategories } from "@/lib/public-api";
 import type { ServiceArea, WasteCategory } from "@/types";
 import { HeroSection } from "@/components/home/HeroSection";
-import { AboutSection } from "@/components/home/AboutSection";
+import { ImpactStrip } from "@/components/home/ImpactStrip";
 import { DynamicCategoriesSection } from "@/components/home/DynamicCategoriesSection";
-import { WhyChooseUsSection } from "@/components/home/WhyChooseUsSection";
 import { HowItWorksSection } from "@/components/home/HowItWorksSection";
+import {
+  CommunityAndFaqSection,
+  EstimatorSection,
+} from "@/components/home/AdditionalSections";
+import { WhyChooseUsSection } from "@/components/home/WhyChooseUsSection";
 import { RecyclingAwarenessSection } from "@/components/home/RecyclingAwarenessSection";
-import { AdditionalSections } from "@/components/home/AdditionalSections";
+import { AboutSection } from "@/components/home/AboutSection";
 
 export default function HomePage() {
   const [categories, setCategories] = useState<WasteCategory[]>([]);
@@ -33,13 +37,25 @@ export default function HomePage() {
 
   return (
     <>
+      {/* 1. SpotLight-style 85vh Full-Bleed Hero Carousel */}
       <HeroSection />
-      <AboutSection />
-      <WhyChooseUsSection />
+      {/* 2. Live Impact & Trust Strip (peeks at bottom of 1st viewport) */}
+      <ImpactStrip
+        categoriesCount={categories.length}
+        areasCount={areas.length}
+      />
+      {/* 3. Featured Work / What We Collect immediately after Hero */}
       <DynamicCategoriesSection categories={categories} loading={loading} />
+      {/* 4. Visual Step Journey */}
       <HowItWorksSection />
+      {/* 5. Interactive Fee & CO2 Calculator */}
+      <EstimatorSection categories={categories} />
+      {/* 6. Services & Sorting Impact */}
+      <WhyChooseUsSection />
       <RecyclingAwarenessSection />
-      <AdditionalSections categories={categories} areas={areas} />
+      {/* 7. Story, Active Zones, Testimonials & FAQ */}
+      <AboutSection />
+      <CommunityAndFaqSection areas={areas} />
     </>
   );
 }

@@ -58,18 +58,13 @@ const FAQS = [
   },
 ];
 
-interface AdditionalSectionsProps {
+interface EstimatorSectionProps {
   categories: WasteCategory[];
-  areas: ServiceArea[];
 }
 
-export function AdditionalSections({
-  categories,
-  areas,
-}: AdditionalSectionsProps) {
+export function EstimatorSection({ categories }: EstimatorSectionProps) {
   const pickupHref = usePickupCtaHref();
   const [weights, setWeights] = useState<Record<string, number>>({});
-  const [openFaq, setOpenFaq] = useState<number>(0);
 
   const visibleEstimatorCategories = useMemo(
     () => categories.slice(0, 6),
@@ -101,8 +96,6 @@ export function AdditionalSections({
   }, [visibleEstimatorCategories, weights]);
 
   return (
-    <>
-      {/* Visual Interactive Fee & CO2 Estimator */}
       <section id="estimator" className="scroll-mt-20 py-16 sm:py-22 bg-[#F6F8F7] border-b border-[#E2EAE5]">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="grid lg:grid-cols-12 gap-8 items-start">
@@ -225,12 +218,22 @@ export function AdditionalSections({
           </div>
         </div>
       </section>
+  );
+}
 
-      {/* Areas, Voices & Compact FAQ */}
-      <section className="py-16 sm:py-22 bg-white">
+interface CommunityAndFaqSectionProps {
+  areas: ServiceArea[];
+}
+
+export function CommunityAndFaqSection({ areas }: CommunityAndFaqSectionProps) {
+  const pickupHref = usePickupCtaHref();
+  const [openFaq, setOpenFaq] = useState<number>(0);
+
+  return (
+      <section className="py-16 sm:py-22 bg-[#F6F8F7] border-t border-[#E2EAE5]">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-16">
           {areas.length > 0 && (
-            <div className="rounded-3xl border border-[#E2EAE5] bg-[#F6F8F7] p-6 sm:p-8 flex flex-col lg:flex-row lg:items-center justify-between gap-5">
+            <div className="rounded-3xl border border-[#E2EAE5] bg-white p-6 sm:p-8 flex flex-col lg:flex-row lg:items-center justify-between gap-5">
               <div className="space-y-1">
                 <span className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-[#15803D]">
                   <MapPin className="h-3.5 w-3.5" />
@@ -260,7 +263,7 @@ export function AdditionalSections({
             {TESTIMONIALS.map((item) => (
               <blockquote
                 key={item.author}
-                className="bento-card rounded-3xl border border-[#E2EAE5] bg-[#F6F8F7] p-6 flex flex-col justify-between gap-5"
+                className="bento-card rounded-3xl border border-[#E2EAE5] bg-white p-6 flex flex-col justify-between gap-5"
               >
                 <div className="space-y-3">
                   <div className="flex items-center justify-between">
@@ -340,6 +343,20 @@ export function AdditionalSections({
           </div>
         </div>
       </section>
+  );
+}
+
+export function AdditionalSections({
+  categories,
+  areas,
+}: {
+  categories: WasteCategory[];
+  areas: ServiceArea[];
+}) {
+  return (
+    <>
+      <EstimatorSection categories={categories} />
+      <CommunityAndFaqSection areas={areas} />
     </>
   );
 }

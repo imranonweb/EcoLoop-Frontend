@@ -1,44 +1,60 @@
 "use client";
 
+import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import {
-  ArrowRight,
-  ArrowUpRight,
-  Calculator,
-  CalendarCheck,
-  CheckCircle2,
-  Leaf,
-  Recycle,
-  Scale,
-  ShieldCheck,
-} from "lucide-react";
+import { ArrowRight, Calculator, ChevronLeft, ChevronRight } from "lucide-react";
 import { useSession } from "@/lib/auth-client";
-import { getDashboardPathForRole } from "@/lib/utils";
+import { cn, getDashboardPathForRole } from "@/lib/utils";
 import type { UserRole } from "@/types";
 import { Button } from "@/components/ui/button";
 
-const GREENERY_POSTER_URL =
-  "https://images.unsplash.com/photo-1441974231531-c6227db76b6e?auto=format&fit=crop&w=1600&q=80";
+interface HeroSlide {
+  id: string;
+  image: string;
+  alt: string;
+  headlineStart: string;
+  headlineAccent: string;
+  headlineEnd?: string;
+  subtext: string;
+  objectPosition?: string;
+}
 
-const HERO_VIDEO_URL = process.env.NEXT_PUBLIC_HERO_VIDEO_URL?.trim() || "";
-
-const PICKUP_HIGHLIGHTS = [
+const HERO_SLIDES: HeroSlide[] = [
   {
-    icon: CalendarCheck,
-    title: "Book online",
-    description: "Pick streams & time slot",
+    id: "doorstep-pickup",
+    image: "/images/hero-ecoloop.jpg",
+    alt: "Smiling homeowner handing a sorted green recycling crate to an EcoLoop operator in morning sunlight",
+    headlineStart: "Waste out. ",
+    headlineAccent: "Clean city in.",
+    subtext:
+      "Weighed at your door. Paid fairly per kilogram. Recycled with full transparency.",
+    objectPosition: "object-center sm:object-[center_30%]",
   },
   {
-    icon: Scale,
-    title: "Weighed on-site",
-    description: "Pay actual kg only",
+    id: "sorted-streams",
+    image:
+      "https://images.unsplash.com/photo-1532996122724-e3c354a0b15b?auto=format&fit=crop&w=1600&q=80",
+    alt: "Color-coded yellow, blue, red, and green recycling collection bins lined neatly against a concrete wall",
+    headlineStart: "Every kilo ",
+    headlineAccent: "counted & recycled.",
+    subtext:
+      "Clear per-kg rates across plastic, paper, glass, metal, e-waste, and organic streams.",
+    objectPosition: "object-center",
   },
   {
-    icon: Recycle,
-    title: "Tracked recovery",
-    description: "Verified sorting report",
+    id: "verified-recovery",
+    image:
+      "https://images.unsplash.com/photo-1441974231531-c6227db76b6e?auto=format&fit=crop&w=1600&q=80",
+    alt: "Golden sunlight filtering through a lush green forest canopy",
+    headlineStart: "Turn daily waste into ",
+    headlineAccent: "verified recovery.",
+    subtext:
+      "Track every pickup, Stripe receipt, and recyclable vs. non-recyclable split live.",
+    objectPosition: "object-center",
   },
 ];
+
+const AUTOPLAY_DELAY_MS = 6500;
 
 export function usePickupCtaHref(): string {
   const { data: session } = useSession();
@@ -55,170 +71,201 @@ export function usePickupCtaHref(): string {
 
 export function HeroSection() {
   const pickupHref = usePickupCtaHref();
+  const [activeIndex, setActiveIndex] = useState(0);
+  const [isPaused, setIsPaused] = useState(false);
+  const [reducedMotion, setReducedMotion] = useState(false);
+  const pointerStartXRef = useRef<number | null>(null);
+
+  const slideCount = HERO_SLIDES.length;
+
+  const goTo = useCallback(
+    (index: number) => {
+      setActiveIndex(((index % slideCount) + slideCount) % slideCount);
+    },
+    [slideCount]
+  );
+
+  const goNext = useCallback(() => goTo(activeIndex + 1), [activeIndex, goTo]);
+  const goPrev = useCallback(() => goTo(activeIndex - 1), [activeIndex, goTo]);
+
+  useEffect(() => {
+    const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
+    setReducedMotion(mq.matches);
+    const onChange = (e: MediaQueryListEvent) => setReducedMotion(e.matches);
+    mq.addEventListener("change", onChange);
+    return () => mq.removeEventListener("change", onChange);
+  }, []);
+
+  useEffect(() => {
+    if (isPaused || reducedMotion) return;
+    const id = window.setInterval(() => {
+      setActiveIndex((prev) => (prev + 1) % slideCount);
+    }, AUTOPLAY_DELAY_MS);
+    return () => window.clearInterval(id);
+  }, [isPaused, reducedMotion, slideCount]);
+
+  const handlePointerDown = (e: React.PointerEvent<HTMLElement>) => {
+    pointerStartXRef.current = e.clientX;
+  };
+
+  const handlePointerUp = (e: React.PointerEvent<HTMLElement>) => {
+    if (pointerStartXRef.current === null) return;
+    const dx = e.clientX - pointerStartXRef.current;
+    pointerStartXRef.current = null;
+    if (Math.abs(dx) >= 48) {
+      if (dx < 0) goNext();
+      else goPrev();
+    }
+  };
+
+  const handleKeyDown = (e: React.KeyboardEvent<HTMLElement>) => {
+    if (e.key === "ArrowRight") goNext();
+    if (e.key === "ArrowLeft") goPrev();
+  };
 
   return (
     <section
       id="ecoloop-hero"
-      className="relative min-h-[100svh] w-full flex items-center overflow-hidden bg-[#061812] text-white"
+      aria-roledescription="carousel"
+      aria-label="Featured EcoLoop recycling highlights"
+      tabIndex={0}
+      onMouseEnter={() => setIsPaused(true)}
+      onMouseLeave={() => setIsPaused(false)}
+      onFocus={() => setIsPaused(true)}
+      onBlur={() => setIsPaused(false)}
+      onKeyDown={handleKeyDown}
+      onPointerDown={handlePointerDown}
+      onPointerUp={handlePointerUp}
+      className="relative h-[85vh] min-h-[540px] max-h-[860px] w-full overflow-hidden bg-[#061812] text-white outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#34D399]"
     >
-      {/* Full-bleed Greenery Video / Animated Canopy Backdrop */}
-      <div className="pointer-events-none absolute inset-0 overflow-hidden">
-        {HERO_VIDEO_URL ? (
-          <video
-            autoPlay
-            loop
-            muted
-            playsInline
-            preload="auto"
-            poster={GREENERY_POSTER_URL}
-            className="h-full w-full object-cover"
+      {/* Full-bleed Slide Stack */}
+      {HERO_SLIDES.map((slide, idx) => {
+        const isActive = idx === activeIndex;
+        return (
+          <div
+            key={slide.id}
+            role="group"
+            aria-roledescription="slide"
+            aria-label={`${idx + 1} of ${slideCount}`}
+            aria-hidden={!isActive}
+            className={cn(
+              "absolute inset-0 transition-opacity ease-out",
+              reducedMotion ? "duration-0" : "duration-700",
+              isActive
+                ? "opacity-100 z-10 pointer-events-auto"
+                : "opacity-0 z-0 pointer-events-none"
+            )}
           >
-            <source src={HERO_VIDEO_URL} type="video/mp4" />
-          </video>
-        ) : (
-          /* eslint-disable-next-line @next/next/no-img-element */
-          <img
-            src={GREENERY_POSTER_URL}
-            alt="Sunlight filtering through lush green forest canopy"
-            fetchPriority="high"
-            decoding="async"
-            className="h-full w-full object-cover animate-greenery-motion"
-          />
-        )}
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={slide.image}
+              alt={slide.alt}
+              fetchPriority={idx === 0 ? "high" : "auto"}
+              loading={idx === 0 ? "eager" : "lazy"}
+              decoding="async"
+              className={cn(
+                "h-full w-full object-cover transition-transform ease-out",
+                slide.objectPosition || "object-center",
+                reducedMotion
+                  ? "scale-100 duration-0"
+                  : isActive
+                    ? "scale-[1.03] duration-[6500ms]"
+                    : "scale-100 duration-700"
+              )}
+            />
 
-        <div
-          aria-hidden="true"
-          className="absolute inset-0 bg-gradient-to-r from-[#061812]/90 via-[#0B261E]/68 to-[#061812]/50"
-        />
-        <div
-          aria-hidden="true"
-          className="absolute inset-0 bg-gradient-to-b from-[#061812]/65 via-transparent to-[#061812]/88"
-        />
-      </div>
+            {/* SpotLight-inspired dark scrim for razor-sharp headline legibility */}
+            <div
+              aria-hidden="true"
+              className="absolute inset-0 bg-gradient-to-t from-[#061812]/88 via-[#061812]/48 to-[#061812]/40"
+            />
+            <div
+              aria-hidden="true"
+              className="absolute inset-0 bg-gradient-to-r from-[#061812]/72 via-[#061812]/28 to-transparent"
+            />
 
-      {/* Foreground Content — Full First-Screen Fit Across Mobile, Tablet & Desktop */}
-      <div className="relative z-10 mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8 pt-[96px] sm:pt-[108px] pb-10 sm:pb-14">
-        <div className="grid lg:grid-cols-12 gap-8 lg:gap-10 items-center">
-          {/* Left Column */}
-          <div className="lg:col-span-7 space-y-5 sm:space-y-6">
-            <div className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 backdrop-blur-md px-3.5 py-1.5 text-xs font-medium text-[#DCFCE7]">
-              <span className="h-2 w-2 rounded-full bg-[#34D399] animate-pulse" />
-              <span>Doorstep Recycling · Verified by Weight</span>
-            </div>
+            {/* Mobile bottom-anchored / Desktop vertically centered editorial text */}
+            <div className="relative z-10 mx-auto flex h-full max-w-7xl items-end sm:items-center px-4 sm:px-6 lg:px-8 pb-20 sm:pb-0 pt-20">
+              <div className="max-w-2xl space-y-4 sm:space-y-5">
+                <h1 className="font-heading text-4xl sm:text-5xl lg:text-6xl font-semibold leading-[1.06] tracking-[-0.03em] text-white drop-shadow-sm">
+                  {slide.headlineStart}
+                  <span className="text-[#86EFAC]">{slide.headlineAccent}</span>
+                  {slide.headlineEnd || ""}
+                </h1>
 
-            <h1 className="font-heading text-4xl sm:text-6xl lg:text-[68px] font-medium text-white leading-[1.03] tracking-[-0.035em]">
-              Waste out.{" "}
-              <span className="italic font-normal text-[#86EFAC]">
-                Clean city in.
-              </span>
-            </h1>
+                <p className="max-w-xl text-sm sm:text-base lg:text-lg text-white/88 leading-relaxed">
+                  {slide.subtext}
+                </p>
 
-            <p className="text-base sm:text-xl text-white/90 font-normal max-w-lg leading-snug">
-              Weighed at your door. Paid fairly. Recycled for real.
-            </p>
+                <div className="pt-2 flex flex-wrap items-center gap-3">
+                  <Button
+                    asChild
+                    size="lg"
+                    variant="emerald"
+                    className="group h-11 rounded-full px-6 text-sm font-semibold shadow-[0_12px_28px_rgba(16,185,129,0.34)]"
+                  >
+                    <Link href={pickupHref}>
+                      Request Waste Pickup
+                      <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1" />
+                    </Link>
+                  </Button>
 
-            <div className="space-y-3 pt-1">
-              <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3.5">
-                <Button
-                  asChild
-                  size="lg"
-                  variant="emerald"
-                  className="group h-13 rounded-full px-7 text-sm font-semibold shadow-[0_12px_32px_rgba(16,185,129,0.35)]"
-                >
-                  <Link href={pickupHref}>
-                    Request Waste Pickup
-                    <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1" />
-                  </Link>
-                </Button>
-                <Button
-                  asChild
-                  size="lg"
-                  variant="outline"
-                  className="group h-13 rounded-full px-7 text-sm font-semibold bg-white/10 text-white border-white/35 backdrop-blur-md hover:bg-white/20 hover:text-white hover:border-white/55"
-                >
-                  <Link href="#estimator">
-                    <Calculator className="h-4 w-4 text-[#86EFAC]" />
-                    Fee Calculator
-                  </Link>
-                </Button>
-              </div>
-              <Link
-                href="/services"
-                className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-medium text-[#DCFCE7] hover:text-white transition-colors"
-              >
-                Explore Services
-                <ArrowUpRight className="h-3.5 w-3.5" />
-              </Link>
-            </div>
-
-            <div className="flex flex-wrap items-center gap-x-6 gap-y-2 pt-1 text-xs sm:text-sm text-white/85">
-              <span className="inline-flex items-center gap-1.5">
-                <CheckCircle2 className="h-4 w-4 text-[#34D399]" />
-                Actual kg billing
-              </span>
-              <span className="inline-flex items-center gap-1.5">
-                <ShieldCheck className="h-4 w-4 text-[#34D399]" />
-                Stripe secured
-              </span>
-              <span className="inline-flex items-center gap-1.5">
-                <Leaf className="h-4 w-4 text-[#34D399]" />
-                6+ waste streams
-              </span>
-            </div>
-          </div>
-
-          {/* Right Column: Compact Visual Snapshot Card */}
-          <div className="lg:col-span-5 w-full">
-            <div className="rounded-3xl border border-white/20 bg-[#061812]/55 backdrop-blur-xl p-5 sm:p-6 shadow-[0_20px_50px_rgba(0,0,0,0.28)] space-y-4">
-              <div className="flex items-center justify-between gap-2 pb-3 border-b border-white/15">
-                <h2 className="font-heading text-lg font-medium text-white">
-                  3-Step Pickup
-                </h2>
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-[#10B981]/20 border border-[#34D399]/35 px-2.5 py-0.5 text-[11px] font-semibold text-[#86EFAC]">
-                  <span className="h-1.5 w-1.5 rounded-full bg-[#34D399]" />
-                  Live
-                </span>
-              </div>
-
-              <div className="space-y-2.5">
-                {PICKUP_HIGHLIGHTS.map((item) => {
-                  const Icon = item.icon;
-                  return (
-                    <div
-                      key={item.title}
-                      className="flex items-center gap-3.5 rounded-2xl border border-white/10 bg-white/[0.05] p-3.5 transition-colors hover:bg-white/[0.09]"
-                    >
-                      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#10B981]/20 border border-[#34D399]/30 text-[#86EFAC]">
-                        <Icon className="h-4.5 w-4.5" />
-                      </span>
-                      <div className="min-w-0">
-                        <p className="text-sm font-semibold text-white">
-                          {item.title}
-                        </p>
-                        <p className="text-xs text-white/70">{item.description}</p>
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-
-              <div className="grid grid-cols-2 gap-3 pt-1">
-                <div className="rounded-2xl border border-white/12 bg-white/[0.06] px-4 py-3 text-center">
-                  <p className="font-heading text-2xl font-semibold text-[#86EFAC]">
-                    100%
-                  </p>
-                  <p className="text-[11px] text-white/70">Weight Verified</p>
-                </div>
-                <div className="rounded-2xl border border-white/12 bg-white/[0.06] px-4 py-3 text-center">
-                  <p className="font-heading text-2xl font-semibold text-white">
-                    $0
-                  </p>
-                  <p className="text-[11px] text-white/70">Hidden Fees</p>
+                  <Button
+                    asChild
+                    size="lg"
+                    variant="outline"
+                    className="h-11 rounded-full border-white/30 bg-white/10 px-6 text-sm font-semibold text-white backdrop-blur-sm hover:border-[#86EFAC]/70 hover:bg-white/20 hover:text-[#86EFAC]"
+                  >
+                    <Link href="#estimator">
+                      <Calculator className="h-4 w-4" />
+                      Fee Calculator
+                    </Link>
+                  </Button>
                 </div>
               </div>
             </div>
           </div>
-        </div>
+        );
+      })}
+
+      {/* Desktop circular glass arrows */}
+      <button
+        type="button"
+        onClick={goPrev}
+        aria-label="Previous slide"
+        className="absolute top-1/2 left-4 z-20 hidden size-10 -translate-y-1/2 items-center justify-center rounded-full border border-white/20 bg-black/30 text-white backdrop-blur-md transition-colors duration-200 hover:border-[#86EFAC]/70 hover:text-[#86EFAC] lg:inline-flex cursor-pointer"
+      >
+        <ChevronLeft className="size-5" />
+      </button>
+      <button
+        type="button"
+        onClick={goNext}
+        aria-label="Next slide"
+        className="absolute top-1/2 right-4 z-20 hidden size-10 -translate-y-1/2 items-center justify-center rounded-full border border-white/20 bg-black/30 text-white backdrop-blur-md transition-colors duration-200 hover:border-[#86EFAC]/70 hover:text-[#86EFAC] lg:inline-flex cursor-pointer"
+      >
+        <ChevronRight className="size-5" />
+      </button>
+
+      {/* Bottom-center expanding pill pagination dots */}
+      <div className="absolute bottom-6 left-1/2 z-20 flex -translate-x-1/2 items-center gap-2">
+        {HERO_SLIDES.map((slide, idx) => {
+          const isCurrent = idx === activeIndex;
+          return (
+            <button
+              key={slide.id}
+              type="button"
+              onClick={() => goTo(idx)}
+              aria-label={`Go to slide ${idx + 1}`}
+              aria-current={isCurrent ? "true" : undefined}
+              className={cn(
+                "h-2 rounded-full transition-all duration-300 cursor-pointer",
+                isCurrent
+                  ? "w-8 bg-[#34D399]"
+                  : "w-2 bg-white/50 hover:bg-white/85"
+              )}
+            />
+          );
+        })}
       </div>
     </section>
   );

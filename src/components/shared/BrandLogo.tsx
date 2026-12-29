@@ -8,78 +8,105 @@ interface BrandLogoProps {
   className?: string;
 }
 
+/**
+ * Circular infinity-loop emblem representing the "oo" in EcoL⟳p.
+ * Gently rotates (`slow-spin`) and respects prefers-reduced-motion.
+ */
+export function EcoLoopMark({
+  className,
+}: {
+  className?: string;
+}) {
+  return (
+    <svg
+      viewBox="0 0 32 32"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      aria-hidden="true"
+      className={cn("slow-spin shrink-0", className)}
+    >
+      {/* Top clockwise arc with arrowhead */}
+      <path
+        d="M6.8 14.2A9.5 9.5 0 0 1 23.4 9.5"
+        stroke="currentColor"
+        strokeWidth="3.1"
+        strokeLinecap="round"
+      />
+      <path
+        d="M20.2 5.4L24.5 9.9L18.4 11"
+        stroke="currentColor"
+        strokeWidth="2.9"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      {/* Bottom counter-arc with arrowhead forming a closed loop */}
+      <path
+        d="M25.2 17.8A9.5 9.5 0 0 1 8.6 22.5"
+        stroke="currentColor"
+        strokeWidth="3.1"
+        strokeLinecap="round"
+      />
+      <path
+        d="M11.8 26.6L7.5 22.1L13.6 21"
+        stroke="currentColor"
+        strokeWidth="2.9"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      {/* Center leaf-seed core dot */}
+      <circle cx="16" cy="16" r="2.6" fill="currentColor" />
+    </svg>
+  );
+}
+
 export function BrandLogo({
   variant = "dark",
   href = "/",
   size = "md",
   className,
 }: BrandLogoProps) {
-  const iconSizes = {
-    sm: "h-8 w-8",
-    md: "h-9.5 w-9.5",
-    lg: "h-11 w-11",
+  const wordmarkSizes = {
+    sm: "text-xl",
+    md: "text-2xl",
+    lg: "text-3xl",
   };
 
-  const textSizes = {
-    sm: "text-lg",
-    md: "text-xl",
-    lg: "text-2xl",
+  const markSizes = {
+    sm: "h-[0.95em] w-[0.95em]",
+    md: "h-[0.98em] w-[0.98em]",
+    lg: "h-[1.02em] w-[1.02em]",
   };
 
   const content = (
-    <span className={cn("inline-flex items-center gap-2.5 select-none", className)}>
-      <span
+    <span
+      className={cn(
+        "inline-flex items-center select-none font-heading font-semibold tracking-[-0.03em] leading-none",
+        wordmarkSizes[size],
+        variant === "dark" ? "text-[#0B261E]" : "text-white",
+        className
+      )}
+      aria-label="EcoLoop"
+    >
+      <span>EcoL</span>
+      <EcoLoopMark
         className={cn(
-          "relative flex items-center justify-center rounded-lg overflow-hidden shrink-0 transition-transform duration-200 group-hover:scale-105",
-          iconSizes[size],
-          variant === "light" && "ring-1 ring-[#F5F1E8]/20"
+          markSizes[size],
+          "mx-[0.04em] translate-y-[0.04em] transition-transform duration-300",
+          variant === "dark" ? "text-[#15803D]" : "text-[#34D399]"
         )}
-      >
-        {/* Standard crisp PNG logo mark */}
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          src="/images/ecoloop-logo.png"
-          alt="EcoLoop logo"
-          width={192}
-          height={192}
-          className="h-full w-full object-cover"
-        />
-      </span>
-
-      <span className="flex flex-col leading-none">
-        <span
-          className={cn(
-            "font-heading font-semibold tracking-tight",
-            textSizes[size],
-            variant === "dark" ? "text-[#102A22]" : "text-[#F5F1E8]"
-          )}
-        >
-          Eco
-          <span
-            className={cn(
-              "italic font-normal",
-              variant === "dark" ? "text-[#1E7E4C]" : "text-[#86EFAC]"
-            )}
-          >
-            Loop
-          </span>
-        </span>
-        <span
-          className={cn(
-            "font-mono text-[9.5px] font-medium uppercase tracking-[0.2em] mt-0.5",
-            variant === "dark" ? "text-[#4C5E56]" : "text-[#F5F1E8]/80"
-          )}
-        >
-          Circular Co.
-        </span>
-      </span>
+      />
+      <span>p</span>
     </span>
   );
 
   if (!href) return content;
 
   return (
-    <Link href={href} className="group inline-flex items-center focus:outline-none">
+    <Link
+      href={href}
+      aria-label="EcoLoop home"
+      className="group inline-flex items-center focus:outline-none focus-visible:ring-2 focus-visible:ring-[#15803D] rounded-lg"
+    >
       {content}
     </Link>
   );
