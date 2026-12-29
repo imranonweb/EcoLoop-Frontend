@@ -2,54 +2,60 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { ArrowRight, Calculator, ChevronLeft, ChevronRight } from "lucide-react";
+import { ArrowRight, ChevronLeft, ChevronRight } from "lucide-react";
 import { useSession } from "@/lib/auth-client";
 import { cn, getDashboardPathForRole } from "@/lib/utils";
 import type { UserRole } from "@/types";
-import { Button } from "@/components/ui/button";
 
 interface HeroSlide {
   id: string;
   image: string;
   alt: string;
-  headlineStart: string;
-  headlineAccent: string;
-  headlineEnd?: string;
+  line1Prefix: string;
+  line1Accent?: string;
+  line2Accent?: string;
+  line2Suffix: string;
   subtext: string;
   objectPosition?: string;
 }
 
 const HERO_SLIDES: HeroSlide[] = [
   {
-    id: "doorstep-pickup",
+    id: "clean-recovery",
     image: "/images/hero-ecoloop.jpg",
-    alt: "Smiling homeowner handing a sorted green recycling crate to an EcoLoop operator in morning sunlight",
-    headlineStart: "Waste out. ",
-    headlineAccent: "Clean city in.",
+    alt: "Smiling homeowner handing a sorted green recycling crate to an EcoLoop operator in warm daylight",
+    line1Prefix: "Turn Daily ",
+    line1Accent: "Waste",
+    line2Accent: "Into Clean",
+    line2Suffix: " Cities",
     subtext:
-      "Weighed at your door. Paid fairly per kilogram. Recycled with full transparency.",
-    objectPosition: "object-center sm:object-[center_30%]",
+      "Book verified doorstep pickups, pay strictly for actual weighed kilograms, and track every recycled stream live.",
+    objectPosition: "object-center sm:object-[center_28%]",
   },
   {
-    id: "sorted-streams",
+    id: "trusted-teams",
     image:
-      "https://images.unsplash.com/photo-1532996122724-e3c354a0b15b?auto=format&fit=crop&w=1600&q=80",
-    alt: "Color-coded yellow, blue, red, and green recycling collection bins lined neatly against a concrete wall",
-    headlineStart: "Every kilo ",
-    headlineAccent: "counted & recycled.",
+      "https://images.unsplash.com/photo-1593113598332-cd288d649433?auto=format&fit=crop&w=1600&q=80",
+    alt: "EcoLoop operators loading neatly stacked cardboard boxes onto a collection truck",
+    line1Prefix: "Scheduled ",
+    line1Accent: "Doorstep",
+    line2Accent: "Pickup",
+    line2Suffix: " Across Zones",
     subtext:
-      "Clear per-kg rates across plastic, paper, glass, metal, e-waste, and organic streams.",
+      "Combine plastic, paper, glass, metal, e-waste, and compostable organics in one fast online request.",
     objectPosition: "object-center",
   },
   {
-    id: "verified-recovery",
+    id: "honest-recycling",
     image:
       "https://images.unsplash.com/photo-1441974231531-c6227db76b6e?auto=format&fit=crop&w=1600&q=80",
-    alt: "Golden sunlight filtering through a lush green forest canopy",
-    headlineStart: "Turn daily waste into ",
-    headlineAccent: "verified recovery.",
+    alt: "Sunlight streaming through a tall green forest canopy",
+    line1Prefix: "Honest ",
+    line1Accent: "Weighing &",
+    line2Accent: "Verified",
+    line2Suffix: " Recovery",
     subtext:
-      "Track every pickup, Stripe receipt, and recyclable vs. non-recyclable split live.",
+      "Every completed order reports exact recyclable vs. non-recyclable weights, facility details, and Stripe receipts.",
     objectPosition: "object-center",
   },
 ];
@@ -105,6 +111,8 @@ export function HeroSection() {
   }, [isPaused, reducedMotion, slideCount]);
 
   const handlePointerDown = (e: React.PointerEvent<HTMLElement>) => {
+    // Allow button/link clicks without interfering
+    if ((e.target as HTMLElement).closest("a, button")) return;
     pointerStartXRef.current = e.clientX;
   };
 
@@ -136,104 +144,105 @@ export function HeroSection() {
       onKeyDown={handleKeyDown}
       onPointerDown={handlePointerDown}
       onPointerUp={handlePointerUp}
-      className="relative h-[85vh] min-h-[540px] max-h-[860px] w-full overflow-hidden bg-[#061812] text-white outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#34D399]"
+      className="relative h-[85vh] min-h-[540px] max-h-[860px] w-full overflow-hidden bg-zinc-950 text-white outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#34D399] select-none"
     >
-      {/* Full-bleed Slide Stack */}
-      {HERO_SLIDES.map((slide, idx) => {
-        const isActive = idx === activeIndex;
-        return (
-          <div
-            key={slide.id}
-            role="group"
-            aria-roledescription="slide"
-            aria-label={`${idx + 1} of ${slideCount}`}
-            aria-hidden={!isActive}
-            className={cn(
-              "absolute inset-0 transition-opacity ease-out",
-              reducedMotion ? "duration-0" : "duration-700",
-              isActive
-                ? "opacity-100 z-10 pointer-events-auto"
-                : "opacity-0 z-0 pointer-events-none"
-            )}
-          >
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src={slide.image}
-              alt={slide.alt}
-              fetchPriority={idx === 0 ? "high" : "auto"}
-              loading={idx === 0 ? "eager" : "lazy"}
-              decoding="async"
-              className={cn(
-                "h-full w-full object-cover transition-transform ease-out",
-                slide.objectPosition || "object-center",
-                reducedMotion
-                  ? "scale-100 duration-0"
-                  : isActive
-                    ? "scale-[1.03] duration-[6500ms]"
-                    : "scale-100 duration-700"
-              )}
-            />
-
-            {/* SpotLight-inspired dark scrim for razor-sharp headline legibility */}
+      {/* Horizontal 3-Slide Track (SpotLight smooth left/right glide) */}
+      <div
+        className={cn(
+          "flex h-full w-full ease-out",
+          reducedMotion ? "transition-none" : "transition-transform duration-700"
+        )}
+        style={{ transform: `translateX(-${activeIndex * 100}%)` }}
+      >
+        {HERO_SLIDES.map((slide, idx) => {
+          const isActive = idx === activeIndex;
+          return (
             <div
-              aria-hidden="true"
-              className="absolute inset-0 bg-gradient-to-t from-[#061812]/88 via-[#061812]/48 to-[#061812]/40"
-            />
-            <div
-              aria-hidden="true"
-              className="absolute inset-0 bg-gradient-to-r from-[#061812]/72 via-[#061812]/28 to-transparent"
-            />
+              key={slide.id}
+              role="group"
+              aria-roledescription="slide"
+              aria-label={`${idx + 1} of ${slideCount}`}
+              aria-hidden={!isActive}
+              className="relative h-full w-full shrink-0 overflow-hidden"
+            >
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={slide.image}
+                alt={slide.alt}
+                fetchPriority={idx === 0 ? "high" : "auto"}
+                loading={idx === 0 ? "eager" : "lazy"}
+                decoding="async"
+                draggable={false}
+                className={cn(
+                  "h-full w-full object-cover",
+                  slide.objectPosition || "object-center"
+                )}
+              />
 
-            {/* Mobile bottom-anchored / Desktop vertically centered editorial text */}
-            <div className="relative z-10 mx-auto flex h-full max-w-7xl items-end sm:items-center px-4 sm:px-6 lg:px-8 pb-20 sm:pb-0 pt-20">
-              <div className="max-w-2xl space-y-4 sm:space-y-5">
-                <h1 className="font-heading text-4xl sm:text-5xl lg:text-6xl font-semibold leading-[1.06] tracking-[-0.03em] text-white drop-shadow-sm">
-                  {slide.headlineStart}
-                  <span className="text-[#86EFAC]">{slide.headlineAccent}</span>
-                  {slide.headlineEnd || ""}
-                </h1>
+              {/* Atmospheric moody gradient overlay matching SpotLight reference */}
+              <div
+                aria-hidden="true"
+                className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/50 to-black/30"
+              />
+              <div
+                aria-hidden="true"
+                className="absolute inset-0 bg-gradient-to-r from-black/72 via-black/30 to-transparent"
+              />
 
-                <p className="max-w-xl text-sm sm:text-base lg:text-lg text-white/88 leading-relaxed">
-                  {slide.subtext}
-                </p>
+              {/* Foreground Editorial Block */}
+              <div className="relative z-10 mx-auto flex h-full max-w-7xl items-end px-5 pb-20 sm:items-center sm:px-8 sm:pb-0 lg:px-16">
+                <div className="max-w-2xl">
+                  <h1 className="font-sans text-4xl font-bold leading-[1.08] tracking-tight text-white sm:text-5xl lg:text-6xl">
+                    <span className="block">
+                      {slide.line1Prefix}
+                      {slide.line1Accent && (
+                        <span className="text-[#34D399]">
+                          {slide.line1Accent}
+                        </span>
+                      )}
+                    </span>
+                    <span className="block">
+                      {slide.line2Accent && (
+                        <span className="text-[#34D399]">
+                          {slide.line2Accent}
+                        </span>
+                      )}
+                      {slide.line2Suffix}
+                    </span>
+                  </h1>
 
-                <div className="pt-2 flex flex-wrap items-center gap-3">
-                  <Button
-                    asChild
-                    size="lg"
-                    variant="emerald"
-                    className="group h-11 rounded-full px-6 text-sm font-semibold shadow-[0_12px_28px_rgba(16,185,129,0.34)]"
-                  >
-                    <Link href={pickupHref}>
-                      Request Waste Pickup
-                      <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1" />
+                  <p className="mt-4 max-w-xl text-sm leading-relaxed text-zinc-200 sm:text-base">
+                    {slide.subtext}
+                  </p>
+
+                  <div className="mt-8 flex flex-wrap gap-3">
+                    <Link
+                      href={pickupHref}
+                      className="inline-flex h-11 items-center justify-center gap-2 rounded-lg bg-[#34D399] px-6 text-sm font-semibold text-zinc-950 shadow-[0_10px_28px_rgba(52,211,153,0.28)] transition-colors duration-200 hover:bg-[#10B981]"
+                    >
+                      Request Pickup
+                      <ArrowRight className="size-4" />
                     </Link>
-                  </Button>
-
-                  <Button
-                    asChild
-                    size="lg"
-                    variant="outline"
-                    className="h-11 rounded-full border-white/30 bg-white/10 px-6 text-sm font-semibold text-white backdrop-blur-sm hover:border-[#86EFAC]/70 hover:bg-white/20 hover:text-[#86EFAC]"
-                  >
-                    <Link href="#estimator">
-                      <Calculator className="h-4 w-4" />
+                    <Link
+                      href="#estimator"
+                      className="inline-flex h-11 items-center justify-center gap-2 rounded-lg border border-white/30 bg-white/10 px-6 text-sm font-semibold text-white backdrop-blur-sm transition-colors duration-200 hover:border-[#34D399]/70 hover:bg-white/20 hover:text-[#34D399]"
+                    >
                       Fee Calculator
                     </Link>
-                  </Button>
+                  </div>
                 </div>
               </div>
             </div>
-          </div>
-        );
-      })}
+          );
+        })}
+      </div>
 
-      {/* Desktop circular glass arrows */}
+      {/* Edge-anchored circular glass navigation arrows (Desktop) */}
       <button
         type="button"
         onClick={goPrev}
         aria-label="Previous slide"
-        className="absolute top-1/2 left-4 z-20 hidden size-10 -translate-y-1/2 items-center justify-center rounded-full border border-white/20 bg-black/30 text-white backdrop-blur-md transition-colors duration-200 hover:border-[#86EFAC]/70 hover:text-[#86EFAC] lg:inline-flex cursor-pointer"
+        className="absolute top-1/2 left-3 z-20 hidden size-9 -translate-y-1/2 items-center justify-center rounded-full border border-white/25 bg-black/35 text-white backdrop-blur transition-colors duration-200 hover:border-[#34D399]/70 hover:text-[#34D399] lg:inline-flex cursor-pointer"
       >
         <ChevronLeft className="size-5" />
       </button>
@@ -241,7 +250,7 @@ export function HeroSection() {
         type="button"
         onClick={goNext}
         aria-label="Next slide"
-        className="absolute top-1/2 right-4 z-20 hidden size-10 -translate-y-1/2 items-center justify-center rounded-full border border-white/20 bg-black/30 text-white backdrop-blur-md transition-colors duration-200 hover:border-[#86EFAC]/70 hover:text-[#86EFAC] lg:inline-flex cursor-pointer"
+        className="absolute top-1/2 right-3 z-20 hidden size-9 -translate-y-1/2 items-center justify-center rounded-full border border-white/25 bg-black/35 text-white backdrop-blur transition-colors duration-200 hover:border-[#34D399]/70 hover:text-[#34D399] lg:inline-flex cursor-pointer"
       >
         <ChevronRight className="size-5" />
       </button>
@@ -261,7 +270,7 @@ export function HeroSection() {
                 "h-2 rounded-full transition-all duration-300 cursor-pointer",
                 isCurrent
                   ? "w-8 bg-[#34D399]"
-                  : "w-2 bg-white/50 hover:bg-white/85"
+                  : "w-2 bg-white/50 hover:bg-white/80"
               )}
             />
           );
