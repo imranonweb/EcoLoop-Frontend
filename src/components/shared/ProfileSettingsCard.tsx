@@ -122,12 +122,12 @@ export function ProfileSettingsCard() {
   }
 
   return (
-    <Card className="max-w-2xl">
-      <CardHeader>
+    <Card className="max-w-2xl w-full min-w-0 rounded-2xl border-[#E2EAE5]">
+      <CardHeader className="p-4 sm:p-6 pb-3 sm:pb-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <div>
-            <CardTitle>Profile Settings</CardTitle>
-            <CardDescription>
+          <div className="min-w-0">
+            <CardTitle className="text-lg sm:text-xl">Profile Settings</CardTitle>
+            <CardDescription className="text-xs sm:text-sm">
               Manage your personal contact information and profile photo.
             </CardDescription>
           </div>
@@ -140,8 +140,8 @@ export function ProfileSettingsCard() {
         </div>
       </CardHeader>
 
-      <CardContent>
-        <form onSubmit={handleSubmit(onSubmit)} className="space-y-5" noValidate>
+      <CardContent className="p-4 sm:p-6 pt-0 sm:pt-0">
+        <form onSubmit={handleSubmit(onSubmit)} className="space-y-4 sm:space-y-5" noValidate>
           <ImageUpload
             shape="avatar"
             folder="profiles"
@@ -150,8 +150,8 @@ export function ProfileSettingsCard() {
             onChange={(url) => setValue("image", url, { shouldDirty: true })}
           />
 
-          <div className="grid sm:grid-cols-2 gap-4">
-            <div className="space-y-1.5">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 sm:gap-4">
+            <div className="space-y-1.5 min-w-0">
               <Label htmlFor="profile-name">Full Name</Label>
               <Input
                 id="profile-name"
@@ -163,7 +163,7 @@ export function ProfileSettingsCard() {
               )}
             </div>
 
-            <div className="space-y-1.5">
+            <div className="space-y-1.5 min-w-0">
               <Label htmlFor="profile-email">Email Address (Read-only)</Label>
               <div className="relative">
                 <Input
@@ -203,7 +203,7 @@ export function ProfileSettingsCard() {
           </div>
 
           <div className="flex justify-end pt-2">
-            <Button type="submit" disabled={isSubmitting}>
+            <Button type="submit" disabled={isSubmitting} className="w-full sm:w-auto rounded-full px-6">
               {isSubmitting ? (
                 <>
                   <Loader2 className="h-4 w-4 animate-spin" />

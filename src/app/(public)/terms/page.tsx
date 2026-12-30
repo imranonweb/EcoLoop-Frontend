@@ -9,20 +9,20 @@ export const metadata = {
 
 export default function TermsPage() {
   return (
-    <div className="bg-background py-14 sm:py-20">
-      <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8 space-y-8">
-        <div className="space-y-3">
+    <div className="bg-[#F6F8F7] pt-20 pb-12 sm:py-20 overflow-x-hidden">
+      <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8 space-y-5 sm:space-y-8">
+        <div className="space-y-2 sm:space-y-3">
           <Badge variant="emerald">Service Agreement</Badge>
-          <h1 className="text-3xl sm:text-4xl font-extrabold text-[#0F3D2E]">
+          <h1 className="font-heading text-2xl sm:text-4xl font-bold text-[#0B261E]">
             Terms &amp; Conditions
           </h1>
-          <p className="text-sm text-muted-foreground">
+          <p className="text-xs sm:text-sm text-[#4B6358]">
             Last updated: December 2026
           </p>
         </div>
 
-        <Card>
-          <CardContent className="p-7 sm:p-10 space-y-7 text-sm text-muted-foreground leading-relaxed">
+        <Card className="rounded-2xl sm:rounded-3xl border-[#E2EAE5]">
+          <CardContent className="p-5 sm:p-10 space-y-5 sm:space-y-7 text-xs sm:text-sm text-[#4B6358] leading-relaxed">
             <section className="space-y-2">
               <h2 className="text-lg font-bold text-[#0F3D2E]">
                 1. Pickup Requests &amp; Active Service Areas

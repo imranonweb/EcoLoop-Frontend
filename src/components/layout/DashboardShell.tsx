@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
+import { AnimatePresence, motion } from "framer-motion";
 import {
   ClipboardList,
   CreditCard,
@@ -110,25 +111,25 @@ export function DashboardShell({ user, children }: DashboardShellProps) {
     .slice(0, 2);
 
   const sidebarContent = (
-    <div className="flex h-full flex-col justify-between bg-[#102A22] text-[#F5F1E8] border-r border-[#F5F1E8]/10">
-      <div className="space-y-6 p-5">
+    <div className="flex h-full flex-col justify-between bg-[#0B261E] text-[#F5F1E8] border-r border-white/10">
+      <div className="space-y-5 p-4 sm:p-5 overflow-y-auto">
         <div className="flex items-center justify-between">
           <BrandLogo variant="light" size="md" href="/" />
           <button
             type="button"
             onClick={() => setMobileOpen(false)}
-            className="lg:hidden rounded-lg p-1.5 text-[#F5F1E8]/80 hover:bg-white/10"
+            className="lg:hidden flex h-9 w-9 items-center justify-center rounded-full border border-white/15 bg-white/10 text-white hover:bg-white/20 transition-colors"
             aria-label="Close sidebar"
           >
-            <X className="h-5 w-5" />
+            <X className="h-4.5 w-4.5" />
           </button>
         </div>
 
-        <div className="rounded-lg bg-white/6 border border-[#F5F1E8]/12 px-3.5 py-2.5 flex items-center justify-between">
-          <span className="font-mono text-[10.5px] uppercase tracking-[0.14em] text-[#F5F1E8]/70">
+        <div className="rounded-xl bg-white/6 border border-white/12 px-3.5 py-2.5 flex items-center justify-between">
+          <span className="font-mono text-[10.5px] uppercase tracking-[0.14em] text-white/70">
             Workspace
           </span>
-          <span className="rounded-sm bg-[#C25934]/25 border border-[#C25934]/40 px-2 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-[#F5F1E8]">
+          <span className="rounded-full bg-[#10B981]/20 border border-[#34D399]/35 px-2.5 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-[#86EFAC]">
             {user.role}
           </span>
         </div>
@@ -142,23 +143,24 @@ export function DashboardShell({ user, children }: DashboardShellProps) {
                 href={item.href}
                 onClick={() => setMobileOpen(false)}
                 className={cn(
-                  "flex items-center gap-3 rounded-lg px-3.5 py-2.5 text-sm font-medium transition-all",
+                  "flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-medium transition-all",
                   active
-                    ? "bg-[#1E7E4C] text-[#FDFBF7] shadow-xs"
-                    : "text-[#F5F1E8]/75 hover:bg-white/8 hover:text-[#FDFBF7]"
+                    ? "bg-[#15803D] text-white shadow-xs"
+                    : "text-white/75 hover:bg-white/8 hover:text-white"
                 )}
               >
                 <item.icon className="h-4 w-4 shrink-0" />
-                <span>{item.label}</span>
+                <span className="truncate">{item.label}</span>
               </Link>
             );
           })}
         </nav>
       </div>
 
-      <div className="border-t border-white/10 p-4 space-y-3">
+      <div className="border-t border-white/10 p-4 space-y-2.5 shrink-0">
         <Link
           href="/"
+          onClick={() => setMobileOpen(false)}
           className="flex items-center justify-between rounded-xl bg-white/6 px-3.5 py-2.5 text-xs font-medium text-emerald-100/85 hover:bg-white/12 transition-colors"
         >
           <span className="inline-flex items-center gap-2">
@@ -180,47 +182,62 @@ export function DashboardShell({ user, children }: DashboardShellProps) {
   );
 
   return (
-    <div className="min-h-screen flex bg-background">
+    <div className="min-h-screen flex bg-[#F6F8F7] overflow-x-hidden">
       {/* Desktop Fixed Sidebar */}
       <aside className="hidden lg:block w-68 shrink-0 sticky top-0 h-screen">
         {sidebarContent}
       </aside>
 
-      {/* Mobile Drawer Sidebar */}
-      {mobileOpen && (
-        <div className="fixed inset-0 z-50 lg:hidden flex">
-          <div
-            className="fixed inset-0 bg-black/50 backdrop-blur-[1px]"
-            onClick={() => setMobileOpen(false)}
-          />
-          <aside className="relative z-10 w-72 max-w-[85vw] h-full shadow-2xl">
-            {sidebarContent}
-          </aside>
-        </div>
-      )}
+      {/* Mobile Blowing-Raindrop Drawer Sidebar */}
+      <AnimatePresence>
+        {mobileOpen && (
+          <div className="fixed inset-0 z-50 lg:hidden flex">
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.25 }}
+              className="fixed inset-0 bg-[#061812]/55 backdrop-blur-[2px]"
+              onClick={() => setMobileOpen(false)}
+            />
+            <motion.aside
+              initial={{ clipPath: "circle(20px at 28px 28px)", opacity: 0.6 }}
+              animate={{ clipPath: "circle(155% at 28px 28px)", opacity: 1 }}
+              exit={{ clipPath: "circle(20px at 28px 28px)", opacity: 0.4 }}
+              transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+              className="relative z-10 w-72 max-w-[84vw] h-full shadow-2xl overflow-hidden"
+            >
+              {sidebarContent}
+            </motion.aside>
+          </div>
+        )}
+      </AnimatePresence>
 
       {/* Main Content Area */}
       <div className="flex-1 min-w-0 flex flex-col">
-        <header className="sticky top-0 z-30 h-16 border-b border-[#D8D2C5] bg-[#FDFBF7]/94 backdrop-blur-md px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-4">
-          <div className="flex items-center gap-3">
+        <header className="sticky top-0 z-30 h-14 sm:h-16 border-b border-[#E2EAE5] bg-white/95 backdrop-blur-md px-3 sm:px-6 lg:px-8 flex items-center justify-between gap-2.5 sm:gap-4">
+          <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
             <Button
               type="button"
               variant="outline"
               size="icon"
-              className="lg:hidden"
+              className="lg:hidden h-9 w-9 rounded-full border-[#D2DFD8] shrink-0"
               onClick={() => setMobileOpen(true)}
               aria-label="Open menu"
             >
-              <Menu className="h-5 w-5" />
+              <Menu className="h-4.5 w-4.5" />
             </Button>
-            <div className="hidden sm:block">
-              <p className="font-mono text-[11px] font-medium uppercase tracking-[0.16em] text-[#4C5E56]">
+            <div className="lg:hidden shrink-0">
+              <BrandLogo size="sm" href="/" />
+            </div>
+            <div className="hidden lg:block">
+              <p className="font-mono text-[11px] font-medium uppercase tracking-[0.16em] text-[#4B6358]">
                 EcoLoop · {user.role} Workspace
               </p>
             </div>
           </div>
 
-          <div className="flex items-center gap-2.5">
+          <div className="flex items-center gap-2 sm:gap-2.5 shrink-0">
             <NotificationBell role={user.role} />
 
             {/* Profile Dropdown */}
@@ -230,17 +247,17 @@ export function DashboardShell({ user, children }: DashboardShellProps) {
                 onClick={() => {
                   setProfileMenuOpen((prev) => !prev);
                 }}
-                className="flex items-center gap-2.5 rounded-xl border border-border bg-white px-2.5 py-1.5 hover:bg-secondary transition-colors cursor-pointer"
+                className="flex items-center gap-2 rounded-full sm:rounded-xl border border-[#E2EAE5] bg-white p-1 sm:px-2.5 sm:py-1.5 hover:bg-[#F6F8F7] transition-colors cursor-pointer"
               >
                 {user.image ? (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img
                     src={user.image}
                     alt={user.name}
-                    className="h-7 w-7 rounded-lg object-cover"
+                    className="h-7 w-7 rounded-full sm:rounded-lg object-cover"
                   />
                 ) : (
-                  <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#0F3D2E] text-xs font-bold text-white">
+                  <span className="flex h-7 w-7 items-center justify-center rounded-full sm:rounded-lg bg-[#0B261E] text-xs font-bold text-white">
                     {initials}
                   </span>
                 )}
@@ -260,8 +277,8 @@ export function DashboardShell({ user, children }: DashboardShellProps) {
                     className="fixed inset-0 z-30"
                     onClick={() => setProfileMenuOpen(false)}
                   />
-                  <div className="absolute right-0 mt-2 z-40 w-56 rounded-2xl border border-border bg-white p-2 shadow-xl space-y-1">
-                    <div className="px-3 py-2 border-b border-border">
+                  <div className="absolute right-0 mt-2 z-40 w-56 rounded-2xl border border-[#E2EAE5] bg-white p-2 shadow-xl space-y-1">
+                    <div className="px-3 py-2 border-b border-[#E2EAE5]">
                       <p className="text-sm font-semibold text-foreground truncate">
                         {user.name}
                       </p>
@@ -272,9 +289,9 @@ export function DashboardShell({ user, children }: DashboardShellProps) {
                     <Link
                       href={profilePath}
                       onClick={() => setProfileMenuOpen(false)}
-                      className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-sm text-foreground hover:bg-secondary"
+                      className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-sm text-foreground hover:bg-[#F6F8F7]"
                     >
-                      <UserCircle className="h-4 w-4 text-[#0F3D2E]" />
+                      <UserCircle className="h-4 w-4 text-[#0B261E]" />
                       Profile Settings
                     </Link>
                     <button
@@ -292,7 +309,7 @@ export function DashboardShell({ user, children }: DashboardShellProps) {
           </div>
         </header>
 
-        <main className="flex-1 p-4 sm:p-6 lg:p-8 w-full max-w-[1440px] mx-auto">
+        <main className="flex-1 p-3.5 sm:p-6 lg:p-8 w-full max-w-[1440px] mx-auto min-w-0 overflow-x-hidden">
           {children}
         </main>
       </div>

@@ -250,20 +250,20 @@ function AdminRequestsContent() {
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4 sm:space-y-6 min-w-0">
       <div>
-        <h1 className="text-2xl sm:text-3xl font-bold text-[#0F3D2E]">
+        <h1 className="text-xl sm:text-3xl font-bold text-[#0B261E]">
           Manage Collection Requests
         </h1>
-        <p className="text-sm text-muted-foreground mt-1">
+        <p className="text-xs sm:text-sm text-muted-foreground mt-0.5 sm:mt-1">
           Review incoming customer pickups, approve and assign active Operators,
           reassign before collection, or reject with a reason.
         </p>
       </div>
 
       {/* Advanced Search & Filter Bar (Challenge 1) */}
-      <Card>
-        <CardContent className="p-4 grid sm:grid-cols-2 lg:grid-cols-4 gap-3">
+      <Card className="rounded-2xl border-[#E2EAE5]">
+        <CardContent className="p-3.5 sm:p-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3">
           <div className="relative">
             <Search className="h-4 w-4 text-muted-foreground absolute left-3.5 top-1/2 -translate-y-1/2" />
             <Input
@@ -506,7 +506,7 @@ function AdminRequestsContent() {
         open={Boolean(assignModal)}
         onOpenChange={(open) => !open && setAssignModal(null)}
       >
-        <DialogContent className="max-w-md">
+        <DialogContent className="w-[calc(100vw-1.5rem)] max-w-md rounded-2xl">
           <DialogHeader>
             <DialogTitle>
               {assignModal?.mode === "approve"
@@ -572,7 +572,7 @@ function AdminRequestsContent() {
         open={Boolean(rejectTarget)}
         onOpenChange={(open) => !open && setRejectTarget(null)}
       >
-        <DialogContent className="max-w-md">
+        <DialogContent className="w-[calc(100vw-1.5rem)] max-w-md rounded-2xl">
           <DialogHeader>
             <DialogTitle>
               Reject Request {rejectTarget?.requestNumber}
@@ -617,7 +617,7 @@ function AdminRequestsContent() {
         open={Boolean(detailsRequest)}
         onOpenChange={(open) => !open && setDetailsRequest(null)}
       >
-        <DialogContent className="max-w-2xl">
+        <DialogContent className="w-[calc(100vw-1.5rem)] max-w-2xl max-h-[90vh] overflow-y-auto rounded-2xl">
           {detailsRequest && (
             <>
               <DialogHeader>

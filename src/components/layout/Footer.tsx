@@ -1,5 +1,10 @@
+"use client";
+
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { ArrowUpRight, Mail, MapPin, Phone } from "lucide-react";
+import { fetchActiveCategories } from "@/lib/public-api";
+import type { WasteCategory } from "@/types";
 import { BrandLogo } from "@/components/shared/BrandLogo";
 
 function XLogoIcon({ className }: { className?: string }) {
@@ -61,6 +66,20 @@ function FacebookIcon({ className }: { className?: string }) {
 }
 
 export function Footer() {
+  const [categories, setCategories] = useState<WasteCategory[]>([]);
+
+  useEffect(() => {
+    let mounted = true;
+    fetchActiveCategories()
+      .then((data) => {
+        if (mounted) setCategories(data.slice(0, 6));
+      })
+      .catch(() => {});
+    return () => {
+      mounted = false;
+    };
+  }, []);
+
   return (
     <footer className="overflow-x-hidden bg-[#0B261E] text-white border-t border-white/10">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 pt-9 pb-7 sm:pt-14 sm:pb-10">
@@ -83,10 +102,10 @@ export function Footer() {
           </Link>
         </div>
 
-        {/* Clean 3-Column Footer (Brand, Navigation, Contact) — Waste Streams removed */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-y-7 sm:gap-8 lg:gap-10 py-8 sm:py-12 border-b border-white/12">
+        {/* Mobile-Optimized 2-Column Links Grid / Desktop 4-Column */}
+        <div className="grid grid-cols-2 lg:grid-cols-12 gap-x-5 gap-y-7 lg:gap-10 py-8 sm:py-12 border-b border-white/12">
           {/* Brand Column */}
-          <div className="min-w-0 sm:col-span-2 lg:col-span-5 space-y-3.5 sm:space-y-5">
+          <div className="min-w-0 col-span-2 lg:col-span-4 space-y-3.5 sm:space-y-5">
             <BrandLogo variant="light" size="md" href="/" />
             <p className="text-xs sm:text-sm text-white/70 leading-relaxed max-w-sm">
               Verified doorstep waste collection, honest per-kg pricing, and
@@ -125,18 +144,17 @@ export function Footer() {
             </div>
           </div>
 
-          {/* Navigation Column */}
-          <div className="min-w-0 lg:col-span-3 space-y-2.5 sm:space-y-4 pt-2 sm:pt-0 border-t border-white/10 sm:border-t-0">
+          {/* Quick Navigation (Left column on mobile) */}
+          <div className="min-w-0 col-span-1 lg:col-span-2 space-y-2.5 sm:space-y-4">
             <h3 className="text-[11px] sm:text-xs font-semibold uppercase tracking-wider text-white/55">
               Navigation
             </h3>
-            <ul className="grid grid-cols-2 sm:grid-cols-1 gap-x-4 gap-y-2 sm:space-y-0.5 text-xs sm:text-sm text-white/80">
+            <ul className="space-y-2 sm:space-y-2.5 text-xs sm:text-sm text-white/80">
               {[
                 { label: "Home", href: "/" },
-                { label: "Categories", href: "/#categories" },
-                { label: "Services", href: "/#services" },
-                { label: "How It Works", href: "/#how-it-works" },
-                { label: "About Us", href: "/#about-us" },
+                { label: "About Us", href: "/about" },
+                { label: "Services", href: "/services" },
+                { label: "Categories", href: "/waste-categories" },
                 { label: "Book Pickup", href: "/dashboard/request-pickup" },
               ].map((link) => (
                 <li key={link.href}>
@@ -151,12 +169,43 @@ export function Footer() {
             </ul>
           </div>
 
-          {/* Contact Column */}
-          <div className="min-w-0 lg:col-span-4 space-y-2.5 sm:space-y-4 pt-2 sm:pt-0 border-t border-white/10 sm:border-t-0">
+          {/* Dynamic Waste Streams (Right column on mobile) */}
+          <div className="min-w-0 col-span-1 lg:col-span-3 space-y-2.5 sm:space-y-4">
+            <h3 className="text-[11px] sm:text-xs font-semibold uppercase tracking-wider text-white/55">
+              Waste Streams
+            </h3>
+            <ul className="space-y-2 sm:space-y-2.5 text-xs sm:text-sm text-white/80">
+              {categories.length > 0 ? (
+                categories.map((cat) => (
+                  <li key={cat._id}>
+                    <Link
+                      href={`/waste-categories?category=${cat._id}`}
+                      className="flex min-w-0 items-center gap-1.5 sm:gap-2 py-0.5 hover:text-[#86EFAC] transition-colors"
+                    >
+                      <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#34D399]" />
+                      <span className="truncate">{cat.name}</span>
+                    </Link>
+                  </li>
+                ))
+              ) : (
+                <li>
+                  <Link
+                    href="/waste-categories"
+                    className="hover:text-[#86EFAC] transition-colors"
+                  >
+                    All Categories →
+                  </Link>
+                </li>
+              )}
+            </ul>
+          </div>
+
+          {/* Contact Info */}
+          <div className="min-w-0 col-span-2 lg:col-span-3 space-y-2.5 sm:space-y-4 pt-2 lg:pt-0 border-t border-white/10 lg:border-t-0">
             <h3 className="text-[11px] sm:text-xs font-semibold uppercase tracking-wider text-white/55">
               Contact
             </h3>
-            <ul className="space-y-2.5 sm:space-y-3 text-xs sm:text-sm text-white/80">
+            <ul className="space-y-2 sm:space-y-3 text-xs sm:text-sm text-white/80">
               <li className="flex items-start gap-2.5">
                 <MapPin className="h-4 w-4 text-[#34D399] shrink-0 mt-0.5" />
                 <span>100 Green Plaza, Eco District, Metro City</span>

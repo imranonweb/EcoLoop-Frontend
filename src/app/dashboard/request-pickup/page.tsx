@@ -237,24 +237,24 @@ export default function RequestPickupPage() {
 
   if (submittedRequest) {
     return (
-      <div className="max-w-2xl mx-auto py-6">
-        <Card className="border-emerald-200">
-          <CardContent className="p-8 sm:p-10 text-center space-y-6">
-            <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-emerald-50 text-[#16A34A]">
-              <CheckCircle2 className="h-9 w-9" />
+      <div className="max-w-2xl mx-auto py-4 sm:py-6 min-w-0">
+        <Card className="border-emerald-200 rounded-2xl sm:rounded-3xl">
+          <CardContent className="p-5 sm:p-10 text-center space-y-5 sm:space-y-6">
+            <div className="mx-auto flex h-14 w-14 sm:h-16 sm:w-16 items-center justify-center rounded-2xl bg-emerald-50 text-[#16A34A]">
+              <CheckCircle2 className="h-8 w-8 sm:h-9 sm:w-9" />
             </div>
             <div className="space-y-2">
               <Badge variant="emerald">Request Submitted</Badge>
-              <h1 className="text-2xl sm:text-3xl font-bold text-[#0F3D2E]">
+              <h1 className="text-xl sm:text-3xl font-bold text-[#0B261E]">
                 Pickup Request Confirmed!
               </h1>
-              <p className="text-sm text-muted-foreground max-w-md mx-auto">
+              <p className="text-xs sm:text-sm text-muted-foreground max-w-md mx-auto">
                 Your request has been sent to our Admin dispatch team for
                 approval and Operator assignment.
               </p>
             </div>
 
-            <div className="rounded-2xl bg-secondary/45 border border-border p-5 grid sm:grid-cols-3 gap-4 text-left">
+            <div className="rounded-2xl bg-secondary/45 border border-border p-4 sm:p-5 grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4 text-left">
               <div>
                 <p className="text-[11px] uppercase tracking-wider text-muted-foreground font-semibold">
                   Request Number
@@ -299,19 +299,19 @@ export default function RequestPickupPage() {
   }
 
   return (
-    <div className="max-w-5xl mx-auto space-y-6">
+    <div className="max-w-5xl mx-auto space-y-4 sm:space-y-6 min-w-0">
       <div>
-        <h1 className="text-2xl sm:text-3xl font-bold text-[#0F3D2E]">
+        <h1 className="text-xl sm:text-3xl font-bold text-[#0B261E]">
           Request Waste Collection
         </h1>
-        <p className="text-sm text-muted-foreground mt-1">
+        <p className="text-xs sm:text-sm text-muted-foreground mt-1">
           Complete the steps below to schedule a doorstep waste pickup.
         </p>
       </div>
 
       {/* Stepper Indicator */}
-      <div className="rounded-2xl border border-border bg-white p-4">
-        <ol className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+      <div className="rounded-2xl border border-[#E2EAE5] bg-white p-3 sm:p-4">
+        <ol className="grid grid-cols-2 sm:grid-cols-4 gap-2 sm:gap-3">
           {STEP_LABELS.map((label, idx) => {
             const num = idx + 1;
             const active = step === num;
@@ -320,25 +320,25 @@ export default function RequestPickupPage() {
               <li
                 key={label}
                 className={cn(
-                  "flex items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-semibold transition-colors",
+                  "flex items-center gap-2 rounded-xl px-2.5 py-2 text-[11px] sm:text-xs font-semibold transition-colors min-w-0",
                   active
-                    ? "bg-[#0F3D2E] text-white"
+                    ? "bg-[#0B261E] text-white"
                     : done
-                      ? "bg-emerald-50 text-[#0F3D2E]"
+                      ? "bg-emerald-50 text-[#0B261E]"
                       : "bg-muted/50 text-muted-foreground"
                 )}
               >
                 <span
                   className={cn(
-                    "flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-xs font-bold",
+                    "flex h-5 w-5 sm:h-6 sm:w-6 shrink-0 items-center justify-center rounded-full text-[11px] sm:text-xs font-bold",
                     active
-                      ? "bg-[#16A34A] text-white"
+                      ? "bg-[#15803D] text-white"
                       : done
-                        ? "bg-[#16A34A] text-white"
+                        ? "bg-[#15803D] text-white"
                         : "bg-white text-muted-foreground"
                   )}
                 >
-                  {done ? <Check className="h-3.5 w-3.5" /> : num}
+                  {done ? <Check className="h-3 w-3 sm:h-3.5 sm:w-3.5" /> : num}
                 </span>
                 <span className="truncate">{label}</span>
               </li>
@@ -348,7 +348,7 @@ export default function RequestPickupPage() {
       </div>
 
       {loadingData ? (
-        <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5 sm:gap-4">
           {Array.from({ length: 6 }).map((_, i) => (
             <Skeleton key={i} className="h-52 w-full rounded-2xl" />
           ))}
@@ -357,11 +357,11 @@ export default function RequestPickupPage() {
         <>
           {/* STEP 1: Select Active Waste Categories */}
           {step === 1 && (
-            <div className="space-y-5">
+            <div className="space-y-4 sm:space-y-5">
               <div className="flex items-center justify-between">
-                <p className="text-sm text-muted-foreground">
+                <p className="text-xs sm:text-sm text-muted-foreground">
                   Select one or more waste categories for this pickup (
-                  <strong className="text-[#0F3D2E]">
+                  <strong className="text-[#0B261E]">
                     {selectedIds.length} selected
                   </strong>
                   ).
@@ -373,7 +373,7 @@ export default function RequestPickupPage() {
                   No active waste categories are currently available.
                 </Card>
               ) : (
-                <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5 sm:gap-4">
                   {categories.map((cat) => {
                     const checked = selectedIds.includes(cat._id);
                     return (
@@ -445,18 +445,18 @@ export default function RequestPickupPage() {
                   Number(draft.estimatedWeightKg || 0) * cat.pricePerKg;
 
                 return (
-                  <Card key={cat._id}>
-                    <CardContent className="p-5 sm:p-6 space-y-4">
+                  <Card key={cat._id} className="rounded-2xl border-[#E2EAE5]">
+                    <CardContent className="p-4 sm:p-6 space-y-4">
                       <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-border">
-                        <div className="flex items-center gap-3">
+                        <div className="flex items-center gap-3 min-w-0">
                           {/* eslint-disable-next-line @next/next/no-img-element */}
                           <img
                             src={cat.image}
                             alt={cat.name}
-                            className="h-11 w-11 rounded-xl object-cover border border-border"
+                            className="h-10 w-10 sm:h-11 sm:w-11 shrink-0 rounded-xl object-cover border border-border"
                           />
-                          <div>
-                            <h3 className="font-bold text-[#0F3D2E]">
+                          <div className="min-w-0">
+                            <h3 className="font-bold text-sm sm:text-base text-[#0B261E] truncate">
                               {cat.name}
                             </h3>
                             <p className="text-xs text-muted-foreground">
@@ -469,7 +469,7 @@ export default function RequestPickupPage() {
                         </Badge>
                       </div>
 
-                      <div className="grid md:grid-cols-2 gap-5">
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5">
                         <div className="space-y-4">
                           <div className="space-y-1.5">
                             <Label htmlFor={`weight-${cat._id}`}>
@@ -612,8 +612,8 @@ export default function RequestPickupPage() {
 
           {/* STEP 4: Review & Submit */}
           {step === 4 && (
-            <div className="grid lg:grid-cols-12 gap-6">
-              <Card className="lg:col-span-8">
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-6">
+              <Card className="lg:col-span-8 min-w-0 rounded-2xl border-[#E2EAE5]">
                 <CardHeader>
                   <CardTitle className="flex items-center gap-2">
                     <ClipboardCheck className="h-5 w-5 text-[#16A34A]" />

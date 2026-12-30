@@ -54,15 +54,21 @@ export function Navbar() {
   const [activeSection, setActiveSection] = useState<string>("ecoloop-hero");
 
   const isHome = pathname === "/";
+  const hasDarkTopSection =
+    isHome || pathname === "/about" || pathname === "/services";
 
-  // Keep Navbar glassmorphic across the entire Hero section and highlight active homepage section
+  // Keep Navbar glassmorphic across the Hero section & keep mobile logo high-contrast over dark headers
   useEffect(() => {
-    if (!isHome) {
+    if (!hasDarkTopSection) {
       setOverHero(false);
       return;
     }
 
     const updateHeroState = () => {
+      if (!isHome) {
+        setOverHero(window.scrollY < 260);
+        return;
+      }
       const heroEl = document.getElementById("ecoloop-hero");
       if (!heroEl) {
         setOverHero(window.scrollY < window.innerHeight * 0.75);
@@ -92,9 +98,10 @@ export function Navbar() {
       window.removeEventListener("scroll", updateHeroState);
       window.removeEventListener("resize", updateHeroState);
     };
-  }, [isHome]);
+  }, [hasDarkTopSection, isHome]);
 
   const glassHeroMode = isHome && overHero && !mobileOpen;
+  const mobileDarkHeader = hasDarkTopSection && overHero && !mobileOpen;
 
   const user = session?.user as
     | {
@@ -348,11 +355,11 @@ export function Navbar() {
         )}
       >
         <BrandLogo
-          variant={glassHeroMode ? "light" : "dark"}
+          variant={mobileDarkHeader ? "light" : "dark"}
           size="sm"
           href="/"
           className={cn(
-            glassHeroMode &&
+            mobileDarkHeader &&
               "[filter:drop-shadow(0_1px_2px_rgba(0,0,0,0.85))_drop-shadow(0_3px_10px_rgba(0,0,0,0.55))]"
           )}
         />
@@ -368,7 +375,7 @@ export function Navbar() {
           "md:hidden fixed top-4 right-4 z-[60] inline-flex h-11 w-11 items-center justify-center rounded-full border shadow-lg transition-all duration-300 active:scale-95 cursor-pointer",
           mobileOpen
             ? "border-[#34D399]/50 bg-white/15 text-white backdrop-blur-md"
-            : isHome && overHero
+            : mobileDarkHeader
               ? "border-white/30 bg-[#061812]/55 text-white backdrop-blur-md"
               : "border-[#E2EAE5] bg-white/90 text-[#0B261E] backdrop-blur-md"
         )}

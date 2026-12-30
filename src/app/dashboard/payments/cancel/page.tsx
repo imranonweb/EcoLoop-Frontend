@@ -55,9 +55,9 @@ function PaymentCancelContent() {
   };
 
   return (
-    <div className="max-w-lg mx-auto py-10">
-      <Card>
-        <CardContent className="p-8 sm:p-10 text-center space-y-6">
+    <div className="max-w-lg mx-auto py-4 sm:py-10 min-w-0">
+      <Card className="rounded-2xl sm:rounded-3xl border-[#E2EAE5]">
+        <CardContent className="p-5 sm:p-10 text-center space-y-5 sm:space-y-6">
           <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-amber-50 text-amber-700">
             <XCircle className="h-9 w-9" />
           </div>

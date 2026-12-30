@@ -77,18 +77,18 @@ export default function CustomerRequestsPage() {
   }, [fetchRequests]);
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <h1 className="text-2xl sm:text-3xl font-bold text-[#0F3D2E]">
+    <div className="space-y-4 sm:space-y-6 min-w-0">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4">
+        <div className="min-w-0">
+          <h1 className="text-xl sm:text-3xl font-bold text-[#0B261E]">
             My Collection Requests
           </h1>
-          <p className="text-sm text-muted-foreground mt-1">
+          <p className="text-xs sm:text-sm text-muted-foreground mt-0.5 sm:mt-1">
             Track pickup approvals, confirmed schedules, verified weights, and
             recycling progress.
           </p>
         </div>
-        <Button asChild variant="emerald">
+        <Button asChild variant="emerald" size="sm" className="rounded-full h-9 px-4 self-start sm:self-auto shrink-0">
           <Link href="/dashboard/request-pickup">
             <PlusCircle className="h-4 w-4" />
             New Pickup Request
@@ -97,8 +97,8 @@ export default function CustomerRequestsPage() {
       </div>
 
       {/* Filters */}
-      <Card>
-        <CardContent className="p-4 grid sm:grid-cols-3 gap-3">
+      <Card className="rounded-2xl border-[#E2EAE5]">
+        <CardContent className="p-3.5 sm:p-4 grid grid-cols-1 sm:grid-cols-3 gap-2.5 sm:gap-3">
           <div className="relative">
             <Search className="h-4 w-4 text-muted-foreground absolute left-3.5 top-1/2 -translate-y-1/2" />
             <Input

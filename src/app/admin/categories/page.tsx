@@ -237,27 +237,27 @@ export default function AdminCategoriesPage() {
   };
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <h1 className="text-2xl sm:text-3xl font-bold text-[#0F3D2E]">
+    <div className="space-y-4 sm:space-y-6 min-w-0">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4">
+        <div className="min-w-0">
+          <h1 className="text-xl sm:text-3xl font-bold text-[#0B261E]">
             Manage Waste Categories
           </h1>
-          <p className="text-sm text-muted-foreground mt-1">
+          <p className="text-xs sm:text-sm text-muted-foreground mt-0.5 sm:mt-1">
             Configure waste streams, per-kilogram collection pricing, and
             accepted item examples shown across the public site and pickup form.
           </p>
         </div>
-        <Button onClick={openCreateModal} variant="emerald">
+        <Button onClick={openCreateModal} variant="emerald" size="sm" className="rounded-full h-9 px-4 self-start sm:self-auto shrink-0">
           <Plus className="h-4 w-4" />
           Add Category
         </Button>
       </div>
 
       {/* Search & Status Filters */}
-      <Card>
-        <CardContent className="p-4 flex flex-col sm:flex-row gap-3 items-stretch sm:items-center justify-between">
-          <div className="relative flex-1 max-w-md">
+      <Card className="rounded-2xl border-[#E2EAE5]">
+        <CardContent className="p-3.5 sm:p-4 flex flex-col sm:flex-row gap-2.5 sm:gap-3 items-stretch sm:items-center justify-between">
+          <div className="relative flex-1 max-w-md min-w-0">
             <Search className="h-4 w-4 text-muted-foreground absolute left-3.5 top-1/2 -translate-y-1/2" />
             <Input
               value={search}
@@ -270,7 +270,7 @@ export default function AdminCategoriesPage() {
             />
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
             {(["all", "active", "inactive"] as const).map((status) => (
               <Button
                 key={status}
@@ -281,7 +281,7 @@ export default function AdminCategoriesPage() {
                   setStatusFilter(status);
                   setPage(1);
                 }}
-                className="capitalize"
+                className="capitalize rounded-full h-8 px-3 text-xs"
               >
                 {status}
               </Button>
@@ -436,7 +436,7 @@ export default function AdminCategoriesPage() {
 
       {/* Create / Edit Modal */}
       <Dialog open={modalOpen} onOpenChange={setModalOpen}>
-        <DialogContent className="max-w-lg">
+        <DialogContent className="w-[calc(100vw-1.5rem)] max-w-lg max-h-[90vh] overflow-y-auto rounded-2xl">
           <DialogHeader>
             <DialogTitle>
               {editingCategory ? "Edit Waste Category" : "Create Waste Category"}
@@ -567,7 +567,7 @@ export default function AdminCategoriesPage() {
         open={Boolean(detailsCategory)}
         onOpenChange={(open) => !open && setDetailsCategory(null)}
       >
-        <DialogContent className="max-w-md">
+        <DialogContent className="w-[calc(100vw-1.5rem)] max-w-md max-h-[90vh] overflow-y-auto rounded-2xl">
           {detailsCategory && (
             <>
               <DialogHeader>

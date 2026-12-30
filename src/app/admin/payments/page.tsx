@@ -67,20 +67,20 @@ export default function AdminPaymentsPage() {
   }, [fetchPayments]);
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4 sm:space-y-6 min-w-0">
       <div>
-        <h1 className="text-2xl sm:text-3xl font-bold text-[#0F3D2E]">
+        <h1 className="text-xl sm:text-3xl font-bold text-[#0B261E]">
           Platform Payments Log
         </h1>
-        <p className="text-sm text-muted-foreground mt-1">
+        <p className="text-xs sm:text-sm text-muted-foreground mt-0.5 sm:mt-1">
           Audit all Stripe Checkout transactions, verification states, and
           collection revenue across the platform.
         </p>
       </div>
 
-      <Card>
-        <CardContent className="p-4 flex flex-col sm:flex-row gap-3 items-stretch sm:items-center justify-between">
-          <div className="relative flex-1 max-w-md">
+      <Card className="rounded-2xl border-[#E2EAE5]">
+        <CardContent className="p-3.5 sm:p-4 flex flex-col sm:flex-row gap-2.5 sm:gap-3 items-stretch sm:items-center justify-between">
+          <div className="relative flex-1 max-w-md min-w-0">
             <Search className="h-4 w-4 text-muted-foreground absolute left-3.5 top-1/2 -translate-y-1/2" />
             <Input
               value={search}
@@ -93,12 +93,13 @@ export default function AdminPaymentsPage() {
             />
           </div>
 
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
             {(["all", "PAID", "PENDING", "FAILED"] as const).map((opt) => (
               <Button
                 key={opt}
                 type="button"
                 size="sm"
+                className="rounded-full h-8 px-3 text-xs"
                 variant={status === opt ? "default" : "outline"}
                 onClick={() => {
                   setStatus(opt);
@@ -211,7 +212,7 @@ export default function AdminPaymentsPage() {
         open={Boolean(selected)}
         onOpenChange={(open) => !open && setSelected(null)}
       >
-        <DialogContent className="max-w-md">
+        <DialogContent className="w-[calc(100vw-1.5rem)] max-w-md rounded-2xl">
           {selected && (
             <>
               <DialogHeader>

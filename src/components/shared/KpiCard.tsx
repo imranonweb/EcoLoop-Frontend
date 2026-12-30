@@ -45,31 +45,31 @@ export function KpiCard({
           : isInteractive && "hover:border-[#15803D]/40"
       )}
     >
-      <CardContent className="p-5 flex items-start justify-between gap-3 h-full">
-        <div className="space-y-1.5 min-w-0">
-          <p className="text-[11px] font-semibold uppercase tracking-wider text-[#4B6358] truncate">
+      <CardContent className="p-3.5 sm:p-5 flex items-start justify-between gap-2 sm:gap-3 h-full min-w-0">
+        <div className="space-y-1 sm:space-y-1.5 min-w-0 flex-1">
+          <p className="text-[10px] sm:text-[11px] font-semibold uppercase tracking-wider text-[#4B6358] truncate">
             {label}
           </p>
-          <div className="font-heading text-2xl sm:text-3xl font-bold text-[#0B261E] tabular-nums truncate">
+          <div className="font-heading text-xl sm:text-3xl font-bold text-[#0B261E] tabular-nums truncate">
             {value}
           </div>
           {subtitle && (
-            <p className="text-xs text-[#4B6358] truncate">{subtitle}</p>
+            <p className="text-[11px] sm:text-xs text-[#4B6358] truncate">{subtitle}</p>
           )}
           {hint && (
-            <p className="text-[11px] font-medium text-[#15803D] pt-0.5">
+            <p className="text-[10px] sm:text-[11px] font-medium text-[#15803D] pt-0.5 truncate">
               {hint}
             </p>
           )}
         </div>
         <span
           className={cn(
-            "flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl transition-transform duration-200",
+            "flex h-8 w-8 sm:h-11 sm:w-11 shrink-0 items-center justify-center rounded-xl sm:rounded-2xl transition-transform duration-200",
             isInteractive && "group-hover:scale-105",
             TONE_STYLES[tone]
           )}
         >
-          <Icon className="h-5 w-5" />
+          <Icon className="h-4 w-4 sm:h-5 sm:w-5" />
         </span>
       </CardContent>
     </Card>

@@ -167,16 +167,16 @@ export function AdminDashboardClient({ userName }: { userName: string }) {
 
   if (loading) {
     return (
-      <div className="space-y-6">
-        <Skeleton className="h-10 w-80 rounded-xl" />
-        <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+      <div className="space-y-4 sm:space-y-6">
+        <Skeleton className="h-9 w-56 sm:w-80 rounded-xl" />
+        <div className="grid grid-cols-2 lg:grid-cols-3 gap-2.5 sm:gap-4">
           {Array.from({ length: 9 }).map((_, i) => (
-            <Skeleton key={i} className="h-28 rounded-2xl" />
+            <Skeleton key={i} className="h-24 sm:h-28 rounded-2xl" />
           ))}
         </div>
-        <div className="grid lg:grid-cols-2 gap-5">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-5">
           {Array.from({ length: 4 }).map((_, i) => (
-            <Skeleton key={i} className="h-72 rounded-3xl" />
+            <Skeleton key={i} className="h-64 sm:h-72 rounded-2xl sm:rounded-3xl" />
           ))}
         </div>
       </div>
@@ -184,37 +184,36 @@ export function AdminDashboardClient({ userName }: { userName: string }) {
   }
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <h1 className="text-2xl sm:text-3xl font-bold text-[#0B261E]">
+    <div className="space-y-4 sm:space-y-6 min-w-0">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4">
+        <div className="min-w-0">
+          <h1 className="text-xl sm:text-3xl font-bold text-[#0B261E] truncate">
             Admin Command Workspace
           </h1>
-          <p className="text-sm text-[#4B6358] mt-1">
-            Welcome back, {userName}. Click KPI cards to manage operations or
-            switch analytical lenses below.
+          <p className="text-xs sm:text-sm text-[#4B6358] mt-0.5 sm:mt-1">
+            Welcome back, {userName}. Tap KPI cards or switch analytical lenses below.
           </p>
         </div>
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2 shrink-0">
           <Button
             type="button"
             variant="outline"
             size="sm"
-            className="rounded-full"
+            className="rounded-full h-8.5 sm:h-9 text-xs sm:text-sm"
             disabled={refreshing}
             onClick={() => loadAnalytics(true)}
           >
             <RefreshCw className={cn("h-3.5 w-3.5", refreshing && "animate-spin")} />
             Refresh
           </Button>
-          <Button asChild variant="emerald" size="sm" className="rounded-full px-4">
+          <Button asChild variant="emerald" size="sm" className="rounded-full h-8.5 sm:h-9 px-3.5 sm:px-4 text-xs sm:text-sm">
             <Link href="/admin/requests">Manage Requests</Link>
           </Button>
         </div>
       </div>
 
       {/* Quick Master-Data Command Strip */}
-      <div className="flex flex-wrap gap-2">
+      <div className="flex flex-wrap gap-1.5 sm:gap-2">
         {[
           { label: "Categories", href: "/admin/categories", icon: FolderKanban },
           { label: "Service Areas", href: "/admin/areas", icon: MapPin },
@@ -227,17 +226,17 @@ export function AdminDashboardClient({ userName }: { userName: string }) {
             <Link
               key={item.href}
               href={item.href}
-              className="inline-flex items-center gap-2 rounded-full border border-[#E2EAE5] bg-white px-4 py-2 text-xs font-semibold text-[#0B261E] hover:border-[#15803D]/50 hover:bg-[#ECFDF5] hover:text-[#15803D] transition-colors shadow-2xs"
+              className="inline-flex items-center gap-1.5 sm:gap-2 rounded-full border border-[#E2EAE5] bg-white px-3 py-1.5 sm:px-4 sm:py-2 text-[11px] sm:text-xs font-semibold text-[#0B261E] hover:border-[#15803D]/50 hover:bg-[#ECFDF5] hover:text-[#15803D] transition-colors shadow-2xs"
             >
-              <Icon className="h-3.5 w-3.5 text-[#15803D]" />
+              <Icon className="h-3.5 w-3.5 text-[#15803D] shrink-0" />
               {item.label}
             </Link>
           );
         })}
       </div>
 
-      {/* 9 Interactive Admin Bento KPI Cards */}
-      <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+      {/* 9 Interactive Admin Bento KPI Cards (2-col balanced mobile grid, 9th card spans full width on mobile) */}
+      <div className="grid grid-cols-2 lg:grid-cols-3 gap-2.5 sm:gap-4 [&>*:last-child]:col-span-2 lg:[&>*:last-child]:col-span-1">
         <KpiCard
           label="Total Customers"
           value={<AnimatedCounter value={s.totalCustomers} />}
@@ -327,21 +326,20 @@ export function AdminDashboardClient({ userName }: { userName: string }) {
       </div>
 
       {/* Live Pending & Recent Requests Queue */}
-      <Card className="rounded-3xl border-[#E2EAE5]">
-        <CardHeader className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div>
-            <CardTitle className="flex items-center gap-2">
+      <Card className="rounded-2xl sm:rounded-3xl border-[#E2EAE5] min-w-0">
+        <CardHeader className="p-4 sm:p-6 pb-3 sm:pb-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-3">
+          <div className="min-w-0">
+            <CardTitle className="flex flex-wrap items-center gap-2 text-base sm:text-lg">
               Recent &amp; Pending Requests
               {s.pendingRequests > 0 && (
-                <Badge variant="amber">{s.pendingRequests} awaiting assignment</Badge>
+                <Badge variant="amber">{s.pendingRequests} awaiting</Badge>
               )}
             </CardTitle>
-            <CardDescription>
-              Approve newly submitted customer requests and assign them to an
-              active Operator so they appear in the Operator&apos;s dashboard.
+            <CardDescription className="text-xs sm:text-sm">
+              Approve newly submitted requests and assign an active Operator.
             </CardDescription>
           </div>
-          <Button asChild variant="outline" size="sm" className="rounded-full shrink-0">
+          <Button asChild variant="outline" size="sm" className="rounded-full shrink-0 self-start sm:self-auto">
             <Link href={s.pendingRequests > 0 ? "/admin/requests?status=REQUESTED" : "/admin/requests"}>
               Manage Queue
               <ArrowRight className="h-3.5 w-3.5" />
@@ -445,22 +443,22 @@ export function AdminDashboardClient({ userName }: { userName: string }) {
       </div>
 
       {/* Recycling Center Performance Bento Table */}
-      <Card className="rounded-3xl border-[#E2EAE5]">
-        <CardHeader className="flex flex-row items-center justify-between">
-          <div>
-            <CardTitle className="flex items-center gap-2">
-              <Factory className="h-5 w-5 text-[#15803D]" />
+      <Card className="rounded-2xl sm:rounded-3xl border-[#E2EAE5] min-w-0">
+        <CardHeader className="p-4 sm:p-6 pb-3 sm:pb-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+          <div className="min-w-0">
+            <CardTitle className="flex items-center gap-2 text-base sm:text-lg">
+              <Factory className="h-4.5 w-4.5 sm:h-5 sm:w-5 text-[#15803D] shrink-0" />
               Recycling Center Performance
             </CardTitle>
-            <CardDescription>
+            <CardDescription className="text-xs sm:text-sm">
               Material recovery volume and efficiency across partner facilities.
             </CardDescription>
           </div>
-          <Button asChild variant="outline" size="sm" className="rounded-full">
+          <Button asChild variant="outline" size="sm" className="rounded-full self-start sm:self-auto shrink-0">
             <Link href="/admin/recycling-centers">Manage Centers</Link>
           </Button>
         </CardHeader>
-        <CardContent>
+        <CardContent className="p-4 sm:p-6 pt-0 sm:pt-0">
           {!data?.recyclingCenterPerformance?.length ? (
             <p className="py-10 text-center text-xs text-[#4B6358]">
               Facility performance metrics appear once Operators assign sorted

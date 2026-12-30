@@ -146,18 +146,18 @@ export default function CustomerRequestDetailsPage() {
   );
 
   return (
-    <div className="max-w-5xl mx-auto space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div className="space-y-1">
+    <div className="max-w-5xl mx-auto space-y-4 sm:space-y-6 min-w-0">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4">
+        <div className="space-y-1 min-w-0">
           <Link
             href="/dashboard/requests"
-            className="inline-flex items-center gap-1.5 text-xs font-semibold text-muted-foreground hover:text-[#0F3D2E]"
+            className="inline-flex items-center gap-1.5 text-xs font-semibold text-muted-foreground hover:text-[#0B261E]"
           >
             <ArrowLeft className="h-3.5 w-3.5" />
             Back to My Requests
           </Link>
-          <div className="flex flex-wrap items-center gap-2.5">
-            <h1 className="text-2xl sm:text-3xl font-bold text-[#0F3D2E]">
+          <div className="flex flex-wrap items-center gap-2">
+            <h1 className="text-xl sm:text-3xl font-bold text-[#0B261E]">
               {request.requestNumber}
             </h1>
             <RequestStatusBadge status={request.requestStatus} />
@@ -165,7 +165,7 @@ export default function CustomerRequestDetailsPage() {
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2.5">
+        <div className="flex flex-wrap items-center gap-2 shrink-0">
           {canPay && (
             <Button
               type="button"
@@ -211,9 +211,9 @@ export default function CustomerRequestDetailsPage() {
       </Card>
 
       {/* Info Summary Grid */}
-      <div className="grid md:grid-cols-3 gap-4">
-        <Card>
-          <CardContent className="p-5 space-y-2">
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-3 sm:gap-4">
+        <Card className="rounded-2xl border-[#E2EAE5] min-w-0">
+          <CardContent className="p-4 sm:p-5 space-y-1.5 sm:space-y-2">
             <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
               <MapPin className="h-3.5 w-3.5 text-[#16A34A]" />
               Pickup Location
@@ -327,8 +327,8 @@ export default function CustomerRequestDetailsPage() {
             </table>
           </div>
 
-          <div className="flex flex-col sm:flex-row justify-end gap-6 pt-3 border-t border-border text-sm">
-            <div className="text-right">
+          <div className="flex flex-row justify-between sm:justify-end gap-4 sm:gap-6 pt-3 border-t border-border text-sm">
+            <div className="text-left sm:text-right">
               <p className="text-xs text-muted-foreground">Estimated Fee</p>
               <p className="font-bold text-foreground">
                 {formatCurrency(request.estimatedFee)}
@@ -338,7 +338,7 @@ export default function CustomerRequestDetailsPage() {
               <p className="text-xs text-muted-foreground">
                 Final Verified Fee
               </p>
-              <p className="text-lg font-extrabold text-[#16A34A]">
+              <p className="text-base sm:text-lg font-extrabold text-[#15803D]">
                 {request.finalFee !== null && request.finalFee !== undefined
                   ? formatCurrency(request.finalFee)
                   : "Pending weighing"}

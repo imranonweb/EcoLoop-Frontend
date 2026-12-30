@@ -81,9 +81,9 @@ function PaymentSuccessContent() {
   };
 
   return (
-    <div className="max-w-xl mx-auto py-8">
-      <Card>
-        <CardContent className="p-8 sm:p-10 text-center space-y-6">
+    <div className="max-w-xl mx-auto py-4 sm:py-8 min-w-0">
+      <Card className="rounded-2xl sm:rounded-3xl border-[#E2EAE5]">
+        <CardContent className="p-5 sm:p-10 text-center space-y-5 sm:space-y-6">
           {status === "verifying" && (
             <>
               <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-emerald-50 text-[#0F3D2E]">

@@ -133,7 +133,7 @@ function LoginFormContent() {
   };
 
   return (
-    <div className="min-h-screen grid lg:grid-cols-12 bg-[#F6F8F7]">
+    <div className="min-h-screen grid grid-cols-1 lg:grid-cols-12 bg-[#F6F8F7] overflow-x-hidden">
       {/* Left Brand Panel */}
       <aside className="hidden lg:flex lg:col-span-5 bg-[#0B261E] text-white p-10 xl:p-14 flex-col justify-between relative overflow-hidden">
         <div
@@ -182,21 +182,21 @@ function LoginFormContent() {
       </aside>
 
       {/* Right Sign-In Form */}
-      <main className="lg:col-span-7 flex flex-col justify-center items-center p-5 sm:p-10 bg-[#F6F8F7]">
-        <div className="w-full max-w-md space-y-6">
+      <main className="lg:col-span-7 flex flex-col justify-center items-center px-3.5 py-6 sm:p-10 bg-[#F6F8F7] min-w-0 w-full">
+        <div className="w-full max-w-md space-y-4 sm:space-y-6 min-w-0">
           <div className="lg:hidden flex justify-center">
-            <BrandLogo size="lg" />
+            <BrandLogo size="md" />
           </div>
 
-          <div className="rounded-3xl border border-[#E2EAE5] bg-white p-7 sm:p-9 shadow-[0_12px_40px_-12px_rgba(11,38,30,0.08)] space-y-6">
-            <div className="space-y-1.5 text-center sm:text-left">
-              <span className="inline-flex rounded-full bg-[#ECFDF5] border border-[#BBF7D0] px-3 py-0.5 text-[11px] font-semibold uppercase tracking-wider text-[#15803D]">
+          <div className="rounded-2xl sm:rounded-3xl border border-[#E2EAE5] bg-white p-5 sm:p-9 shadow-[0_12px_40px_-12px_rgba(11,38,30,0.08)] space-y-4 sm:space-y-6 w-full min-w-0">
+            <div className="space-y-1 sm:space-y-1.5 text-center sm:text-left">
+              <span className="inline-flex rounded-full bg-[#ECFDF5] border border-[#BBF7D0] px-2.5 sm:px-3 py-0.5 text-[10px] sm:text-[11px] font-semibold uppercase tracking-wider text-[#15803D]">
                 Welcome Back
               </span>
-              <h2 className="font-heading text-3xl font-medium text-[#0B261E] pt-1">
+              <h2 className="font-heading text-2xl sm:text-3xl font-medium text-[#0B261E] pt-0.5 sm:pt-1">
                 Sign in to EcoLoop
               </h2>
-              <p className="text-sm text-[#4B6358]">
+              <p className="text-xs sm:text-sm text-[#4B6358]">
                 Access your Customer, Operator, or Admin dashboard.
               </p>
             </div>
@@ -214,7 +214,7 @@ function LoginFormContent() {
               type="button"
               variant="outline"
               size="lg"
-              className="w-full h-12 rounded-xl border-[#D2DFD8] bg-white text-[#0B261E] font-semibold hover:bg-[#F6F8F7]"
+              className="w-full h-10.5 sm:h-12 rounded-xl border-[#D2DFD8] bg-white text-xs sm:text-sm text-[#0B261E] font-semibold hover:bg-[#F6F8F7]"
               disabled={googleLoading || isSubmitting}
               onClick={handleGoogleSignIn}
             >
@@ -227,17 +227,17 @@ function LoginFormContent() {
             </Button>
 
             {/* Clean, single-line, seamless divider */}
-            <div className="flex items-center gap-3">
+            <div className="flex items-center gap-2.5 sm:gap-3">
               <span className="h-px flex-1 bg-[#E2EAE5]" />
-              <span className="shrink-0 whitespace-nowrap text-xs font-medium uppercase tracking-wider text-[#4B6358]">
+              <span className="shrink-0 whitespace-nowrap text-[10.5px] sm:text-xs font-medium uppercase tracking-wider text-[#4B6358]">
                 or continue with email
               </span>
               <span className="h-px flex-1 bg-[#E2EAE5]" />
             </div>
 
-            <form onSubmit={handleSubmit(onSubmit)} className="space-y-4" noValidate>
+            <form onSubmit={handleSubmit(onSubmit)} className="space-y-3.5 sm:space-y-4" noValidate>
               <div className="space-y-1.5">
-                <Label htmlFor="email" className="text-[#0B261E] font-medium">
+                <Label htmlFor="email" className="text-xs sm:text-sm text-[#0B261E] font-medium">
                   Email Address
                 </Label>
                 <Input
@@ -245,7 +245,7 @@ function LoginFormContent() {
                   type="email"
                   autoComplete="email"
                   placeholder="you@example.com"
-                  className="h-11 rounded-xl bg-[#F6F8F7]/60 border-[#D2DFD8] focus:bg-white"
+                  className="h-10 sm:h-11 rounded-xl bg-[#F6F8F7]/60 border-[#D2DFD8] focus:bg-white text-sm"
                   {...register("email")}
                 />
                 {errors.email && (
@@ -254,7 +254,7 @@ function LoginFormContent() {
               </div>
 
               <div className="space-y-1.5">
-                <Label htmlFor="password" className="text-[#0B261E] font-medium">
+                <Label htmlFor="password" className="text-xs sm:text-sm text-[#0B261E] font-medium">
                   Password
                 </Label>
                 <div className="relative">
@@ -263,7 +263,7 @@ function LoginFormContent() {
                     type={showPassword ? "text" : "password"}
                     autoComplete="current-password"
                     placeholder="Enter your password"
-                    className="h-11 rounded-xl pr-11 bg-[#F6F8F7]/60 border-[#D2DFD8] focus:bg-white"
+                    className="h-10 sm:h-11 rounded-xl pr-11 bg-[#F6F8F7]/60 border-[#D2DFD8] focus:bg-white text-sm"
                     {...register("password")}
                   />
                   <button
@@ -288,7 +288,7 @@ function LoginFormContent() {
                 type="submit"
                 size="lg"
                 variant="emerald"
-                className="w-full h-12 rounded-full font-semibold mt-1"
+                className="w-full h-10.5 sm:h-12 rounded-full text-sm font-semibold mt-1"
                 disabled={isSubmitting || googleLoading}
               >
                 {isSubmitting ? (
@@ -302,7 +302,7 @@ function LoginFormContent() {
               </Button>
             </form>
 
-            <p className="text-center text-sm text-[#4B6358]">
+            <p className="text-center text-xs sm:text-sm text-[#4B6358]">
               New to EcoLoop?{" "}
               <Link
                 href="/register"

@@ -150,49 +150,48 @@ export function OperatorDashboardClient({ userName }: { userName: string }) {
 
   if (loading) {
     return (
-      <div className="space-y-6">
-        <Skeleton className="h-10 w-72 rounded-xl" />
-        <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+      <div className="space-y-4 sm:space-y-6">
+        <Skeleton className="h-9 w-56 sm:w-72 rounded-xl" />
+        <div className="grid grid-cols-2 lg:grid-cols-3 gap-2.5 sm:gap-4">
           {Array.from({ length: 6 }).map((_, i) => (
-            <Skeleton key={i} className="h-28 rounded-2xl" />
+            <Skeleton key={i} className="h-24 sm:h-28 rounded-2xl" />
           ))}
         </div>
-        <div className="grid lg:grid-cols-2 gap-5">
-          <Skeleton className="h-72 rounded-3xl" />
-          <Skeleton className="h-72 rounded-3xl" />
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-5">
+          <Skeleton className="h-64 sm:h-72 rounded-2xl sm:rounded-3xl" />
+          <Skeleton className="h-64 sm:h-72 rounded-2xl sm:rounded-3xl" />
         </div>
       </div>
     );
   }
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <h1 className="text-2xl sm:text-3xl font-bold text-[#0B261E]">
+    <div className="space-y-4 sm:space-y-6 min-w-0">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4">
+        <div className="min-w-0">
+          <h1 className="text-xl sm:text-3xl font-bold text-[#0B261E] truncate">
             Operator Dispatch — {userName}
           </h1>
-          <p className="text-sm text-[#4B6358] mt-1">
-            Click any KPI tile or dispatch tab to filter your live pickup queue
-            and jump directly to your next field action.
+          <p className="text-xs sm:text-sm text-[#4B6358] mt-0.5 sm:mt-1">
+            Tap any KPI tile or dispatch tab to filter your live pickup queue.
           </p>
         </div>
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2 shrink-0">
           <Button
             type="button"
             variant="outline"
             size="sm"
-            className="rounded-full"
+            className="rounded-full h-8.5 sm:h-9 text-xs sm:text-sm"
             disabled={refreshing}
             onClick={() => loadAnalytics(true)}
           >
             <RefreshCw className={cn("h-3.5 w-3.5", refreshing && "animate-spin")} />
             Refresh
           </Button>
-          <Button asChild variant="outline" size="sm" className="rounded-full">
+          <Button asChild variant="outline" size="sm" className="rounded-full h-8.5 sm:h-9 text-xs sm:text-sm">
             <Link href="/operator/recycling">Sorting &amp; Recycling</Link>
           </Button>
-          <Button asChild variant="emerald" size="sm" className="rounded-full px-4">
+          <Button asChild variant="emerald" size="sm" className="rounded-full h-8.5 sm:h-9 px-3.5 sm:px-4 text-xs sm:text-sm">
             <Link href="/operator/requests">
               All Assigned
               <ArrowRight className="h-3.5 w-3.5" />
@@ -202,7 +201,7 @@ export function OperatorDashboardClient({ userName }: { userName: string }) {
       </div>
 
       {/* 6 Interactive Bento KPI Tiles */}
-      <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+      <div className="grid grid-cols-2 lg:grid-cols-3 gap-2.5 sm:gap-4">
         <KpiCard
           label="Total Assigned Requests"
           value={<AnimatedCounter value={s.totalAssignedRequests} />}
@@ -278,13 +277,12 @@ export function OperatorDashboardClient({ userName }: { userName: string }) {
       </div>
 
       {/* Live Actionable Dispatch Queue */}
-      <Card className="rounded-3xl border-[#E2EAE5]">
-        <CardHeader className="flex flex-col md:flex-row md:items-center justify-between gap-3">
-          <div>
-            <CardTitle>Active Dispatch Queue</CardTitle>
-            <CardDescription>
-              Filter by stage and jump straight to scheduling, weighing, or
-              sorting.
+      <Card className="rounded-2xl sm:rounded-3xl border-[#E2EAE5] min-w-0">
+        <CardHeader className="p-4 sm:p-6 pb-3 sm:pb-4 flex flex-col md:flex-row md:items-center justify-between gap-3">
+          <div className="min-w-0">
+            <CardTitle className="text-base sm:text-lg">Active Dispatch Queue</CardTitle>
+            <CardDescription className="text-xs sm:text-sm">
+              Filter by stage and jump straight to scheduling, weighing, or sorting.
             </CardDescription>
           </div>
           <div className="flex flex-wrap gap-1.5">

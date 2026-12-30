@@ -113,7 +113,12 @@ export function HeroSection({
   const [activeIndex, setActiveIndex] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
   const [reducedMotion, setReducedMotion] = useState(false);
-  const pointerStartXRef = useRef<number | null>(null);
+  const [dragOffsetPx, setDragOffsetPx] = useState(0);
+  const [isDragging, setIsDragging] = useState(false);
+
+  const swipeStartRef = useRef<{ x: number; y: number } | null>(null);
+  const swipeAxisRef = useRef<"x" | "y" | null>(null);
+  const activePointerIdRef = useRef<number | null>(null);
 
   const slideCount = HERO_SLIDES.length;
 
@@ -136,26 +141,106 @@ export function HeroSection({
   }, []);
 
   useEffect(() => {
-    if (isPaused || reducedMotion) return;
+    if (isPaused || isDragging || reducedMotion) return;
     const id = window.setInterval(() => {
       setActiveIndex((prev) => (prev + 1) % slideCount);
     }, AUTOPLAY_DELAY_MS);
     return () => window.clearInterval(id);
-  }, [isPaused, reducedMotion, slideCount]);
+  }, [isPaused, isDragging, reducedMotion, slideCount]);
 
-  const handlePointerDown = (e: React.PointerEvent<HTMLElement>) => {
+  const finishSwipe = useCallback(
+    (deltaX: number) => {
+      const threshold = 40;
+      if (Math.abs(deltaX) >= threshold) {
+        if (deltaX < 0) goNext();
+        else goPrev();
+      }
+      swipeStartRef.current = null;
+      swipeAxisRef.current = null;
+      activePointerIdRef.current = null;
+      setIsDragging(false);
+      setDragOffsetPx(0);
+    },
+    [goNext, goPrev]
+  );
+
+  // Native Touch Handlers (rock-solid on iOS Safari & Android Chrome)
+  const handleTouchStart = (e: React.TouchEvent<HTMLElement>) => {
     if ((e.target as HTMLElement).closest("a, button")) return;
-    pointerStartXRef.current = e.clientX;
+    const touch = e.touches[0];
+    if (!touch) return;
+    swipeStartRef.current = { x: touch.clientX, y: touch.clientY };
+    swipeAxisRef.current = null;
+    setIsDragging(true);
+    setDragOffsetPx(0);
+  };
+
+  const handleTouchMove = (e: React.TouchEvent<HTMLElement>) => {
+    if (!swipeStartRef.current) return;
+    const touch = e.touches[0];
+    if (!touch) return;
+    const dx = touch.clientX - swipeStartRef.current.x;
+    const dy = touch.clientY - swipeStartRef.current.y;
+
+    // Lock gesture axis once the finger moves 8px so vertical scrolling stays smooth
+    if (!swipeAxisRef.current && (Math.abs(dx) > 8 || Math.abs(dy) > 8)) {
+      swipeAxisRef.current = Math.abs(dx) > Math.abs(dy) ? "x" : "y";
+    }
+
+    if (swipeAxisRef.current === "x") {
+      // Soft edge resistance on first/last slide while dragging
+      const isEdgePull =
+        (activeIndex === 0 && dx > 0) ||
+        (activeIndex === slideCount - 1 && dx < 0);
+      setDragOffsetPx(isEdgePull ? dx * 0.35 : dx);
+    } else if (swipeAxisRef.current === "y") {
+      // User is scrolling vertically — cancel horizontal drag immediately
+      setDragOffsetPx(0);
+    }
+  };
+
+  const handleTouchEnd = (e: React.TouchEvent<HTMLElement>) => {
+    if (!swipeStartRef.current) return;
+    const touch = e.changedTouches[0];
+    const dx = touch ? touch.clientX - swipeStartRef.current.x : 0;
+    if (swipeAxisRef.current === "x") {
+      finishSwipe(dx);
+    } else {
+      finishSwipe(0);
+    }
+  };
+
+  const handleTouchCancel = () => {
+    finishSwipe(0);
+  };
+
+  // Mouse / Trackpad Pointer Handlers (desktop drag support, skips touch to avoid double-fire)
+  const handlePointerDown = (e: React.PointerEvent<HTMLElement>) => {
+    if (e.pointerType === "touch") return;
+    if ((e.target as HTMLElement).closest("a, button")) return;
+    activePointerIdRef.current = e.pointerId;
+    swipeStartRef.current = { x: e.clientX, y: e.clientY };
+    swipeAxisRef.current = null;
+    setIsDragging(true);
+    setDragOffsetPx(0);
+  };
+
+  const handlePointerMove = (e: React.PointerEvent<HTMLElement>) => {
+    if (e.pointerType === "touch") return;
+    if (!swipeStartRef.current || activePointerIdRef.current !== e.pointerId) return;
+    const dx = e.clientX - swipeStartRef.current.x;
+    setDragOffsetPx(dx);
   };
 
   const handlePointerUp = (e: React.PointerEvent<HTMLElement>) => {
-    if (pointerStartXRef.current === null) return;
-    const dx = e.clientX - pointerStartXRef.current;
-    pointerStartXRef.current = null;
-    if (Math.abs(dx) >= 48) {
-      if (dx < 0) goNext();
-      else goPrev();
-    }
+    if (e.pointerType === "touch") return;
+    if (!swipeStartRef.current || activePointerIdRef.current !== e.pointerId) return;
+    const dx = e.clientX - swipeStartRef.current.x;
+    finishSwipe(dx);
+  };
+
+  const handlePointerCancel = () => {
+    finishSwipe(0);
   };
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLElement>) => {
@@ -197,17 +282,27 @@ export function HeroSection({
       onFocus={() => setIsPaused(true)}
       onBlur={() => setIsPaused(false)}
       onKeyDown={handleKeyDown}
+      onTouchStart={handleTouchStart}
+      onTouchMove={handleTouchMove}
+      onTouchEnd={handleTouchEnd}
+      onTouchCancel={handleTouchCancel}
       onPointerDown={handlePointerDown}
+      onPointerMove={handlePointerMove}
       onPointerUp={handlePointerUp}
-      className="relative h-[100svh] min-h-[640px] w-full overflow-hidden bg-zinc-950 text-white outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#34D399] select-none"
+      onPointerCancel={handlePointerCancel}
+      className="relative h-[100svh] min-h-[640px] w-full overflow-hidden bg-zinc-950 text-white outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#34D399] select-none touch-pan-y cursor-grab active:cursor-grabbing"
     >
       {/* Horizontal 4-Slide Track */}
       <div
         className={cn(
           "flex h-full w-full ease-out",
-          reducedMotion ? "transition-none" : "transition-transform duration-700"
+          reducedMotion || isDragging
+            ? "transition-none"
+            : "transition-transform duration-700"
         )}
-        style={{ transform: `translateX(-${activeIndex * 100}%)` }}
+        style={{
+          transform: `translate3d(calc(-${activeIndex * 100}% + ${dragOffsetPx}px), 0, 0)`,
+        }}
       >
         {HERO_SLIDES.map((slide, idx) => {
           const isActive = idx === activeIndex;

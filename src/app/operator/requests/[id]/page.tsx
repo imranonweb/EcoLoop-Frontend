@@ -240,18 +240,18 @@ export default function OperatorRequestManagePage() {
   }, 0);
 
   return (
-    <div className="max-w-5xl mx-auto space-y-6">
+    <div className="max-w-5xl mx-auto space-y-4 sm:space-y-6 min-w-0">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div className="space-y-1">
+        <div className="space-y-1 min-w-0">
           <Link
             href="/operator/requests"
-            className="inline-flex items-center gap-1.5 text-xs font-semibold text-muted-foreground hover:text-[#0F3D2E]"
+            className="inline-flex items-center gap-1.5 text-xs font-semibold text-muted-foreground hover:text-[#0B261E]"
           >
             <ArrowLeft className="h-3.5 w-3.5" />
             Back to Assigned Requests
           </Link>
-          <div className="flex flex-wrap items-center gap-2.5">
-            <h1 className="text-2xl sm:text-3xl font-bold text-[#0F3D2E]">
+          <div className="flex flex-wrap items-center gap-2">
+            <h1 className="text-xl sm:text-3xl font-bold text-[#0B261E]">
               {request.requestNumber}
             </h1>
             <RequestStatusBadge status={request.requestStatus} />
@@ -260,7 +260,7 @@ export default function OperatorRequestManagePage() {
         </div>
 
         {request.requestStatus === "PAID" && (
-          <Button asChild variant="emerald">
+          <Button asChild variant="emerald" size="sm" className="rounded-full self-start sm:self-auto">
             <Link href="/operator/recycling">
               <Recycle className="h-4 w-4" />
               Proceed to Sorting &amp; Recycling
@@ -269,8 +269,8 @@ export default function OperatorRequestManagePage() {
         )}
       </div>
 
-      <Card>
-        <CardContent className="p-5">
+      <Card className="rounded-2xl border-[#E2EAE5]">
+        <CardContent className="p-4 sm:p-5">
           <RequestTimeline
             status={request.requestStatus}
             rejectionReason={request.rejectionReason}
@@ -279,7 +279,7 @@ export default function OperatorRequestManagePage() {
       </Card>
 
       {/* Step 1: Request Information */}
-      <div className="grid md:grid-cols-2 gap-4">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5 sm:gap-4">
         <Card>
           <CardHeader className="pb-2">
             <CardTitle className="text-base flex items-center gap-2">
@@ -332,7 +332,7 @@ export default function OperatorRequestManagePage() {
           <CardContent>
             <form
               onSubmit={handleConfirmSchedule}
-              className="grid sm:grid-cols-3 gap-4 items-end"
+              className="grid grid-cols-1 sm:grid-cols-3 gap-3.5 sm:gap-4 items-end"
             >
               <div className="space-y-1.5">
                 <Label htmlFor="op-sched-date">Confirmed Pickup Date</Label>
@@ -438,7 +438,7 @@ export default function OperatorRequestManagePage() {
                 </table>
               </div>
 
-              <div className="grid md:grid-cols-3 gap-5 pt-2">
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-5 pt-2">
                 <div className="space-y-1.5">
                   <Label htmlFor="op-collected-date">Collection Date *</Label>
                   <Input

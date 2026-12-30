@@ -200,26 +200,26 @@ export default function AdminRecyclingCentersPage() {
   };
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <h1 className="text-2xl sm:text-3xl font-bold text-[#0F3D2E]">
+    <div className="space-y-4 sm:space-y-6 min-w-0">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4">
+        <div className="min-w-0">
+          <h1 className="text-xl sm:text-3xl font-bold text-[#0B261E]">
             Manage Recycling Centers
           </h1>
-          <p className="text-sm text-muted-foreground mt-1">
+          <p className="text-xs sm:text-sm text-muted-foreground mt-0.5 sm:mt-1">
             Maintain partner sorting and recovery facilities selectable by
             Operators during waste processing.
           </p>
         </div>
-        <Button onClick={openCreate} variant="emerald">
+        <Button onClick={openCreate} variant="emerald" size="sm" className="rounded-full h-9 px-4 self-start sm:self-auto shrink-0">
           <Plus className="h-4 w-4" />
           Add Facility
         </Button>
       </div>
 
-      <Card>
-        <CardContent className="p-4 flex flex-col sm:flex-row gap-3 items-stretch sm:items-center justify-between">
-          <div className="relative flex-1 max-w-md">
+      <Card className="rounded-2xl border-[#E2EAE5]">
+        <CardContent className="p-3.5 sm:p-4 flex flex-col sm:flex-row gap-2.5 sm:gap-3 items-stretch sm:items-center justify-between">
+          <div className="relative flex-1 max-w-md min-w-0">
             <Search className="h-4 w-4 text-muted-foreground absolute left-3.5 top-1/2 -translate-y-1/2" />
             <Input
               value={search}
@@ -232,7 +232,7 @@ export default function AdminRecyclingCentersPage() {
             />
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
             {(["all", "active", "inactive"] as const).map((status) => (
               <Button
                 key={status}
@@ -243,7 +243,7 @@ export default function AdminRecyclingCentersPage() {
                   setStatusFilter(status);
                   setPage(1);
                 }}
-                className="capitalize"
+                className="capitalize rounded-full h-8 px-3 text-xs"
               >
                 {status}
               </Button>
@@ -366,7 +366,7 @@ export default function AdminRecyclingCentersPage() {
       </Card>
 
       <Dialog open={modalOpen} onOpenChange={setModalOpen}>
-        <DialogContent className="max-w-md">
+        <DialogContent className="w-[calc(100vw-1.5rem)] max-w-md max-h-[90vh] overflow-y-auto rounded-2xl">
           <DialogHeader>
             <DialogTitle>
               {editingCenter ? "Edit Recycling Facility" : "Add Recycling Facility"}

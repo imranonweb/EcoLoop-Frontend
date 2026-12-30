@@ -237,22 +237,23 @@ export default function OperatorRecyclingPage() {
   };
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <h1 className="text-2xl sm:text-3xl font-bold text-[#0F3D2E]">
+    <div className="space-y-4 sm:space-y-6 min-w-0">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4">
+        <div className="min-w-0">
+          <h1 className="text-xl sm:text-3xl font-bold text-[#0B261E]">
             Waste Sorting &amp; Recycling
           </h1>
-          <p className="text-sm text-muted-foreground mt-1">
+          <p className="text-xs sm:text-sm text-muted-foreground mt-0.5 sm:mt-1">
             Record recyclable vs. non-recyclable quantities for paid requests
             and mark fully processed pickups as Completed.
           </p>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2 shrink-0">
           <Button
             type="button"
             size="sm"
+            className="rounded-full h-8.5 text-xs"
             variant={tab === "PAID" ? "emerald" : "outline"}
             onClick={() => {
               setTab("PAID");
@@ -264,6 +265,7 @@ export default function OperatorRecyclingPage() {
           <Button
             type="button"
             size="sm"
+            className="rounded-full h-8.5 text-xs"
             variant={tab === "COMPLETED" ? "default" : "outline"}
             onClick={() => {
               setTab("COMPLETED");
@@ -275,8 +277,8 @@ export default function OperatorRecyclingPage() {
         </div>
       </div>
 
-      <Card>
-        <CardContent className="p-4 flex flex-col sm:flex-row gap-3 items-stretch sm:items-center justify-between">
+      <Card className="rounded-2xl border-[#E2EAE5]">
+        <CardContent className="p-3.5 sm:p-4 flex flex-col sm:flex-row gap-2.5 sm:gap-3 items-stretch sm:items-center justify-between">
           <div className="relative flex-1 max-w-md">
             <Search className="h-4 w-4 text-muted-foreground absolute left-3.5 top-1/2 -translate-y-1/2" />
             <Input
@@ -381,7 +383,7 @@ export default function OperatorRecyclingPage() {
                   </div>
                 </CardHeader>
 
-                <CardContent className="p-5 space-y-4">
+                <CardContent className="p-3.5 sm:p-5 space-y-3.5 sm:space-y-4">
                   {req.items.map((item) => {
                     const key = `${req._id}:${item.categoryId}`;
                     const d = drafts[key];
@@ -394,22 +396,22 @@ export default function OperatorRecyclingPage() {
                     return (
                       <div
                         key={item.categoryId}
-                        className="rounded-2xl border border-border bg-white p-4 space-y-4"
+                        className="rounded-2xl border border-[#E2EAE5] bg-white p-3.5 sm:p-4 space-y-3.5 sm:space-y-4 min-w-0"
                       >
                         <div className="flex flex-wrap items-center justify-between gap-2">
-                          <div className="flex items-center gap-2.5">
-                            <span className="font-bold text-sm text-[#0F3D2E]">
+                          <div className="flex flex-wrap items-center gap-2">
+                            <span className="font-bold text-sm text-[#0B261E]">
                               {item.categoryName}
                             </span>
                             <Badge variant="outline">
-                              Actual Collected: {formatWeight(actualKg)}
+                              Actual: {formatWeight(actualKg)}
                             </Badge>
                           </div>
                           <ProcessingStatusBadge status={item.processingStatus} />
                         </div>
 
                         {tab === "PAID" && d ? (
-                          <div className="grid sm:grid-cols-2 lg:grid-cols-5 gap-3 items-end">
+                          <div className="grid grid-cols-2 lg:grid-cols-5 gap-2.5 sm:gap-3 items-end">
                             <div className="space-y-1">
                               <Label className="text-xs">
                                 Recyclable (kg)
@@ -490,7 +492,7 @@ export default function OperatorRecyclingPage() {
                               </select>
                             </div>
 
-                            <div className="space-y-1">
+                            <div className="space-y-1 col-span-2 lg:col-span-1">
                               <Label className="text-xs">
                                 Processing Notes
                               </Label>
@@ -506,7 +508,7 @@ export default function OperatorRecyclingPage() {
                             </div>
 
                             {!sumMatches && (
-                              <p className="sm:col-span-2 lg:col-span-5 text-xs text-red-600 font-medium">
+                              <p className="col-span-2 lg:col-span-5 text-xs text-red-600 font-medium">
                                 Validation: Recyclable ({recNum} kg) +
                                 Non-recyclable ({nonRecNum} kg) ={" "}
                                 {(recNum + nonRecNum).toFixed(2)} kg. Must equal{" "}

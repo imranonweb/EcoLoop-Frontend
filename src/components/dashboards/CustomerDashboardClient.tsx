@@ -131,56 +131,55 @@ export function CustomerDashboardClient({ userName }: { userName: string }) {
 
   if (loading) {
     return (
-      <div className="space-y-6">
-        <Skeleton className="h-10 w-72 rounded-xl" />
-        <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+      <div className="space-y-4 sm:space-y-6">
+        <Skeleton className="h-9 w-56 sm:w-72 rounded-xl" />
+        <div className="grid grid-cols-2 lg:grid-cols-3 gap-2.5 sm:gap-4">
           {Array.from({ length: 6 }).map((_, i) => (
-            <Skeleton key={i} className="h-28 w-full rounded-2xl" />
+            <Skeleton key={i} className="h-24 sm:h-28 w-full rounded-2xl" />
           ))}
         </div>
-        <div className="grid lg:grid-cols-12 gap-5">
-          <Skeleton className="lg:col-span-5 h-72 rounded-2xl" />
-          <Skeleton className="lg:col-span-7 h-72 rounded-2xl" />
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5">
+          <Skeleton className="lg:col-span-5 h-64 sm:h-72 rounded-2xl" />
+          <Skeleton className="lg:col-span-7 h-64 sm:h-72 rounded-2xl" />
         </div>
       </div>
     );
   }
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <h1 className="text-2xl sm:text-3xl font-bold text-[#0B261E]">
+    <div className="space-y-4 sm:space-y-6 min-w-0">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4">
+        <div className="min-w-0">
+          <h1 className="text-xl sm:text-3xl font-bold text-[#0B261E] truncate">
             Welcome back, {userName}
           </h1>
-          <p className="text-sm text-[#4B6358] mt-1">
-            Click any KPI tile below to filter your live pickup queue, pay
-            verified fees, or track recycling impact.
+          <p className="text-xs sm:text-sm text-[#4B6358] mt-0.5 sm:mt-1">
+            Tap any KPI tile to filter your pickup queue, pay fees, or track impact.
           </p>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2 shrink-0">
           <Button
             type="button"
             variant="outline"
             size="sm"
-            className="rounded-full"
+            className="rounded-full h-8.5 sm:h-9 text-xs sm:text-sm"
             disabled={refreshing}
             onClick={() => loadAnalytics(true)}
           >
             <RefreshCw className={cn("h-3.5 w-3.5", refreshing && "animate-spin")} />
             Refresh
           </Button>
-          <Button asChild variant="emerald" className="rounded-full px-5">
+          <Button asChild variant="emerald" size="sm" className="rounded-full h-8.5 sm:h-9 px-3.5 sm:px-5 text-xs sm:text-sm">
             <Link href="/dashboard/request-pickup">
-              <PlusCircle className="h-4 w-4" />
-              Request Waste Pickup
+              <PlusCircle className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
+              Request Pickup
             </Link>
           </Button>
         </div>
       </div>
 
       {/* 6 Interactive Bento KPI Tiles */}
-      <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+      <div className="grid grid-cols-2 lg:grid-cols-3 gap-2.5 sm:gap-4">
         <KpiCard
           label="Total Requests"
           value={<AnimatedCounter value={s.totalRequests} />}
@@ -258,20 +257,20 @@ export function CustomerDashboardClient({ userName }: { userName: string }) {
       </div>
 
       {/* Environmental Impact Bento Strip */}
-      <div className="rounded-3xl bg-[#0B261E] text-white p-6 sm:p-7 grid md:grid-cols-12 gap-6 items-center">
-        <div className="md:col-span-5 space-y-2">
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1 text-xs font-semibold text-[#86EFAC]">
+      <div className="rounded-2xl sm:rounded-3xl bg-[#0B261E] text-white p-4 sm:p-7 grid grid-cols-1 md:grid-cols-12 gap-4 sm:gap-6 items-center">
+        <div className="md:col-span-5 space-y-1.5 sm:space-y-2 min-w-0">
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-2.5 sm:px-3 py-0.5 sm:py-1 text-[11px] sm:text-xs font-semibold text-[#86EFAC]">
             <Leaf className="h-3.5 w-3.5" />
             Your Circular Impact
           </span>
-          <h2 className="font-heading text-2xl font-medium">
+          <h2 className="font-heading text-lg sm:text-2xl font-medium leading-snug">
             {co2SavedKg > 0
               ? `You've helped avoid ~${co2SavedKg} kg of CO₂e`
               : "Start recycling to track your CO₂ savings"}
           </h2>
         </div>
-        <div className="md:col-span-7 space-y-2.5">
-          <div className="flex items-center justify-between text-xs">
+        <div className="md:col-span-7 space-y-2 min-w-0">
+          <div className="flex flex-wrap items-center justify-between gap-1 text-[11px] sm:text-xs">
             <span className="text-white/75">Verified Material Recovery Rate</span>
             <span className="font-mono font-semibold text-[#86EFAC]">
               {recoveryRate}% ({formatWeight(s.totalRecycledWasteKg)} /{" "}
@@ -288,28 +287,28 @@ export function CustomerDashboardClient({ userName }: { userName: string }) {
       </div>
 
       {/* Interactive Status Chart + Actionable Recent Queue */}
-      <div className="grid lg:grid-cols-12 gap-5">
-        <Card className="lg:col-span-5 rounded-3xl border-[#E2EAE5]">
-          <CardHeader>
-            <CardTitle>Request Status Overview</CardTitle>
-            <CardDescription>
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5">
+        <Card className="lg:col-span-5 rounded-2xl sm:rounded-3xl border-[#E2EAE5] min-w-0">
+          <CardHeader className="p-4 sm:p-6 pb-2 sm:pb-4">
+            <CardTitle className="text-base sm:text-lg">Request Status Overview</CardTitle>
+            <CardDescription className="text-xs sm:text-sm">
               Distribution of your collection requests by lifecycle stage.
             </CardDescription>
           </CardHeader>
-          <CardContent>
+          <CardContent className="p-4 sm:p-6 pt-0 sm:pt-0">
             <CustomerStatusChart data={chartStatusData} />
           </CardContent>
         </Card>
 
-        <Card className="lg:col-span-7 rounded-3xl border-[#E2EAE5]">
-          <CardHeader className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div>
-              <CardTitle>Recent Collection Requests</CardTitle>
-              <CardDescription>
-                Interactive queue — filter by status or jump straight to action.
+        <Card className="lg:col-span-7 rounded-2xl sm:rounded-3xl border-[#E2EAE5] min-w-0">
+          <CardHeader className="p-4 sm:p-6 pb-3 sm:pb-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-3">
+            <div className="min-w-0">
+              <CardTitle className="text-base sm:text-lg">Recent Collection Requests</CardTitle>
+              <CardDescription className="text-xs sm:text-sm">
+                Filter by status or jump straight to action.
               </CardDescription>
             </div>
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-2 shrink-0">
               {queueFilter !== "ALL" && (
                 <button
                   type="button"
