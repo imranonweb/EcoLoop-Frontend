@@ -189,11 +189,92 @@
   animation: ecoloop-slow-spin 8s linear infinite;
 }
 
+/* Crystal-clear shining & gently swaying leaf animation for ecoloop logo */
+@keyframes ecoloop-leaf-sway {
+  0%,
+  100% {
+    transform: rotate(0deg) scale(1);
+  }
+  50% {
+    transform: rotate(5deg) scale(1.06);
+  }
+}
+
+@keyframes ecoloop-leaf-shine {
+  0%,
+  55% {
+    transform: translateX(-44px) skewX(-22deg);
+    opacity: 0;
+  }
+  68% {
+    opacity: 0.92;
+  }
+  88% {
+    transform: translateX(46px) skewX(-22deg);
+    opacity: 0;
+  }
+  100% {
+    transform: translateX(46px) skewX(-22deg);
+    opacity: 0;
+  }
+}
+
+.animate-leaf-sway {
+  transform-origin: 18% 84%;
+  animation: ecoloop-leaf-sway 4.2s ease-in-out infinite;
+}
+
+.animate-leaf-shine {
+  animation: ecoloop-leaf-shine 3.6s ease-in-out infinite;
+}
+
+/* Symmetric concentric raindrop water-ripple waves for loading screen */
+@keyframes ecoloop-raindrop-wave {
+  0% {
+    transform: scale(0.65);
+    opacity: 0.78;
+  }
+  70% {
+    opacity: 0.22;
+  }
+  100% {
+    transform: scale(2.85);
+    opacity: 0;
+  }
+}
+
+@keyframes ecoloop-droplet-bob {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  20% {
+    transform: scale(0.92);
+  }
+  45% {
+    transform: scale(1.06);
+  }
+}
+
+.animate-raindrop-wave {
+  animation: ecoloop-raindrop-wave 2.25s cubic-bezier(0.22, 0.61, 0.36, 1)
+    infinite;
+  will-change: transform, opacity;
+}
+
+.animate-droplet-bob {
+  animation: ecoloop-droplet-bob 2.25s ease-in-out infinite;
+}
+
 /* Strictly honor user reduced-motion preferences */
 @media (prefers-reduced-motion: reduce) {
   .animate-greenery-motion,
   .animate-soft-float,
-  .slow-spin {
+  .slow-spin,
+  .animate-leaf-sway,
+  .animate-leaf-shine,
+  .animate-raindrop-wave,
+  .animate-droplet-bob {
     animation: none;
   }
   .bento-card:hover {

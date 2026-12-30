@@ -62,12 +62,12 @@ export function Footer() {
   }, []);
 
   return (
-    <footer className="bg-[#0B261E] text-white border-t border-white/10">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 pt-14 pb-10">
+    <footer className="overflow-x-hidden bg-[#0B261E] text-white border-t border-white/10">
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 pt-9 pb-7 sm:pt-14 sm:pb-10">
         {/* Top Footer Statement */}
-        <div className="pb-10 border-b border-white/12 flex flex-col lg:flex-row lg:items-end justify-between gap-6">
-          <div className="space-y-2.5 max-w-xl">
-            <h2 className="font-heading text-3xl sm:text-4xl font-medium text-white leading-tight">
+        <div className="pb-7 sm:pb-10 border-b border-white/12 flex flex-col lg:flex-row lg:items-end justify-between gap-4 sm:gap-6">
+          <div className="space-y-2 max-w-xl">
+            <h2 className="font-heading text-xl sm:text-3xl lg:text-4xl font-medium text-white leading-snug">
               Responsible collection,{" "}
               <span className="italic text-[#86EFAC]">weighed honestly</span>{" "}
               at every doorstep.
@@ -76,23 +76,23 @@ export function Footer() {
 
           <Link
             href="/dashboard/request-pickup"
-            className="inline-flex items-center gap-2 self-start lg:self-end rounded-full bg-[#15803D] px-5 py-2.5 text-xs font-semibold uppercase tracking-wider text-white hover:bg-[#16A34A] transition-colors"
+            className="inline-flex items-center gap-2 self-start lg:self-end rounded-full bg-[#15803D] px-4 py-2 sm:px-5 sm:py-2.5 text-[11px] sm:text-xs font-semibold uppercase tracking-wider text-white hover:bg-[#16A34A] transition-colors"
           >
             Schedule a Pickup
-            <ArrowUpRight className="h-4 w-4" />
+            <ArrowUpRight className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
           </Link>
         </div>
 
-        {/* 4-Column Footer */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-10 py-12 border-b border-white/12">
+        {/* Mobile-Optimized 2-Column Links Grid / Desktop 4-Column */}
+        <div className="grid grid-cols-2 lg:grid-cols-12 gap-x-6 gap-y-7 lg:gap-10 py-8 sm:py-12 border-b border-white/12">
           {/* Brand Column */}
-          <div className="lg:col-span-4 space-y-5">
+          <div className="col-span-2 lg:col-span-4 space-y-3.5 sm:space-y-5">
             <BrandLogo variant="light" size="md" href="/" />
-            <p className="text-sm text-white/70 leading-relaxed max-w-sm">
-              Connecting households and businesses with verified doorstep waste
-              collection, transparent per-kg pricing, and real recycling reports.
+            <p className="text-xs sm:text-sm text-white/70 leading-relaxed max-w-sm">
+              Verified doorstep waste collection, honest per-kg pricing, and
+              real recycling reports.
             </p>
-            <div className="flex items-center gap-2 pt-1">
+            <div className="flex items-center gap-2 pt-0.5">
               {[
                 { label: "X", href: "https://x.com", Icon: XLogoIcon },
                 { label: "LinkedIn", href: "https://linkedin.com", Icon: LinkedInIcon },
@@ -113,23 +113,23 @@ export function Footer() {
             </div>
           </div>
 
-          {/* Quick Navigation */}
-          <div className="lg:col-span-2 space-y-4">
-            <h3 className="text-xs font-semibold uppercase tracking-wider text-white/55">
+          {/* Quick Navigation (Left column on mobile) */}
+          <div className="min-w-0 col-span-1 lg:col-span-2 space-y-2.5 sm:space-y-4">
+            <h3 className="text-[11px] sm:text-xs font-semibold uppercase tracking-wider text-white/55">
               Navigation
             </h3>
-            <ul className="space-y-2.5 text-sm text-white/80">
+            <ul className="space-y-2 sm:space-y-2.5 text-xs sm:text-sm text-white/80">
               {[
                 { label: "Home", href: "/" },
                 { label: "About Us", href: "/about" },
-                { label: "Our Services", href: "/services" },
-                { label: "Waste Categories", href: "/waste-categories" },
-                { label: "Request Pickup", href: "/dashboard/request-pickup" },
+                { label: "Services", href: "/services" },
+                { label: "Categories", href: "/waste-categories" },
+                { label: "Book Pickup", href: "/dashboard/request-pickup" },
               ].map((link) => (
                 <li key={link.href}>
                   <Link
                     href={link.href}
-                    className="hover:text-[#86EFAC] transition-colors"
+                    className="inline-block py-0.5 hover:text-[#86EFAC] transition-colors"
                   >
                     {link.label}
                   </Link>
@@ -138,21 +138,21 @@ export function Footer() {
             </ul>
           </div>
 
-          {/* Dynamic Waste Category Links */}
-          <div className="lg:col-span-3 space-y-4">
-            <h3 className="text-xs font-semibold uppercase tracking-wider text-white/55">
+          {/* Dynamic Waste Category Links (Right column on mobile) */}
+          <div className="min-w-0 col-span-1 lg:col-span-3 space-y-2.5 sm:space-y-4">
+            <h3 className="text-[11px] sm:text-xs font-semibold uppercase tracking-wider text-white/55">
               Waste Streams
             </h3>
-            <ul className="space-y-2.5 text-sm text-white/80">
+            <ul className="space-y-2 sm:space-y-2.5 text-xs sm:text-sm text-white/80">
               {categories.length > 0 ? (
                 categories.map((cat) => (
                   <li key={cat._id}>
                     <Link
                       href={`/waste-categories?category=${cat._id}`}
-                      className="inline-flex items-center gap-2 hover:text-[#86EFAC] transition-colors"
+                      className="flex min-w-0 items-center gap-1.5 sm:gap-2 py-0.5 hover:text-[#86EFAC] transition-colors"
                     >
-                      <span className="h-1.5 w-1.5 rounded-full bg-[#34D399]" />
-                      <span>{cat.name}</span>
+                      <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#34D399]" />
+                      <span className="truncate">{cat.name}</span>
                     </Link>
                   </li>
                 ))
@@ -162,7 +162,7 @@ export function Footer() {
                     href="/waste-categories"
                     className="hover:text-[#86EFAC] transition-colors"
                   >
-                    Browse All Active Categories →
+                    All Categories →
                   </Link>
                 </li>
               )}
@@ -170,14 +170,14 @@ export function Footer() {
           </div>
 
           {/* Contact Info */}
-          <div className="lg:col-span-3 space-y-4">
-            <h3 className="text-xs font-semibold uppercase tracking-wider text-white/55">
+          <div className="col-span-2 lg:col-span-3 space-y-2.5 sm:space-y-4 pt-2 lg:pt-0 border-t border-white/10 lg:border-t-0">
+            <h3 className="text-[11px] sm:text-xs font-semibold uppercase tracking-wider text-white/55">
               Contact
             </h3>
-            <ul className="space-y-3 text-sm text-white/80">
+            <ul className="space-y-2 sm:space-y-3 text-xs sm:text-sm text-white/80">
               <li className="flex items-start gap-2.5">
                 <MapPin className="h-4 w-4 text-[#34D399] shrink-0 mt-0.5" />
-                <span>100 Green Plaza, Eco Innovation District, Metro City</span>
+                <span>100 Green Plaza, Eco District, Metro City</span>
               </li>
               <li className="flex items-center gap-2.5">
                 <Mail className="h-4 w-4 text-[#34D399] shrink-0" />
@@ -202,11 +202,11 @@ export function Footer() {
         </div>
 
         {/* Bottom Legal Bar */}
-        <div className="pt-7 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-white/60">
+        <div className="pt-5 sm:pt-7 flex flex-col-reverse sm:flex-row items-center justify-between gap-3 sm:gap-4 text-[11px] sm:text-xs text-white/60 text-center sm:text-left">
           <p>
-            © {new Date().getFullYear()} EcoLoop Smart Waste &amp; Recycling Platform. All rights reserved.
+            © {new Date().getFullYear()} ecoloop. All rights reserved.
           </p>
-          <div className="flex items-center gap-6">
+          <div className="flex items-center gap-5 sm:gap-6">
             <Link href="/privacy" className="hover:text-white transition-colors">
               Privacy Policy
             </Link>

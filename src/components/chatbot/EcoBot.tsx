@@ -361,10 +361,23 @@ export function EcoBot() {
       <AnimatePresence>
         {isOpen && (
           <motion.section
-            initial={{ opacity: 0, y: 18, scale: 0.96 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 18, scale: 0.96 }}
-            transition={{ type: "spring", stiffness: 360, damping: 28 }}
+            key="ecobot-raindrop-panel"
+            initial={{
+              clipPath: "circle(22px at calc(100% - 48px) calc(100% - 26px))",
+              opacity: 0.75,
+            }}
+            animate={{
+              clipPath: "circle(155% at calc(100% - 48px) calc(100% - 26px))",
+              opacity: 1,
+            }}
+            exit={{
+              clipPath: "circle(22px at calc(100% - 48px) calc(100% - 26px))",
+              opacity: 0,
+            }}
+            transition={{
+              duration: 0.46,
+              ease: [0.22, 1, 0.36, 1],
+            }}
             onPointerDown={resetIdleTimer}
             onKeyDown={resetIdleTimer}
             onTouchStart={resetIdleTimer}
@@ -372,6 +385,15 @@ export function EcoBot() {
             aria-label="EcoBot Recycling Assistant"
             className="fixed bottom-5 sm:bottom-6 right-4 sm:right-6 z-50 flex h-[min(560px,76vh)] w-[min(390px,calc(100vw-2rem))] flex-col overflow-hidden rounded-3xl border border-[#E2EAE5] bg-white/96 backdrop-blur-xl shadow-[0_28px_72px_-12px_rgba(11,38,30,0.32)] ring-1 ring-black/5"
           >
+            {/* Expanding emerald water-ripple burst inside the chatbox on open */}
+            <motion.span
+              aria-hidden="true"
+              initial={{ scale: 0.15, opacity: 0.7 }}
+              animate={{ scale: 3.4, opacity: 0 }}
+              exit={{ scale: 0.15, opacity: 0 }}
+              transition={{ duration: 0.72, ease: "easeOut" }}
+              className="pointer-events-none absolute -bottom-10 -right-10 z-30 h-40 w-40 rounded-full border-2 border-[#34D399]/70"
+            />
             {/* Standard Header */}
             <div className="flex items-center justify-between bg-[#0B261E] px-4 py-3.5 text-white border-b border-white/10">
               <div className="flex items-center gap-2.5 min-w-0">

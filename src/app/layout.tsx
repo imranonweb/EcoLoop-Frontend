@@ -12,12 +12,12 @@ export const metadata: Metadata = {
     "Schedule doorstep waste pickups, track verified collection weights, and monitor real recycling impact for households and businesses.",
   icons: {
     icon: [
-      { url: "/icon.svg?v=4", type: "image/svg+xml" },
-      { url: "/favicon-48x48.png?v=4", sizes: "48x48", type: "image/png" },
-      { url: "/favicon-32x32.png?v=4", sizes: "32x32", type: "image/png" },
+      { url: "/icon.svg?v=5", type: "image/svg+xml" },
+      { url: "/favicon-48x48.png?v=5", sizes: "48x48", type: "image/png" },
+      { url: "/favicon-32x32.png?v=5", sizes: "32x32", type: "image/png" },
     ],
-    shortcut: ["/favicon-32x32.png?v=4"],
-    apple: [{ url: "/apple-icon.png?v=4", sizes: "180x180", type: "image/png" }],
+    shortcut: ["/favicon-32x32.png?v=5"],
+    apple: [{ url: "/apple-icon.png?v=5", sizes: "180x180", type: "image/png" }],
   },
 };
 

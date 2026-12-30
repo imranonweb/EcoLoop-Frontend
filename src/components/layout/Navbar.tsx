@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
+import { AnimatePresence, motion } from "framer-motion";
 import {
   ArrowUpRight,
   ChevronDown,
@@ -26,9 +27,8 @@ import { Button } from "@/components/ui/button";
 const PUBLIC_LINKS = [
   { label: "Home", href: "/", sectionId: "ecoloop-hero" },
   { label: "Categories", href: "/#categories", sectionId: "categories" },
-  { label: "How It Works", href: "/#how-it-works", sectionId: "how-it-works" },
-  { label: "Calculator", href: "/#estimator", sectionId: "estimator" },
   { label: "Services", href: "/#services", sectionId: "services" },
+  { label: "How It Works", href: "/#how-it-works", sectionId: "how-it-works" },
   { label: "About Us", href: "/#about-us", sectionId: "about-us" },
 ];
 
@@ -131,34 +131,34 @@ export function Navbar() {
   };
 
   return (
-    <header
-      className={cn(
-        "top-0 z-40 w-full transition-all duration-300",
-        isHome ? "fixed left-0 right-0" : "sticky"
-      )}
-    >
-      {/* Glassmorphic Navigation Bar — Frosted dark-emerald glass over Hero, Daylight glass below */}
-      <div
+    <>
+      {/* Desktop Glassmorphic Navbar (hidden on mobile — mobile uses floating raindrop hamburger only) */}
+      <header
         className={cn(
-          "w-full transition-all duration-300 border-b",
-          glassHeroMode
-            ? "bg-[#061812]/38 backdrop-blur-xl border-white/15 shadow-[0_8px_32px_rgba(0,0,0,0.14)]"
-            : "bg-white/88 backdrop-blur-xl border-[#E2EAE5] shadow-[0_4px_20px_rgba(11,38,30,0.06)]"
+          "hidden md:block top-0 z-40 w-full transition-all duration-300",
+          isHome ? "fixed left-0 right-0" : "sticky"
         )}
       >
-        <div className="mx-auto flex h-[72px] max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
-          {/* Standard PNG Brand Logo + Wordmark */}
-          <BrandLogo
-            variant={glassHeroMode ? "light" : "dark"}
-            size="md"
-            href="/"
-          />
+        <div
+          className={cn(
+            "w-full transition-all duration-300 border-b",
+            glassHeroMode
+              ? "bg-[#061812]/38 backdrop-blur-xl border-white/15 shadow-[0_8px_32px_rgba(0,0,0,0.14)]"
+              : "bg-white/88 backdrop-blur-xl border-[#E2EAE5] shadow-[0_4px_20px_rgba(11,38,30,0.06)]"
+          )}
+        >
+          <div className="mx-auto flex h-[72px] max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
+            <BrandLogo
+              variant={glassHeroMode ? "light" : "dark"}
+              size="md"
+              href="/"
+            />
 
-          {/* Desktop Navigation Links */}
-          <nav
-            className="hidden md:flex items-center gap-1"
-            aria-label="Main Navigation"
-          >
+            {/* Desktop Navigation Links */}
+            <nav
+              className="flex items-center gap-1"
+              aria-label="Main Navigation"
+            >
             {PUBLIC_LINKS.map((item) => {
               const active = isHome
                 ? activeSection === item.sectionId
@@ -336,72 +336,148 @@ export function Navbar() {
               </>
             )}
           </div>
-
-          {/* Mobile Hamburger */}
-          <button
-            type="button"
-            onClick={() => setMobileOpen((prev) => !prev)}
-            className={cn(
-              "md:hidden inline-flex h-10 w-10 items-center justify-center rounded-xl border transition-colors",
-              glassHeroMode
-                ? "border-white/25 bg-white/10 backdrop-blur-md text-white hover:bg-white/20"
-                : "border-[#E2EAE5] bg-white text-[#0B261E]"
-            )}
-            aria-label="Toggle navigation menu"
-          >
-            {mobileOpen ? (
-              <X className="h-5 w-5" />
-            ) : (
-              <Menu className="h-5 w-5" />
-            )}
-          </button>
+          </div>
         </div>
+      </header>
 
-        {/* Mobile Menu */}
+      {/* Mobile Floating Brand Logo (completely bare — zero pill box, zero border, pure glowing logo) */}
+      <div
+        className={cn(
+          "md:hidden fixed top-4 left-4 z-40 transition-opacity duration-300",
+          mobileOpen && "opacity-0 pointer-events-none"
+        )}
+      >
+        <BrandLogo
+          variant={glassHeroMode ? "light" : "dark"}
+          size="sm"
+          href="/"
+          className={cn(
+            glassHeroMode &&
+              "[filter:drop-shadow(0_1px_2px_rgba(0,0,0,0.85))_drop-shadow(0_3px_10px_rgba(0,0,0,0.55))]"
+          )}
+        />
+      </div>
+
+      {/* Mobile Floating Hamburger Trigger (no top navbar bar on mobile) */}
+      <button
+        type="button"
+        onClick={() => setMobileOpen((prev) => !prev)}
+        aria-label={mobileOpen ? "Close navigation menu" : "Open navigation menu"}
+        aria-expanded={mobileOpen}
+        className={cn(
+          "md:hidden fixed top-4 right-4 z-[60] inline-flex h-11 w-11 items-center justify-center rounded-full border shadow-lg transition-all duration-300 active:scale-95 cursor-pointer",
+          mobileOpen
+            ? "border-[#34D399]/50 bg-white/15 text-white backdrop-blur-md"
+            : isHome && overHero
+              ? "border-white/30 bg-[#061812]/55 text-white backdrop-blur-md"
+              : "border-[#E2EAE5] bg-white/90 text-[#0B261E] backdrop-blur-md"
+        )}
+      >
+        {mobileOpen ? (
+          <X className="h-5 w-5" />
+        ) : (
+          <Menu className="h-5 w-5" />
+        )}
+      </button>
+
+      {/* Mobile Blowing Raindrop Overlay Menu (expands in & shrinks back out from hamburger button) */}
+      <AnimatePresence>
         {mobileOpen && (
-          <div className="md:hidden border-t border-[#E2EAE5] bg-white px-4 py-5 space-y-4 shadow-lg">
-            <nav className="flex flex-col gap-1">
-              {PUBLIC_LINKS.map((item) => {
-                const active = isHome
-                  ? activeSection === item.sectionId
-                  : item.href === "/" && pathname === "/";
-                return (
-                  <Link
-                    key={item.href}
-                    href={isHome ? `#${item.sectionId}` : item.href}
-                    onClick={() => setMobileOpen(false)}
-                    className={cn(
-                      "rounded-xl px-3.5 py-2.5 text-base font-medium transition-colors",
-                      active
-                        ? "bg-[#ECFDF5] font-semibold text-[#0B261E]"
-                        : "text-[#4B6358] hover:bg-[#F6F8F7]"
-                    )}
-                  >
-                    {item.label}
-                  </Link>
-                );
-              })}
-            </nav>
+          <motion.div
+            key="mobile-raindrop-menu"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Mobile Navigation"
+            initial={{
+              clipPath: "circle(22px at calc(100% - 38px) 38px)",
+              opacity: 0.7,
+            }}
+            animate={{
+              clipPath: "circle(155% at calc(100% - 38px) 38px)",
+              opacity: 1,
+            }}
+            exit={{
+              clipPath: "circle(22px at calc(100% - 38px) 38px)",
+              opacity: 0,
+            }}
+            transition={{
+              duration: 0.48,
+              ease: [0.22, 1, 0.36, 1],
+            }}
+            className="md:hidden fixed inset-0 z-50 flex flex-col justify-between overflow-y-auto bg-gradient-to-br from-[#0E3A2B] via-[#0B261E] to-[#061812] px-6 pt-16 pb-10 text-white"
+          >
+            {/* Subtle expanding water-ripple ring inside the drop */}
+            <motion.span
+              aria-hidden="true"
+              initial={{ scale: 0.1, opacity: 0.65 }}
+              animate={{ scale: 2.2, opacity: 0 }}
+              exit={{ scale: 0.1, opacity: 0 }}
+              transition={{ duration: 0.75, ease: "easeOut" }}
+              className="pointer-events-none fixed -top-24 -right-24 h-72 w-72 rounded-full border-2 border-[#34D399]/60"
+            />
 
-            <div className="pt-2 border-t border-[#E2EAE5] space-y-2.5">
+            <div className="relative z-10 space-y-8">
+              <div onClick={() => setMobileOpen(false)}>
+                <BrandLogo variant="light" size="md" href="/" />
+              </div>
+
+              <nav className="flex flex-col gap-2" aria-label="Mobile links">
+                {PUBLIC_LINKS.map((item, idx) => {
+                  const active = isHome
+                    ? activeSection === item.sectionId
+                    : item.href === "/" && pathname === "/";
+                  return (
+                    <motion.div
+                      key={item.href}
+                      initial={{ opacity: 0, y: 12 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0, y: 6 }}
+                      transition={{ delay: 0.08 + idx * 0.045, duration: 0.28 }}
+                    >
+                      <Link
+                        href={isHome ? `#${item.sectionId}` : item.href}
+                        onClick={() => setMobileOpen(false)}
+                        className={cn(
+                          "flex items-center justify-between rounded-2xl px-4 py-3 text-lg font-medium transition-colors",
+                          active
+                            ? "bg-[#34D399]/20 text-[#86EFAC] border border-[#34D399]/35"
+                            : "text-white/90 hover:bg-white/10"
+                        )}
+                      >
+                        <span>{item.label}</span>
+                        <ArrowUpRight className="h-4 w-4 opacity-60" />
+                      </Link>
+                    </motion.div>
+                  );
+                })}
+              </nav>
+            </div>
+
+            <motion.div
+              initial={{ opacity: 0, y: 14 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0 }}
+              transition={{ delay: 0.26, duration: 0.3 }}
+              className="relative z-10 pt-6 border-t border-white/15 space-y-3"
+            >
               {user ? (
                 <>
                   <div className="flex items-center gap-3 pb-1">
-                    <span className="flex h-9 w-9 items-center justify-center rounded-full bg-[#0B261E] font-mono text-xs font-bold text-white">
+                    <span className="flex h-10 w-10 items-center justify-center rounded-full bg-[#34D399] font-mono text-xs font-bold text-[#061812]">
                       {initials}
                     </span>
                     <div className="min-w-0">
-                      <p className="text-sm font-semibold text-[#0B261E] truncate">
+                      <p className="text-sm font-semibold text-white truncate">
                         {user.name}
                       </p>
-                      <p className="text-xs text-[#4B6358] truncate">
+                      <p className="text-xs text-white/65 truncate">
                         {user.email}
                       </p>
                     </div>
                   </div>
                   <Button
                     asChild
-                    variant="default"
+                    variant="emerald"
                     className="w-full rounded-xl"
                     onClick={() => setMobileOpen(false)}
                   >
@@ -410,11 +486,11 @@ export function Navbar() {
                       Go to Dashboard
                     </Link>
                   </Button>
-                  <div className="grid grid-cols-2 gap-2">
+                  <div className="grid grid-cols-2 gap-2.5">
                     <Button
                       asChild
                       variant="outline"
-                      className="rounded-xl"
+                      className="rounded-xl border-white/25 bg-white/10 text-white hover:bg-white/20 hover:text-white"
                       onClick={() => setMobileOpen(false)}
                     >
                       <Link href={profileHref}>Profile</Link>
@@ -422,7 +498,7 @@ export function Navbar() {
                     <Button
                       type="button"
                       variant="outline"
-                      className="rounded-xl text-red-700 border-red-200 hover:bg-red-50"
+                      className="rounded-xl border-red-400/40 bg-red-500/15 text-red-100 hover:bg-red-500/25 hover:text-white"
                       onClick={handleLogout}
                     >
                       Logout
@@ -434,14 +510,14 @@ export function Navbar() {
                   <Button
                     asChild
                     variant="outline"
-                    className="rounded-xl"
+                    className="rounded-xl border-white/30 bg-white/10 text-white hover:bg-white/20 hover:text-white"
                     onClick={() => setMobileOpen(false)}
                   >
                     <Link href="/login">Login</Link>
                   </Button>
                   <Button
                     asChild
-                    variant="default"
+                    variant="emerald"
                     className="rounded-xl"
                     onClick={() => setMobileOpen(false)}
                   >
@@ -449,10 +525,10 @@ export function Navbar() {
                   </Button>
                 </div>
               )}
-            </div>
-          </div>
+            </motion.div>
+          </motion.div>
         )}
-      </div>
-    </header>
+      </AnimatePresence>
+    </>
   );
 }
